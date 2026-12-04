@@ -101,6 +101,38 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void NewSceneRequiresConfirmationBeforeResettingScene()
+    {
+        var viewModel = new MainWindowViewModel();
+        viewModel.AddNodeCommand.Execute("Mesh");
+        var editedCount = viewModel.EntityCount;
+
+        viewModel.NewSceneCommand.Execute(null);
+
+        Assert.True(viewModel.IsNewSceneConfirmationVisible);
+        Assert.Equal(editedCount, viewModel.EntityCount);
+
+        viewModel.ConfirmNewSceneCommand.Execute(null);
+
+        Assert.False(viewModel.IsNewSceneConfirmationVisible);
+        Assert.Equal(5, viewModel.EntityCount);
+    }
+
+    [Fact]
+    public void CancelNewSceneKeepsCurrentScene()
+    {
+        var viewModel = new MainWindowViewModel();
+        viewModel.AddNodeCommand.Execute("Mesh");
+        var editedCount = viewModel.EntityCount;
+
+        viewModel.NewSceneCommand.Execute(null);
+        viewModel.CancelNewSceneCommand.Execute(null);
+
+        Assert.False(viewModel.IsNewSceneConfirmationVisible);
+        Assert.Equal(editedCount, viewModel.EntityCount);
+    }
+
+    [Fact]
     public void AssetFilterMatchesNamesAndPaths()
     {
         var viewModel = new MainWindowViewModel();

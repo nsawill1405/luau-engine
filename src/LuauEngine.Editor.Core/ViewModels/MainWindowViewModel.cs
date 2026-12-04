@@ -36,6 +36,9 @@ public partial class MainWindowViewModel : ObservableObject
     private string statusText = "Ready";
 
     [ObservableProperty]
+    private bool isNewSceneConfirmationVisible;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EntityCountText))]
     private int entityCount;
 
@@ -138,11 +141,24 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void NewScene()
     {
+        IsNewSceneConfirmationVisible = true;
+    }
+
+    [RelayCommand]
+    private void ConfirmNewScene()
+    {
+        IsNewSceneConfirmationVisible = false;
         RootNodes.Clear();
         CreateStarterScene();
         SelectedNode = RootNodes[0];
         RefreshEntityCount();
         LogWarning("Started a new placeholder scene. Scene saving is not implemented yet.");
+    }
+
+    [RelayCommand]
+    private void CancelNewScene()
+    {
+        IsNewSceneConfirmationVisible = false;
     }
 
     [RelayCommand]
