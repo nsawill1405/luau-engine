@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:LuauEngine.Editor.Core.Models"
+             xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
+             x:Class="LuauEngine.Editor.Views.BottomDock"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Classes="panel">
+    <TabControl Margin="4">
+      <TabItem Header="Console">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="4">
+            <TextBlock Classes="muted"
+                       Text="Editor messages"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1"
+                    Content="Clear"
+                    Command="{Binding ClearConsoleCommand}" />
+          </Grid>
+
+          <ListBox ItemsSource="{Binding ConsoleEntries}" Margin="4">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type models:EditorConsoleEntry}">
+                <Grid ColumnDefinitions="58,72,*">
+                  <TextBlock Classes="muted" Text="{Binding TimeText}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Severity}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Assets">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="4">
+            <TextBox Watermark="Search assets"
+                     Text="{Binding AssetFilter, Mode=TwoWay}"
+                     VerticalAlignment="Center" />
+            <Button Grid.Column="1"
+                    Content="Import"
+                    Command="{Binding ImportAssetCommand}" />
+          </Grid>
+
+          <ListBox ItemsSource="{Binding FilteredAssets}" Margin="4">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type models:AssetItem}">
+                <Grid ColumnDefinitions="220,120,*">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding AssetType}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Path}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </Border>
+</UserControl>

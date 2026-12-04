@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore LuauEngine.sln
+
+      - name: Check formatting
+        run: dotnet format LuauEngine.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build LuauEngine.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test LuauEngine.sln --configuration Release --no-build --verbosity normal

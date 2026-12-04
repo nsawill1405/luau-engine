@@ -1,0 +1,46 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LuauEngine.Editor.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#10141B" />
+    <SolidColorBrush x:Key="EditorPanelBrush" Color="#171D27" />
+    <SolidColorBrush x:Key="EditorPanelAltBrush" Color="#1D2633" />
+    <SolidColorBrush x:Key="EditorBorderBrush" Color="#2B3647" />
+    <SolidColorBrush x:Key="EditorTextMutedBrush" Color="#8D99AA" />
+    <SolidColorBrush x:Key="EditorAccentBrush" Color="#4B9CFF" />
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource EditorBackgroundBrush}" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="#DCE3EC" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource EditorTextMutedBrush}" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{StaticResource EditorPanelBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource EditorBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.panelHeader">
+      <Setter Property="Background" Value="{StaticResource EditorPanelAltBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource EditorBorderBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Margin" Value="2" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="#111821" />
+      <Setter Property="BorderBrush" Value="{StaticResource EditorBorderBrush}" />
+    </Style>
+  </Application.Styles>
+</Application>

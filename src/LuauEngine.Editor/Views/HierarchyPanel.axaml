@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:LuauEngine.Editor.Core.Models"
+             xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
+             x:Class="LuauEngine.Editor.Views.HierarchyPanel"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Classes="panel">
+    <DockPanel>
+      <Border Classes="panelHeader" DockPanel.Dock="Top">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Hierarchy" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Classes="muted"
+                     Grid.Column="1"
+                     Text="{Binding EntityCountText}"
+                     VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <WrapPanel DockPanel.Dock="Bottom" Margin="4">
+        <Button Content="+ Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
+        <Button Content="+ Mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
+        <Button Content="+ Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
+        <Button Content="Duplicate" Command="{Binding DuplicateSelectionCommand}" />
+        <Button Content="Delete" Command="{Binding DeleteSelectionCommand}" />
+      </WrapPanel>
+
+      <TreeView ItemsSource="{Binding RootNodes}"
+                SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                Margin="4">
+        <TreeView.ItemTemplate>
+          <TreeDataTemplate DataType="{x:Type models:SceneNode}" ItemsSource="{Binding Children}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+              <TextBlock Classes="muted"
+                         Grid.Column="1"
+                         Margin="8,0,0,0"
+                         Text="{Binding KindText}"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </TreeDataTemplate>
+        </TreeView.ItemTemplate>
+      </TreeView>
+    </DockPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
+             x:Class="LuauEngine.Editor.Views.ViewportPanel"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Classes="panel">
+    <Grid>
+      <Border Background="#090D13" Margin="1">
+        <Grid>
+          <Canvas>
+            <Line StartPoint="0,330" EndPoint="1600,330" Stroke="#263248" StrokeThickness="1" />
+            <Line StartPoint="800,0" EndPoint="800,700" Stroke="#263248" StrokeThickness="1" />
+            <Line StartPoint="800,330" EndPoint="620,470" Stroke="#314461" StrokeThickness="1" />
+            <Line StartPoint="800,330" EndPoint="980,470" Stroke="#314461" StrokeThickness="1" />
+            <Line StartPoint="800,330" EndPoint="800,180" Stroke="#314461" StrokeThickness="1" />
+          </Canvas>
+
+          <Border HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Background="#CC151D27"
+                  BorderBrush="{StaticResource EditorBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="28,20">
+            <StackPanel HorizontalAlignment="Center" Spacing="8">
+              <TextBlock Text="Scene viewport"
+                         FontSize="20"
+                         FontWeight="SemiBold"
+                         HorizontalAlignment="Center" />
+              <TextBlock Classes="muted"
+                         Text="The renderer surface will live here. This shell reserves the final editor layout."
+                         TextWrapping="Wrap"
+                         MaxWidth="390"
+                         TextAlignment="Center"
+                         HorizontalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Margin="12"
+              Background="#CC151D27"
+              BorderBrush="{StaticResource EditorBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="4"
+              Padding="8,5">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="{Binding ModeText}" FontWeight="SemiBold" />
+          <TextBlock Classes="muted" Text="|" />
+          <TextBlock Text="{Binding ActiveTool}" />
+        </StackPanel>
+      </Border>
+
+      <Border HorizontalAlignment="Right"
+              VerticalAlignment="Bottom"
+              Margin="12"
+              Background="#CC151D27"
+              BorderBrush="{StaticResource EditorBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="4"
+              Padding="8,5">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Classes="muted" Text="Scene" />
+          <TextBlock Text="{Binding EntityCountText}" />
+          <TextBlock Classes="muted" Text="Renderer pending" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
+             x:Class="LuauEngine.Editor.Views.EditorToolbar"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Background="{StaticResource EditorPanelBrush}"
+          BorderBrush="{StaticResource EditorBorderBrush}"
+          BorderThickness="0,0,0,1"
+          Padding="6,4">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button Content="Select" Command="{Binding SetToolCommand}" CommandParameter="Select" />
+        <Button Content="Move" Command="{Binding SetToolCommand}" CommandParameter="Move" />
+        <Button Content="Rotate" Command="{Binding SetToolCommand}" CommandParameter="Rotate" />
+        <Button Content="Scale" Command="{Binding SetToolCommand}" CommandParameter="Scale" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1"
+                  Orientation="Horizontal"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+        <Button Content="{Binding PlayButtonText}"
+                Command="{Binding TogglePlayCommand}"
+                MinWidth="76" />
+        <Button Content="{Binding PauseButtonText}"
+                Command="{Binding TogglePauseCommand}"
+                IsEnabled="{Binding CanPause}"
+                MinWidth="76" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+        <TextBlock Classes="muted" Text="Tool" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding ActiveTool}" VerticalAlignment="Center" />
+        <TextBlock Classes="muted" Text="Mode" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding ModeText}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>
