@@ -9,56 +9,56 @@
         MinWidth="1120"
         MinHeight="700"
         Title="Luau Engine Editor">
-  <Grid RowDefinitions="Auto,Auto,*,Auto">
+  <Grid RowDefinitions="Auto,*,Auto">
     <views:EditorMenuBar Grid.Row="0" />
-    <views:EditorToolbar Grid.Row="1" />
 
-    <Grid Grid.Row="2" Margin="7" ColumnDefinitions="290,7,*,7,355">
-      <views:HierarchyPanel Grid.Column="0" />
-      <GridSplitter Grid.Column="1"
-                    Width="7"
-                    HorizontalAlignment="Stretch"
-                    Background="Transparent" />
-
-      <Grid Grid.Column="2" RowDefinitions="*,7,238">
+    <Grid Grid.Row="1" ColumnDefinitions="*,4,360">
+      <Grid Grid.Column="0" RowDefinitions="*,4,116">
         <views:ViewportPanel Grid.Row="0" />
         <GridSplitter Grid.Row="1"
-                      Height="7"
+                      Height="4"
                       HorizontalAlignment="Stretch"
-                      Background="Transparent" />
+                      Background="{StaticResource EditorBackgroundBrush}" />
         <views:BottomDock Grid.Row="2" />
       </Grid>
 
-      <GridSplitter Grid.Column="3"
-                    Width="7"
+      <GridSplitter Grid.Column="1"
+                    Width="4"
                     HorizontalAlignment="Stretch"
-                    Background="Transparent" />
-      <views:InspectorPanel Grid.Column="4" />
+                    Background="{StaticResource EditorBackgroundBrush}" />
+
+      <Grid Grid.Column="2" RowDefinitions="285,4,*">
+        <views:HierarchyPanel Grid.Row="0" />
+        <GridSplitter Grid.Row="1"
+                      Height="4"
+                      HorizontalAlignment="Stretch"
+                      Background="{StaticResource EditorBackgroundBrush}" />
+        <views:InspectorPanel Grid.Row="2" />
+      </Grid>
     </Grid>
 
-    <views:EditorStatusBar Grid.Row="3" />
+    <views:EditorStatusBar Grid.Row="2" />
 
     <Border Grid.Row="0"
-            Grid.RowSpan="4"
+            Grid.RowSpan="3"
             IsVisible="{Binding IsNewSceneConfirmationVisible}"
-            Background="#99000000">
-      <Border Width="430"
+            Background="#B3000000">
+      <Border Width="420"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
               Background="{StaticResource EditorPanelBrush}"
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
-              CornerRadius="14"
-              BoxShadow="0 12 36 0 #78000000"
-              Padding="18">
-        <StackPanel Spacing="14">
-          <TextBlock Text="Start a new scene?" FontSize="18" FontWeight="SemiBold" />
+              CornerRadius="2"
+              Padding="16">
+        <StackPanel Spacing="13">
+          <TextBlock Text="Start a new scene?" FontSize="16" FontWeight="SemiBold" />
           <TextBlock Classes="muted"
                      Text="The current scene will be discarded. Scene saving is not implemented yet, so this cannot be undone."
                      TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
             <Button Content="Cancel" Command="{Binding CancelNewSceneCommand}" />
-            <Button Content="Discard and create" Command="{Binding ConfirmNewSceneCommand}" />
+            <Button Classes="primary" Content="Discard and create" Command="{Binding ConfirmNewSceneCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>

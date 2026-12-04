@@ -13,38 +13,43 @@
     <DockPanel>
       <Border Classes="panelHeader" DockPanel.Dock="Top">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Classes="panelTitle" Text="Hierarchy" VerticalAlignment="Center" />
-          <Border Grid.Column="1"
-                  Background="{StaticResource EditorAccentSoftBrush}"
-                  CornerRadius="9"
-                  Padding="8,2"
-                  VerticalAlignment="Center">
-            <TextBlock Text="{Binding EntityCountText}" FontSize="10" Foreground="#7EE787" />
-          </Border>
+          <TextBlock Classes="panelTitle" Text="Outliner" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1"
+                     Classes="muted"
+                     Text="{Binding EntityCountText}"
+                     FontSize="10"
+                     VerticalAlignment="Center" />
         </Grid>
       </Border>
 
+      <Border DockPanel.Dock="Top"
+              BorderBrush="{StaticResource EditorBorderSoftBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="7,5">
+        <TextBox Watermark="Search" IsUndoEnabled="False" />
+      </Border>
+
       <Border DockPanel.Dock="Bottom"
-              Background="{StaticResource EditorPanelAltBrush}"
+              Background="{StaticResource EditorPanelBrush}"
               BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="0,1,0,0"
-              Padding="6">
-        <StackPanel Spacing="6">
+              Padding="6,5">
+        <Grid RowDefinitions="Auto,Auto">
           <WrapPanel>
             <Button Classes="primary" Content="+ Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
             <Button Content="+ Mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
             <Button Content="+ Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
           </WrapPanel>
-          <WrapPanel>
+          <WrapPanel Grid.Row="1" Margin="0,2,0,0">
             <Button Classes="ghost" Content="Duplicate" Command="{Binding DuplicateSelectionCommand}" />
             <Button Classes="ghost" Content="Delete" Command="{Binding DeleteSelectionCommand}" />
           </WrapPanel>
-        </StackPanel>
+        </Grid>
       </Border>
 
       <TreeView ItemsSource="{Binding RootNodes}"
                 SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
-                Margin="6">
+                Margin="3">
         <TreeView.Styles>
           <Style Selector="TreeViewItem">
             <Setter Property="IsExpanded" Value="True" />
@@ -56,20 +61,16 @@
               <Border Width="7"
                       Height="7"
                       Background="{Binding Kind, Converter={StaticResource SceneNodeKindBrushConverter}}"
-                      CornerRadius="4"
+                      CornerRadius="1"
                       Margin="0,0,7,0"
                       VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-              <Border Grid.Column="2"
-                      Background="#161B22"
-                      BorderBrush="#30363D"
-                      BorderThickness="1"
-                      CornerRadius="8"
-                      Margin="8,0,0,0"
-                      Padding="7,1"
-                      VerticalAlignment="Center">
-                <TextBlock Classes="muted" Text="{Binding KindText}" FontSize="10" />
-              </Border>
+              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="11" />
+              <TextBlock Grid.Column="2"
+                         Classes="muted"
+                         Text="{Binding KindText}"
+                         FontSize="10"
+                         Margin="8,0,0,0"
+                         VerticalAlignment="Center" />
             </Grid>
           </TreeDataTemplate>
         </TreeView.ItemTemplate>

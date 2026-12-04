@@ -3,26 +3,35 @@
              xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
              x:Class="LuauEngine.Editor.Views.EditorStatusBar"
              x:DataType="vm:MainWindowViewModel">
-  <Border Background="{StaticResource EditorPanelBrush}"
-          BorderBrush="{StaticResource EditorBorderBrush}"
+  <Border Background="#242424"
+          BorderBrush="{StaticResource EditorBorderSoftBrush}"
           BorderThickness="0,1,0,0"
-          Padding="8,4">
-    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-      <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+          Padding="8,3">
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+      <TextBlock Text="{Binding StatusText}" FontSize="11" VerticalAlignment="Center" />
       <TextBlock Grid.Column="1"
                  Classes="muted"
-                 Margin="14,0,0,0"
-                 Text="{Binding EntityCountText}"
+                 Margin="16,0,0,0"
+                 Text="main.scene"
+                 FontSize="10"
                  VerticalAlignment="Center" />
       <TextBlock Grid.Column="2"
                  Classes="muted"
-                 Margin="14,0,0,0"
-                 Text="{Binding ActiveTool}"
+                 Margin="16,0,0,0"
+                 Text="{Binding EntityCountText}"
+                 FontSize="10"
                  VerticalAlignment="Center" />
       <TextBlock Grid.Column="3"
                  Classes="muted"
-                 Margin="14,0,0,0"
+                 Margin="16,0,0,0"
+                 Text="{Binding ActiveTool}"
+                 FontSize="10"
+                 VerticalAlignment="Center" />
+      <TextBlock Grid.Column="4"
+                 Margin="16,0,0,0"
+                 Foreground="{StaticResource EditorAccentBrush}"
                  Text="{Binding ModeText}"
+                 FontSize="10"
                  VerticalAlignment="Center" />
     </Grid>
   </Border>

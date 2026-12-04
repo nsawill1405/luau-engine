@@ -4,14 +4,14 @@
              xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
              x:Class="LuauEngine.Editor.Views.BottomDock"
              x:DataType="vm:MainWindowViewModel">
-  <Border Classes="panel">
-    <TabControl Margin="5">
-      <TabItem Header="Console">
+  <Border Classes="panel" BorderThickness="0,1,0,0" BorderBrush="{StaticResource EditorBorderSoftBrush}">
+    <TabControl Margin="0">
+      <TabItem Header="Output">
         <DockPanel>
-          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="5,3">
-            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-              <Ellipse Width="7" Height="7" Fill="{StaticResource EditorSuccessBrush}" VerticalAlignment="Center" />
-              <TextBlock Classes="muted" Text="Editor messages" VerticalAlignment="Center" />
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="6,2">
+            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+              <Ellipse Width="6" Height="6" Fill="{StaticResource EditorSuccessBrush}" VerticalAlignment="Center" />
+              <TextBlock Classes="muted" Text="Editor messages" FontSize="10" VerticalAlignment="Center" />
             </StackPanel>
             <Button Grid.Column="1"
                     Classes="ghost"
@@ -19,13 +19,13 @@
                     Command="{Binding ClearConsoleCommand}" />
           </Grid>
 
-          <ListBox ItemsSource="{Binding ConsoleEntries}" Margin="5">
+          <ListBox ItemsSource="{Binding ConsoleEntries}" Margin="6,0,6,5">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="{x:Type models:EditorConsoleEntry}">
-                <Grid ColumnDefinitions="58,78,*">
-                  <TextBlock Classes="muted" Text="{Binding TimeText}" FontFamily="Courier New" />
-                  <TextBlock Grid.Column="1" Text="{Binding Severity}" FontSize="11" FontWeight="SemiBold" />
-                  <TextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="54,70,*">
+                  <TextBlock Classes="muted mono" Text="{Binding TimeText}" FontSize="10" />
+                  <TextBlock Grid.Column="1" Text="{Binding Severity}" FontSize="10" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="2" Text="{Binding Message}" FontSize="11" TextWrapping="Wrap" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -35,7 +35,7 @@
 
       <TabItem Header="Assets">
         <DockPanel>
-          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="5,3">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="6,2">
             <TextBox Watermark="Search assets"
                      Text="{Binding AssetFilter, Mode=TwoWay}"
                      VerticalAlignment="Center" />
@@ -45,20 +45,19 @@
                     Command="{Binding ImportAssetCommand}" />
           </Grid>
 
-          <ListBox ItemsSource="{Binding FilteredAssets}" Margin="5">
+          <ListBox ItemsSource="{Binding FilteredAssets}" Margin="6,0,6,5">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="{x:Type models:AssetItem}">
-                <Grid ColumnDefinitions="230,110,*">
-                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Border Width="8"
-                            Height="8"
+                <Grid ColumnDefinitions="210,100,*">
+                  <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <Border Width="7"
+                            Height="7"
                             Background="{StaticResource EditorAccentBrush}"
-                            CornerRadius="2"
                             VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" FontSize="11" VerticalAlignment="Center" />
                   </StackPanel>
-                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding AssetType}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Path}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding AssetType}" FontSize="10" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Classes="muted mono" Text="{Binding Path}" FontSize="10" VerticalAlignment="Center" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
