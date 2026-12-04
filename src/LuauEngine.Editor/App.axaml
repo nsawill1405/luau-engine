@@ -3,26 +3,35 @@
              x:Class="LuauEngine.Editor.App"
              RequestedThemeVariant="Dark">
   <Application.Resources>
-    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#080B10" />
-    <SolidColorBrush x:Key="EditorPanelBrush" Color="#101620" />
-    <SolidColorBrush x:Key="EditorPanelAltBrush" Color="#151D29" />
-    <SolidColorBrush x:Key="EditorRaisedBrush" Color="#1B2635" />
-    <SolidColorBrush x:Key="EditorBorderBrush" Color="#263244" />
-    <SolidColorBrush x:Key="EditorBorderSoftBrush" Color="#1D2837" />
-    <SolidColorBrush x:Key="EditorTextBrush" Color="#E6EDF5" />
-    <SolidColorBrush x:Key="EditorTextMutedBrush" Color="#8492A6" />
-    <SolidColorBrush x:Key="EditorAccentBrush" Color="#4D9FFF" />
-    <SolidColorBrush x:Key="EditorAccentSoftBrush" Color="#1D3D61" />
-    <SolidColorBrush x:Key="EditorSuccessBrush" Color="#48C78E" />
-    <SolidColorBrush x:Key="EditorWarningBrush" Color="#E5B567" />
+    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#04060B" />
+    <SolidColorBrush x:Key="EditorPanelBrush" Color="#0A0F18" />
+    <SolidColorBrush x:Key="EditorPanelAltBrush" Color="#101827" />
+    <SolidColorBrush x:Key="EditorRaisedBrush" Color="#152236" />
+    <SolidColorBrush x:Key="EditorBorderBrush" Color="#33445F" />
+    <SolidColorBrush x:Key="EditorBorderSoftBrush" Color="#1D2A3E" />
+    <SolidColorBrush x:Key="EditorTextBrush" Color="#F2F7FF" />
+    <SolidColorBrush x:Key="EditorTextMutedBrush" Color="#9AA8BF" />
+    <SolidColorBrush x:Key="EditorAccentBrush" Color="#38BDF8" />
+    <SolidColorBrush x:Key="EditorAccentSoftBrush" Color="#153E60" />
+    <SolidColorBrush x:Key="EditorVioletBrush" Color="#8B5CF6" />
+    <SolidColorBrush x:Key="EditorSuccessBrush" Color="#34D399" />
+    <SolidColorBrush x:Key="EditorWarningBrush" Color="#FBBF24" />
+    <LinearGradientBrush x:Key="AccentButtonBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#0EA5E9" Offset="0" />
+      <GradientStop Color="#2563EB" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentButtonHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#22C1F4" Offset="0" />
+      <GradientStop Color="#3B82F6" Offset="1" />
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="ViewportBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#060A10" Offset="0" />
-      <GradientStop Color="#0B1420" Offset="0.55" />
-      <GradientStop Color="#111927" Offset="1" />
+      <GradientStop Color="#02040A" Offset="0" />
+      <GradientStop Color="#07111F" Offset="0.55" />
+      <GradientStop Color="#111C2E" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="EditorHeaderFadeBrush" StartPoint="0%,0%" EndPoint="100%,0%">
-      <GradientStop Color="#182232" Offset="0" />
-      <GradientStop Color="#111923" Offset="1" />
+      <GradientStop Color="#14243A" Offset="0" />
+      <GradientStop Color="#0D1624" Offset="1" />
     </LinearGradientBrush>
   </Application.Resources>
 
@@ -43,60 +52,71 @@
     <Style Selector="TextBlock.panelTitle">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#C6D2E1" />
+      <Setter Property="Foreground" Value="#D8E7FA" />
     </Style>
 
     <Style Selector="Border.panel">
       <Setter Property="Background" Value="{StaticResource EditorPanelBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource EditorBorderSoftBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="14" />
       <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="BoxShadow" Value="0 8 24 0 #52000000" />
     </Style>
     <Style Selector="Border.panelHeader">
       <Setter Property="Background" Value="{StaticResource EditorHeaderFadeBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource EditorBorderSoftBrush}" />
       <Setter Property="BorderThickness" Value="0,0,0,1" />
-      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Padding" Value="11,9" />
     </Style>
     <Style Selector="Border.card">
       <Setter Property="Background" Value="{StaticResource EditorRaisedBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource EditorBorderSoftBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="BoxShadow" Value="0 4 18 0 #42000000" />
     </Style>
 
     <Style Selector="Button">
-      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Padding" Value="11,5" />
       <Setter Property="Margin" Value="2" />
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="Background" Value="#182130" />
-      <Setter Property="BorderBrush" Value="#2A3648" />
+      <Setter Property="MinHeight" Value="29" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="#121C2D" />
+      <Setter Property="BorderBrush" Value="#33445F" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="#D7E1ED" />
+      <Setter Property="Foreground" Value="#E8F0FA" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.14" />
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.14" />
+          <BrushTransition Property="Foreground" Duration="0:0:0.14" />
+        </Transitions>
+      </Setter>
     </Style>
     <Style Selector="Button:pointerover">
-      <Setter Property="Background" Value="#202B3D" />
-      <Setter Property="BorderBrush" Value="#3B4D66" />
+      <Setter Property="Background" Value="#1A2A41" />
+      <Setter Property="BorderBrush" Value="#4A6287" />
     </Style>
     <Style Selector="Button:pressed">
-      <Setter Property="Background" Value="#14202F" />
+      <Setter Property="Background" Value="#0B1422" />
     </Style>
     <Style Selector="Button.accent">
-      <Setter Property="Background" Value="#1F5F9E" />
-      <Setter Property="BorderBrush" Value="#3D8BDD" />
+      <Setter Property="Background" Value="{StaticResource AccentButtonBrush}" />
+      <Setter Property="BorderBrush" Value="#38BDF8" />
       <Setter Property="Foreground" Value="#FFFFFF" />
     </Style>
     <Style Selector="Button.accent:pointerover">
-      <Setter Property="Background" Value="#2A70B5" />
+      <Setter Property="Background" Value="{StaticResource AccentButtonHoverBrush}" />
+      <Setter Property="BorderBrush" Value="#67D8FF" />
     </Style>
     <Style Selector="Button.ghost">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="Button.ghost:pointerover">
-      <Setter Property="Background" Value="#1B2635" />
-      <Setter Property="BorderBrush" Value="#2A3648" />
+      <Setter Property="Background" Value="#152236" />
+      <Setter Property="BorderBrush" Value="#33445F" />
     </Style>
     <Style Selector="Button.toolActive">
       <Setter Property="Background" Value="{StaticResource EditorAccentSoftBrush}" />
@@ -105,11 +125,20 @@
     </Style>
 
     <Style Selector="TextBox">
-      <Setter Property="Background" Value="#0B1119" />
+      <Setter Property="Background" Value="#070C14" />
       <Setter Property="BorderBrush" Value="{StaticResource EditorBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="4" />
-      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="MinHeight" Value="29" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.14" />
+          <BrushTransition Property="Background" Duration="0:0:0.14" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="TextBox:pointerover">
+      <Setter Property="BorderBrush" Value="#4A6287" />
     </Style>
     <Style Selector="TextBox:focus">
       <Setter Property="BorderBrush" Value="{StaticResource EditorAccentBrush}" />
@@ -119,16 +148,41 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="TreeViewItem">
-      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="Padding" Value="5,3" />
       <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.12" />
+        </Transitions>
+      </Setter>
     </Style>
     <Style Selector="ListBox">
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="ListBoxItem">
-      <Setter Property="Padding" Value="5,3" />
+      <Setter Property="Padding" Value="6,4" />
       <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.12" />
+        </Transitions>
+      </Setter>
     </Style>
+    <Style Selector="Ellipse.pulse">
+      <Style.Animations>
+        <Animation Duration="0:0:2.4" IterationCount="Infinite" PlaybackDirection="Alternate">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.18" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0.55" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
     <Style Selector="TabControl">
       <Setter Property="Background" Value="Transparent" />
     </Style>

@@ -48,7 +48,8 @@
               Background="{StaticResource EditorPanelBrush}"
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
-              CornerRadius="8"
+              CornerRadius="14"
+              BoxShadow="0 12 36 0 #78000000"
               Padding="18">
         <StackPanel Spacing="14">
           <TextBlock Text="Start a new scene?" FontSize="18" FontWeight="SemiBold" />

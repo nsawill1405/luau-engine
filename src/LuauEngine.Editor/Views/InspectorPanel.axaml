@@ -83,14 +83,14 @@
                     <Border Background="#111924"
                             BorderBrush="{StaticResource EditorBorderSoftBrush}"
                             BorderThickness="1"
-                            CornerRadius="5"
+                            CornerRadius="8"
                             Padding="9,7"
                             Margin="0,2">
                       <Grid ColumnDefinitions="Auto,*,Auto">
                         <Border Width="7"
                                 Height="7"
                                 Background="{StaticResource EditorAccentBrush}"
-                                CornerRadius="4"
+                                CornerRadius="7"
                                 Margin="0,0,8,0"
                                 VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />

@@ -7,7 +7,7 @@ namespace LuauEngine.Editor.Converters;
 
 public sealed class SceneNodeKindBrushConverter : IValueConverter
 {
-    private static readonly SolidColorBrush SceneBrush = new(Color.Parse("#4D9FFF"));
+    private static readonly SolidColorBrush SceneBrush = new(Color.Parse("#38BDF8"));
     private static readonly SolidColorBrush CameraBrush = new(Color.Parse("#9B7BFF"));
     private static readonly SolidColorBrush LightBrush = new(Color.Parse("#E5B567"));
     private static readonly SolidColorBrush MeshBrush = new(Color.Parse("#42C6D9"));
