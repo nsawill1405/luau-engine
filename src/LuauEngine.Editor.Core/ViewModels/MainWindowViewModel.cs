@@ -30,7 +30,19 @@ public partial class MainWindowViewModel : ObservableObject
     private bool isPaused;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSelectTool))]
+    [NotifyPropertyChangedFor(nameof(IsMoveTool))]
+    [NotifyPropertyChangedFor(nameof(IsRotateTool))]
+    [NotifyPropertyChangedFor(nameof(IsScaleTool))]
     private string activeTool = "Select";
+
+    public bool IsSelectTool => ActiveTool == "Select";
+
+    public bool IsMoveTool => ActiveTool == "Move";
+
+    public bool IsRotateTool => ActiveTool == "Rotate";
+
+    public bool IsScaleTool => ActiveTool == "Scale";
 
     [ObservableProperty]
     private string statusText = "Ready";

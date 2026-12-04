@@ -5,34 +5,100 @@
              x:DataType="vm:MainWindowViewModel">
   <Border Classes="panel">
     <Grid>
-      <Border Background="#090D13" Margin="1">
+      <Border Margin="1" Background="{StaticResource ViewportBackgroundBrush}">
         <Grid>
-          <Canvas>
-            <Line StartPoint="0,330" EndPoint="1600,330" Stroke="#263248" StrokeThickness="1" />
-            <Line StartPoint="800,0" EndPoint="800,700" Stroke="#263248" StrokeThickness="1" />
-            <Line StartPoint="800,330" EndPoint="620,470" Stroke="#314461" StrokeThickness="1" />
-            <Line StartPoint="800,330" EndPoint="980,470" Stroke="#314461" StrokeThickness="1" />
-            <Line StartPoint="800,330" EndPoint="800,180" Stroke="#314461" StrokeThickness="1" />
+          <Canvas Width="1000" Height="760" HorizontalAlignment="Center" ClipToBounds="True">
+            <Line StartPoint="0,430" EndPoint="1000,430" Stroke="#263247" StrokeThickness="1" />
+            <Line StartPoint="0,475" EndPoint="1000,475" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="0,520" EndPoint="1000,520" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="0,565" EndPoint="1000,565" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="0,610" EndPoint="1000,610" Stroke="#141E2D" StrokeThickness="1" />
+            <Line StartPoint="0,655" EndPoint="1000,655" Stroke="#141E2D" StrokeThickness="1" />
+            <Line StartPoint="0,700" EndPoint="1000,700" Stroke="#111927" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="0,760" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="150,760" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="300,760" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="420,760" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="580,760" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="700,760" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="850,760" Stroke="#182334" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="1000,760" Stroke="#182334" StrokeThickness="1" />
+          </Canvas>
+
+          <Canvas Width="360"
+                  Height="270"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+            <Ellipse Canvas.Left="5"
+                     Canvas.Top="0"
+                     Width="350"
+                     Height="245"
+                     Fill="#173B82E8"
+                     Opacity="0.22" />
+            <Ellipse Canvas.Left="55"
+                     Canvas.Top="35"
+                     Width="250"
+                     Height="185"
+                     Fill="#265AAE"
+                     Opacity="0.18" />
+            <Ellipse Canvas.Left="65"
+                     Canvas.Top="205"
+                     Width="230"
+                     Height="34"
+                     Fill="#7A000000" />
+            <Polygon Points="105,92 180,58 255,92 180,126"
+                     Fill="#3B4D9FFF"
+                     Stroke="#65AFFF"
+                     StrokeThickness="1.5" />
+            <Polygon Points="105,92 180,126 180,202 105,168"
+                     Fill="#332F75C8"
+                     Stroke="#4D9FFF"
+                     StrokeThickness="1.5" />
+            <Polygon Points="255,92 180,126 180,202 255,168"
+                     Fill="#33245A9C"
+                     Stroke="#3D8BDD"
+                     StrokeThickness="1.5" />
+            <Polygon Points="77,72 105,92 105,168 77,148"
+                     Fill="Transparent"
+                     Stroke="#91D6FF"
+                     StrokeThickness="1"
+                     StrokeDashArray="4,3" />
+            <Polygon Points="283,72 255,92 255,168 283,148"
+                     Fill="Transparent"
+                     Stroke="#91D6FF"
+                     StrokeThickness="1"
+                     StrokeDashArray="4,3" />
+            <Rectangle Canvas.Left="72"
+                       Canvas.Top="45"
+                       Width="216"
+                       Height="170"
+                       Fill="Transparent"
+                       Stroke="#79C5FF"
+                       StrokeThickness="1"
+                       StrokeDashArray="5,4" />
+            <Rectangle Canvas.Left="67" Canvas.Top="40" Width="10" Height="10" Fill="#DCEBFF" />
+            <Rectangle Canvas.Left="283" Canvas.Top="40" Width="10" Height="10" Fill="#DCEBFF" />
+            <Rectangle Canvas.Left="67" Canvas.Top="210" Width="10" Height="10" Fill="#DCEBFF" />
+            <Rectangle Canvas.Left="283" Canvas.Top="210" Width="10" Height="10" Fill="#DCEBFF" />
+            <Line StartPoint="180,126" EndPoint="180,20" Stroke="#4D9FFF" StrokeThickness="2" />
+            <Polygon Points="180,10 173,24 187,24" Fill="#4D9FFF" />
+            <Line StartPoint="180,126" EndPoint="300,126" Stroke="#E36C6C" StrokeThickness="2" />
+            <Polygon Points="310,126 296,119 296,133" Fill="#E36C6C" />
+            <Line StartPoint="180,126" EndPoint="92,178" Stroke="#48C78E" StrokeThickness="2" />
+            <Polygon Points="82,184 98,177 91,164" Fill="#48C78E" />
           </Canvas>
 
           <Border HorizontalAlignment="Center"
-                  VerticalAlignment="Center"
-                  Background="#CC151D27"
-                  BorderBrush="{StaticResource EditorBorderBrush}"
+                  VerticalAlignment="Bottom"
+                  Margin="0,0,0,54"
+                  Background="#D9101620"
+                  BorderBrush="{StaticResource EditorBorderSoftBrush}"
                   BorderThickness="1"
-                  CornerRadius="6"
-                  Padding="28,20">
-            <StackPanel HorizontalAlignment="Center" Spacing="8">
-              <TextBlock Text="Scene viewport"
-                         FontSize="20"
-                         FontWeight="SemiBold"
-                         HorizontalAlignment="Center" />
-              <TextBlock Classes="muted"
-                         Text="The renderer surface will live here. This shell reserves the final editor layout."
-                         TextWrapping="Wrap"
-                         MaxWidth="390"
-                         TextAlignment="Center"
-                         HorizontalAlignment="Center" />
+                  CornerRadius="5"
+                  Padding="12,7">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="Renderer surface pending" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Classes="muted" Text="shared 2D/3D viewport" VerticalAlignment="Center" />
             </StackPanel>
           </Border>
         </Grid>
@@ -41,30 +107,29 @@
       <Border HorizontalAlignment="Left"
               VerticalAlignment="Top"
               Margin="12"
-              Background="#CC151D27"
-              BorderBrush="{StaticResource EditorBorderBrush}"
+              Background="#D9101620"
+              BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="1"
-              CornerRadius="4"
-              Padding="8,5">
+              CornerRadius="5"
+              Padding="10,6">
         <StackPanel Orientation="Horizontal" Spacing="10">
-          <TextBlock Text="{Binding ModeText}" FontWeight="SemiBold" />
-          <TextBlock Classes="muted" Text="|" />
-          <TextBlock Text="{Binding ActiveTool}" />
+          <Ellipse Width="7" Height="7" Fill="{StaticResource EditorAccentBrush}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding ModeText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Classes="muted" Text="{Binding ActiveTool}" VerticalAlignment="Center" />
         </StackPanel>
       </Border>
 
       <Border HorizontalAlignment="Right"
-              VerticalAlignment="Bottom"
+              VerticalAlignment="Top"
               Margin="12"
-              Background="#CC151D27"
-              BorderBrush="{StaticResource EditorBorderBrush}"
+              Background="#D9101620"
+              BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="1"
-              CornerRadius="4"
-              Padding="8,5">
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <TextBlock Classes="muted" Text="Scene" />
-          <TextBlock Text="{Binding EntityCountText}" />
-          <TextBlock Classes="muted" Text="Renderer pending" />
+              CornerRadius="5"
+              Padding="10,6">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Classes="muted" Text="Scene" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding EntityCountText}" VerticalAlignment="Center" />
         </StackPanel>
       </Border>
     </Grid>
