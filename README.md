@@ -12,15 +12,32 @@
 
 </div>
 
-**A small engine for making games together.** Luau Engine is a macOS-first 2D and 3D game engine design built around a C# runtime, real Luau scripting, an Avalonia visual editor, ECS architecture, and authoritative small-session co-op networking.
+**A small engine for making games together.** Luau Engine is a macOS-first 2D and 3D game engine built around a C# runtime, real Luau scripting, an Avalonia visual editor, ECS architecture, and authoritative small-session co-op networking.
 
 The goal is a practical engine, not a Roblox clone. It should feel quick and approachable like Roblox, while keeping the explicit scenes, prefabs, components, lifecycle methods, and ownership rules that make Unity projects easier to reason about.
 
+![Luau Engine editor shell](docs/media/editor-shell.png)
+
 ## Status
 
-This repository is in the design phase. There is no runtime, editor, renderer, or networking implementation yet.
+Early implementation. The Avalonia editor shell now has the main Studio-like layout: hierarchy, inspector, viewport area, asset browser, console, toolbar, menus, status bar, selection, node creation, duplication, deletion, play mode state, and transform editing.
 
-Read [DESIGN.md](DESIGN.md) for the full engine plan, architecture, milestones, risks, and first prototype target.
+There is no renderer, runtime simulation, scene saving, Luau execution, physics, or networking yet. Read [DESIGN.md](DESIGN.md) for the engine plan, architecture, milestones, risks, and first prototype target.
+
+## Run locally
+
+Requires the .NET 8 SDK.
+
+```sh
+dotnet restore
+dotnet run --project src/LuauEngine.Editor/LuauEngine.Editor.csproj
+```
+
+Run the tests:
+
+```sh
+dotnet test
+```
 
 ## Direction
 
@@ -32,15 +49,6 @@ Read [DESIGN.md](DESIGN.md) for the full engine plan, architecture, milestones, 
 - macOS first, with platform abstraction kept narrow enough for later ports.
 - Small-session online co-op designed into the runtime from the start.
 - Proven libraries for platform integration, physics, audio, rendering, and networking where they do not compromise the engine architecture.
-
-## First prototype target
-
-The first prototype is not a game. It is proof that the risky pieces fit together:
-
-1. An Avalonia editor shell opens on macOS.
-2. A 2D/3D viewport renders inside the editor.
-3. A Luau script moves an entity.
-4. A second client joins a small co-op session and sees the replicated entity move.
 
 ## License
 

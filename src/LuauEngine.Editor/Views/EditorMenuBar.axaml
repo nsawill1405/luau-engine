@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
+             x:Class="LuauEngine.Editor.Views.EditorMenuBar"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Background="{StaticResource EditorPanelBrush}"
+          BorderBrush="{StaticResource EditorBorderBrush}"
+          BorderThickness="0,0,0,1">
+    <Menu>
+      <MenuItem Header="File">
+        <MenuItem Header="New Scene" Command="{Binding NewSceneCommand}" />
+        <MenuItem Header="Open Scene" Command="{Binding OpenSceneCommand}" />
+        <MenuItem Header="Save Scene" Command="{Binding SaveSceneCommand}" />
+        <Separator />
+        <MenuItem Header="Import Asset" Command="{Binding ImportAssetCommand}" />
+      </MenuItem>
+      <MenuItem Header="Edit">
+        <MenuItem Header="Undo" Command="{Binding UndoCommand}" />
+        <MenuItem Header="Redo" Command="{Binding RedoCommand}" />
+        <Separator />
+        <MenuItem Header="Duplicate Selection" Command="{Binding DuplicateSelectionCommand}" />
+        <MenuItem Header="Delete Selection" Command="{Binding DeleteSelectionCommand}" />
+      </MenuItem>
+      <MenuItem Header="Scene">
+        <MenuItem Header="Add Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
+        <MenuItem Header="Add Camera" Command="{Binding AddNodeCommand}" CommandParameter="Camera" />
+        <MenuItem Header="Add Mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
+        <MenuItem Header="Add Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
+        <MenuItem Header="Add Directional Light" Command="{Binding AddNodeCommand}" CommandParameter="DirectionalLight" />
+      </MenuItem>
+      <MenuItem Header="Play">
+        <MenuItem Header="Play or Stop" Command="{Binding TogglePlayCommand}" />
+        <MenuItem Header="Pause or Resume" Command="{Binding TogglePauseCommand}" IsEnabled="{Binding CanPause}" />
+      </MenuItem>
+    </Menu>
+  </Border>
+</UserControl>

@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
+             x:Class="LuauEngine.Editor.Views.EditorStatusBar"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Background="{StaticResource EditorPanelBrush}"
+          BorderBrush="{StaticResource EditorBorderBrush}"
+          BorderThickness="0,1,0,0"
+          Padding="8,4">
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+      <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1"
+                 Classes="muted"
+                 Margin="14,0,0,0"
+                 Text="{Binding EntityCountText}"
+                 VerticalAlignment="Center" />
+      <TextBlock Grid.Column="2"
+                 Classes="muted"
+                 Margin="14,0,0,0"
+                 Text="{Binding ActiveTool}"
+                 VerticalAlignment="Center" />
+      <TextBlock Grid.Column="3"
+                 Classes="muted"
+                 Margin="14,0,0,0"
+                 Text="{Binding ModeText}"
+                 VerticalAlignment="Center" />
+    </Grid>
+  </Border>
+</UserControl>

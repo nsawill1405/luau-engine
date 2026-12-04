@@ -1,0 +1,18 @@
+---
+title: Luau Engine
+type: index
+project: Luau Engine
+tags:
+  - code-graph
+  - luau-engine
+---
+
+# Luau Engine
+
+System map for the engine repository.
+
+## Systems
+
+- [[Editor Shell]]
+- [[Scene Document Model]]
+- [[Editor Styling]]
