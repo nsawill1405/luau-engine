@@ -40,7 +40,7 @@
                      Text="{Binding AssetFilter, Mode=TwoWay}"
                      VerticalAlignment="Center" />
             <Button Grid.Column="1"
-                    Classes="accent"
+                    Classes="primary"
                     Content="Import"
                     Command="{Binding ImportAssetCommand}" />
           </Grid>

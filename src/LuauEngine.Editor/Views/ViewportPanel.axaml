@@ -8,21 +8,21 @@
       <Border Margin="1" Background="{StaticResource ViewportBackgroundBrush}">
         <Grid>
           <Canvas Width="1000" Height="760" HorizontalAlignment="Center" ClipToBounds="True">
-            <Line StartPoint="0,430" EndPoint="1000,430" Stroke="#355474" StrokeThickness="1" />
-            <Line StartPoint="0,475" EndPoint="1000,475" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="0,520" EndPoint="1000,520" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="0,565" EndPoint="1000,565" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="0,610" EndPoint="1000,610" Stroke="#20324C" StrokeThickness="1" />
-            <Line StartPoint="0,655" EndPoint="1000,655" Stroke="#20324C" StrokeThickness="1" />
-            <Line StartPoint="0,700" EndPoint="1000,700" Stroke="#1B2B42" StrokeThickness="1" />
-            <Line StartPoint="500,430" EndPoint="0,760" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="500,430" EndPoint="150,760" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="500,430" EndPoint="300,760" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="500,430" EndPoint="420,760" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="500,430" EndPoint="580,760" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="500,430" EndPoint="700,760" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="500,430" EndPoint="850,760" Stroke="#253B58" StrokeThickness="1" />
-            <Line StartPoint="500,430" EndPoint="1000,760" Stroke="#253B58" StrokeThickness="1" />
+            <Line StartPoint="0,430" EndPoint="1000,430" Stroke="#3D444D" StrokeThickness="1" />
+            <Line StartPoint="0,475" EndPoint="1000,475" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="0,520" EndPoint="1000,520" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="0,565" EndPoint="1000,565" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="0,610" EndPoint="1000,610" Stroke="#272D35" StrokeThickness="1" />
+            <Line StartPoint="0,655" EndPoint="1000,655" Stroke="#272D35" StrokeThickness="1" />
+            <Line StartPoint="0,700" EndPoint="1000,700" Stroke="#21262D" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="0,760" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="150,760" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="300,760" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="420,760" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="580,760" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="700,760" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="850,760" Stroke="#30363D" StrokeThickness="1" />
+            <Line StartPoint="500,430" EndPoint="1000,760" Stroke="#30363D" StrokeThickness="1" />
           </Canvas>
 
           <Canvas Width="360"
@@ -34,13 +34,13 @@
                      Canvas.Top="0"
                      Width="350"
                      Height="245"
-                     Fill="#173B82E8"
+                     Fill="#173FB950"
                      Opacity="0.22" />
             <Ellipse Canvas.Left="55"
                      Canvas.Top="35"
                      Width="250"
                      Height="185"
-                     Fill="#265AAE"
+                     Fill="#1F6F43"
                      Opacity="0.18" />
             <Ellipse Canvas.Left="65"
                      Canvas.Top="205"
@@ -48,25 +48,25 @@
                      Height="34"
                      Fill="#7A000000" />
             <Polygon Points="105,92 180,58 255,92 180,126"
-                     Fill="#3B4D9FFF"
-                     Stroke="#7DD3FC"
+                     Fill="#3B6E7681"
+                     Stroke="#7EE787"
                      StrokeThickness="1.5" />
             <Polygon Points="105,92 180,126 180,202 105,168"
-                     Fill="#334566F6"
-                     Stroke="#38BDF8"
+                     Fill="#33238636"
+                     Stroke="#3FB950"
                      StrokeThickness="1.5" />
             <Polygon Points="255,92 180,126 180,202 255,168"
-                     Fill="#330EA5E9"
-                     Stroke="#0EA5E9"
+                     Fill="#332EA043"
+                     Stroke="#2EA043"
                      StrokeThickness="1.5" />
             <Polygon Points="77,72 105,92 105,168 77,148"
                      Fill="Transparent"
-                     Stroke="#7DD3FC"
+                     Stroke="#7EE787"
                      StrokeThickness="1"
                      StrokeDashArray="4,3" />
             <Polygon Points="283,72 255,92 255,168 283,148"
                      Fill="Transparent"
-                     Stroke="#7DD3FC"
+                     Stroke="#7EE787"
                      StrokeThickness="1"
                      StrokeDashArray="4,3" />
             <Rectangle Canvas.Left="72"
@@ -74,25 +74,25 @@
                        Width="216"
                        Height="170"
                        Fill="Transparent"
-                       Stroke="#67E8F9"
+                       Stroke="#7EE787"
                        StrokeThickness="1"
                        StrokeDashArray="5,4" />
-            <Rectangle Canvas.Left="67" Canvas.Top="40" Width="10" Height="10" Fill="#DCEBFF" />
-            <Rectangle Canvas.Left="283" Canvas.Top="40" Width="10" Height="10" Fill="#DCEBFF" />
-            <Rectangle Canvas.Left="67" Canvas.Top="210" Width="10" Height="10" Fill="#DCEBFF" />
-            <Rectangle Canvas.Left="283" Canvas.Top="210" Width="10" Height="10" Fill="#DCEBFF" />
-            <Line StartPoint="180,126" EndPoint="180,20" Stroke="#38BDF8" StrokeThickness="2" />
-            <Polygon Points="180,10 173,24 187,24" Fill="#38BDF8" />
-            <Line StartPoint="180,126" EndPoint="300,126" Stroke="#E36C6C" StrokeThickness="2" />
-            <Polygon Points="310,126 296,119 296,133" Fill="#E36C6C" />
-            <Line StartPoint="180,126" EndPoint="92,178" Stroke="#48C78E" StrokeThickness="2" />
-            <Polygon Points="82,184 98,177 91,164" Fill="#48C78E" />
+            <Rectangle Canvas.Left="67" Canvas.Top="40" Width="10" Height="10" Fill="#E6EDF3" />
+            <Rectangle Canvas.Left="283" Canvas.Top="40" Width="10" Height="10" Fill="#E6EDF3" />
+            <Rectangle Canvas.Left="67" Canvas.Top="210" Width="10" Height="10" Fill="#E6EDF3" />
+            <Rectangle Canvas.Left="283" Canvas.Top="210" Width="10" Height="10" Fill="#E6EDF3" />
+            <Line StartPoint="180,126" EndPoint="180,20" Stroke="#3FB950" StrokeThickness="2" />
+            <Polygon Points="180,10 173,24 187,24" Fill="#3FB950" />
+            <Line StartPoint="180,126" EndPoint="300,126" Stroke="#F85149" StrokeThickness="2" />
+            <Polygon Points="310,126 296,119 296,133" Fill="#F85149" />
+            <Line StartPoint="180,126" EndPoint="92,178" Stroke="#3FB950" StrokeThickness="2" />
+            <Polygon Points="82,184 98,177 91,164" Fill="#3FB950" />
           </Canvas>
 
           <Border HorizontalAlignment="Center"
                   VerticalAlignment="Bottom"
                   Margin="0,0,0,54"
-                  Background="#D9101620"
+                  Background="#D90D1117"
                   BorderBrush="{StaticResource EditorBorderSoftBrush}"
                   BorderThickness="1"
                   CornerRadius="8"
@@ -108,7 +108,7 @@
       <Border HorizontalAlignment="Left"
               VerticalAlignment="Top"
               Margin="12"
-              Background="#D9101620"
+              Background="#D90D1117"
               BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="1"
               CornerRadius="8"
@@ -123,7 +123,7 @@
       <Border HorizontalAlignment="Right"
               VerticalAlignment="Top"
               Margin="12"
-              Background="#D9101620"
+              Background="#D90D1117"
               BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="1"
               CornerRadius="8"
