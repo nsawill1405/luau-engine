@@ -5,111 +5,162 @@
              x:Class="LuauEngine.Editor.Views.InspectorPanel"
              x:DataType="vm:MainWindowViewModel">
   <Border Classes="panel">
-    <DockPanel>
-      <Border Classes="panelHeader" DockPanel.Dock="Top">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Classes="panelTitle" Text="Inspector" VerticalAlignment="Center" />
-          <Border Grid.Column="1"
-                  Background="{StaticResource EditorAccentSoftBrush}"
-                  CornerRadius="9"
-                  Padding="8,2"
-                  VerticalAlignment="Center">
-            <TextBlock Text="{Binding SelectedNode.KindText}" FontSize="10" Foreground="#7EE787" />
+    <Grid ColumnDefinitions="*,27">
+      <DockPanel>
+        <Border Classes="panelHeader" DockPanel.Dock="Top">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="panelTitle" Text="Properties" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Classes="muted"
+                       Text="{Binding SelectedNode.KindText}"
+                       FontSize="10"
+                       VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <ScrollViewer>
+          <StackPanel>
+            <Border BorderBrush="{StaticResource EditorBorderSoftBrush}" BorderThickness="0,0,0,1" Padding="8">
+              <Grid ColumnDefinitions="31,*">
+                <Border Width="27"
+                        Height="27"
+                        Background="{StaticResource EditorAccentSoftBrush}"
+                        BorderBrush="{StaticResource EditorAccentBrush}"
+                        BorderThickness="1"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="◇"
+                             Foreground="{StaticResource EditorAccentBrush}"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                  <TextBox IsUndoEnabled="False"
+                           Text="{Binding SelectedNode.Name, Mode=TwoWay}"
+                           FontWeight="SemiBold" />
+                  <TextBlock Classes="muted"
+                             Text="{Binding EntityCountText}"
+                             FontSize="10"
+                             Margin="2,3,0,0" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Classes="inspectorSection" Padding="8,8,8,9">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Transform" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted" Grid.Column="1" Text="local" FontSize="10" VerticalAlignment="Center" />
+                </Grid>
+
+                <Grid ColumnDefinitions="58,16,*,16,*,16,*" RowDefinitions="Auto,5,Auto,5,Auto">
+                  <TextBlock Classes="muted" Text="Position" VerticalAlignment="Center" FontSize="10" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="X" VerticalAlignment="Center" FontSize="10" />
+                  <TextBox Grid.Column="2" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionX, Mode=TwoWay}" />
+                  <TextBlock Grid.Column="3" Classes="muted" Text="Y" VerticalAlignment="Center" FontSize="10" HorizontalAlignment="Center" />
+                  <TextBox Grid.Column="4" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionY, Mode=TwoWay}" />
+                  <TextBlock Grid.Column="5" Classes="muted" Text="Z" VerticalAlignment="Center" FontSize="10" HorizontalAlignment="Center" />
+                  <TextBox Grid.Column="6" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionZ, Mode=TwoWay}" />
+
+                  <TextBlock Grid.Row="2" Classes="muted" Text="Rotation" VerticalAlignment="Center" FontSize="10" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="muted" Text="X" VerticalAlignment="Center" FontSize="10" />
+                  <TextBox Grid.Row="2" Grid.Column="2" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationX, Mode=TwoWay}" />
+                  <TextBlock Grid.Row="2" Grid.Column="3" Classes="muted" Text="Y" VerticalAlignment="Center" FontSize="10" HorizontalAlignment="Center" />
+                  <TextBox Grid.Row="2" Grid.Column="4" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationY, Mode=TwoWay}" />
+                  <TextBlock Grid.Row="2" Grid.Column="5" Classes="muted" Text="Z" VerticalAlignment="Center" FontSize="10" HorizontalAlignment="Center" />
+                  <TextBox Grid.Row="2" Grid.Column="6" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationZ, Mode=TwoWay}" />
+
+                  <TextBlock Grid.Row="4" Classes="muted" Text="Scale" VerticalAlignment="Center" FontSize="10" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Classes="muted" Text="X" VerticalAlignment="Center" FontSize="10" />
+                  <TextBox Grid.Row="4" Grid.Column="2" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleX, Mode=TwoWay}" />
+                  <TextBlock Grid.Row="4" Grid.Column="3" Classes="muted" Text="Y" VerticalAlignment="Center" FontSize="10" HorizontalAlignment="Center" />
+                  <TextBox Grid.Row="4" Grid.Column="4" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleY, Mode=TwoWay}" />
+                  <TextBlock Grid.Row="4" Grid.Column="5" Classes="muted" Text="Z" VerticalAlignment="Center" FontSize="10" HorizontalAlignment="Center" />
+                  <TextBox Grid.Row="4" Grid.Column="6" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleZ, Mode=TwoWay}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="inspectorSection" Padding="8">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Components" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
+                  <Button Grid.Column="1"
+                          Classes="ghost"
+                          Content="Add script"
+                          Command="{Binding AddScriptComponentCommand}" />
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding SelectedNode.Components}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:SceneComponent}">
+                      <Border Background="{StaticResource EditorInputBrush}"
+                              BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                              BorderThickness="1"
+                              CornerRadius="2"
+                              Padding="7,5"
+                              Margin="0,1">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <Border Width="6"
+                                  Height="6"
+                                  Background="{StaticResource EditorAccentBrush}"
+                                  Margin="0,0,7,0"
+                                  VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="2"
+                                     Classes="muted"
+                                     Text="{Binding Category}"
+                                     FontSize="10"
+                                     VerticalAlignment="Center" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="inspectorSection" Padding="8">
+              <StackPanel Spacing="6">
+                <TextBlock Text="Replication" FontWeight="SemiBold" FontSize="11" />
+                <Grid ColumnDefinitions="74,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                  <TextBlock Classes="muted" Text="Authority" FontSize="10" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="Server" FontSize="11" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="1" Classes="muted" Text="Owner" FontSize="10" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="Unassigned" FontSize="11" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="2" Classes="muted" Text="Mode" FontSize="10" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="Edit only" FontSize="11" VerticalAlignment="Center" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="inspectorSection" Padding="8">
+              <StackPanel Spacing="6">
+                <TextBlock Text="Debug" FontWeight="SemiBold" FontSize="11" />
+                <Grid ColumnDefinitions="92,*" RowDefinitions="Auto,Auto" RowSpacing="4">
+                  <TextBlock Classes="muted" Text="Entity count" FontSize="10" />
+                  <TextBlock Grid.Column="1" Classes="mono" Text="{Binding EntityCountText}" FontSize="10" />
+                  <TextBlock Grid.Row="1" Classes="muted" Text="Network state" FontSize="10" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono" Text="Not replicated" FontSize="10" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+
+      <Border Grid.Column="1"
+              Background="#292928"
+              BorderBrush="{StaticResource EditorBorderSoftBrush}"
+              BorderThickness="1,0,0,0">
+        <StackPanel Margin="0,8,0,0">
+          <Border Background="{StaticResource EditorAccentSoftBrush}" Margin="3,0" Padding="0,4">
+            <TextBlock Text="T" Foreground="{StaticResource EditorAccentBrush}" HorizontalAlignment="Center" FontSize="10" />
           </Border>
-        </Grid>
-      </Border>
-
-      <ScrollViewer>
-        <StackPanel Margin="10" Spacing="10">
-          <Border Classes="card" Padding="10">
-            <StackPanel Spacing="7">
-              <TextBlock Classes="muted" Text="Node name" />
-              <TextBox IsUndoEnabled="False" Text="{Binding SelectedNode.Name, Mode=TwoWay}" />
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="10">
-            <StackPanel Spacing="9">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Transform" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <TextBlock Classes="muted" Grid.Column="1" Text="local" FontSize="10" VerticalAlignment="Center" />
-              </Grid>
-
-              <TextBlock Classes="muted" Text="Position" />
-              <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto">
-                <TextBlock Classes="muted" Text="X" VerticalAlignment="Center" Margin="0,0,4,0" />
-                <TextBox Grid.Column="1" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionX, Mode=TwoWay}" />
-                <TextBlock Grid.Column="2" Classes="muted" Text="Y" VerticalAlignment="Center" Margin="7,0,4,0" />
-                <TextBox Grid.Column="3" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionY, Mode=TwoWay}" />
-                <TextBlock Grid.Column="4" Classes="muted" Text="Z" VerticalAlignment="Center" Margin="7,0,4,0" />
-                <TextBox Grid.Column="5" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionZ, Mode=TwoWay}" />
-              </Grid>
-
-              <TextBlock Classes="muted" Text="Rotation" />
-              <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*">
-                <TextBlock Classes="muted" Text="X" VerticalAlignment="Center" Margin="0,0,4,0" />
-                <TextBox Grid.Column="1" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationX, Mode=TwoWay}" />
-                <TextBlock Grid.Column="2" Classes="muted" Text="Y" VerticalAlignment="Center" Margin="7,0,4,0" />
-                <TextBox Grid.Column="3" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationY, Mode=TwoWay}" />
-                <TextBlock Grid.Column="4" Classes="muted" Text="Z" VerticalAlignment="Center" Margin="7,0,4,0" />
-                <TextBox Grid.Column="5" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationZ, Mode=TwoWay}" />
-              </Grid>
-
-              <TextBlock Classes="muted" Text="Scale" />
-              <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*">
-                <TextBlock Classes="muted" Text="X" VerticalAlignment="Center" Margin="0,0,4,0" />
-                <TextBox Grid.Column="1" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleX, Mode=TwoWay}" />
-                <TextBlock Grid.Column="2" Classes="muted" Text="Y" VerticalAlignment="Center" Margin="7,0,4,0" />
-                <TextBox Grid.Column="3" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleY, Mode=TwoWay}" />
-                <TextBlock Grid.Column="4" Classes="muted" Text="Z" VerticalAlignment="Center" Margin="7,0,4,0" />
-                <TextBox Grid.Column="5" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleZ, Mode=TwoWay}" />
-              </Grid>
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="10">
-            <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Components" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <Button Grid.Column="1"
-                        Classes="ghost"
-                        Content="Add script"
-                        Command="{Binding AddScriptComponentCommand}" />
-              </Grid>
-
-              <ItemsControl ItemsSource="{Binding SelectedNode.Components}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate DataType="{x:Type models:SceneComponent}">
-                    <Border Background="#0D1117"
-                            BorderBrush="{StaticResource EditorBorderSoftBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="9,7"
-                            Margin="0,2">
-                      <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Border Width="7"
-                                Height="7"
-                                Background="{StaticResource EditorAccentBrush}"
-                                CornerRadius="7"
-                                Margin="0,0,8,0"
-                                VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-                        <Border Grid.Column="2"
-                                Background="#161B22"
-                                CornerRadius="8"
-                                Padding="7,1"
-                                VerticalAlignment="Center">
-                          <TextBlock Classes="muted" Text="{Binding Category}" FontSize="10" />
-                        </Border>
-                      </Grid>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </Border>
+          <TextBlock Classes="muted" Text="R" HorizontalAlignment="Center" Margin="0,8" FontSize="10" />
+          <TextBlock Classes="muted" Text="N" HorizontalAlignment="Center" Margin="0,0,0,8" FontSize="10" />
+          <TextBlock Classes="muted" Text="D" HorizontalAlignment="Center" FontSize="10" />
         </StackPanel>
-      </ScrollViewer>
-    </DockPanel>
+      </Border>
+    </Grid>
   </Border>
 </UserControl>

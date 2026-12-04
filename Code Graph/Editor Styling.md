@@ -9,7 +9,7 @@ tags:
 
 # Editor Styling
 
-`App.axaml` defines the editor's dark color resources and shared control styles. Views compose those primitives into rounded panels, raised cards, pill-like status labels, accent buttons, active tool states, and the placeholder viewport. Shared interaction motion also lives there: brush transitions for hover/focus states and a small keyframed pulse used by viewport status elements. Keep visual changes centralized there before adding one-off colors to individual views.
+`App.axaml` defines the editor's warm graphite color resources and shared control styles. The visual direction is a dense Blender-inspired workbench: square integrated panels, thin separators, compact controls, orange selection state, an icon-only viewport tool shelf, and a dominant placeholder viewport. Keep visual changes centralized there before adding one-off colors to individual views.
 
 ## Links
 
