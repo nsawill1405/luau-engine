@@ -1,0 +1,43 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.sln.iml
+
+# Build output
+build/
+dist/
+out/
+artifacts/
+
+# Native build output
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+*.o
+*.a
+*.dylib
+*.so
+*.dll
+*.exe
+
+# macOS
+.DS_Store
+*.xcuserstate
+
+# Editors
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs and local state
+*.log
+.cache/
+.tmp/
+
+# Exported games
+exports/
