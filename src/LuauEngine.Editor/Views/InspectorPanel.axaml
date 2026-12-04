@@ -20,7 +20,7 @@
         <StackPanel Margin="10" Spacing="14">
           <StackPanel Spacing="6">
             <TextBlock Classes="muted" Text="Name" />
-            <TextBox Text="{Binding SelectedNode.Name, Mode=TwoWay}" />
+            <TextBox IsUndoEnabled="False" Text="{Binding SelectedNode.Name, Mode=TwoWay}" />
           </StackPanel>
 
           <StackPanel Spacing="8">
@@ -29,31 +29,31 @@
             <TextBlock Classes="muted" Text="Position" />
             <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto">
               <TextBlock Classes="muted" Text="X" VerticalAlignment="Center" Margin="0,0,4,0" />
-              <TextBox Grid.Column="1" Text="{Binding SelectedNode.Transform.PositionX, Mode=TwoWay}" />
+              <TextBox Grid.Column="1" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionX, Mode=TwoWay}" />
               <TextBlock Grid.Column="2" Classes="muted" Text="Y" VerticalAlignment="Center" Margin="8,0,4,0" />
-              <TextBox Grid.Column="3" Text="{Binding SelectedNode.Transform.PositionY, Mode=TwoWay}" />
+              <TextBox Grid.Column="3" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionY, Mode=TwoWay}" />
               <TextBlock Grid.Column="4" Classes="muted" Text="Z" VerticalAlignment="Center" Margin="8,0,4,0" />
-              <TextBox Grid.Column="5" Text="{Binding SelectedNode.Transform.PositionZ, Mode=TwoWay}" />
+              <TextBox Grid.Column="5" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionZ, Mode=TwoWay}" />
             </Grid>
 
             <TextBlock Classes="muted" Text="Rotation" />
             <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*">
               <TextBlock Classes="muted" Text="X" VerticalAlignment="Center" Margin="0,0,4,0" />
-              <TextBox Grid.Column="1" Text="{Binding SelectedNode.Transform.RotationX, Mode=TwoWay}" />
+              <TextBox Grid.Column="1" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationX, Mode=TwoWay}" />
               <TextBlock Grid.Column="2" Classes="muted" Text="Y" VerticalAlignment="Center" Margin="8,0,4,0" />
-              <TextBox Grid.Column="3" Text="{Binding SelectedNode.Transform.RotationY, Mode=TwoWay}" />
+              <TextBox Grid.Column="3" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationY, Mode=TwoWay}" />
               <TextBlock Grid.Column="4" Classes="muted" Text="Z" VerticalAlignment="Center" Margin="8,0,4,0" />
-              <TextBox Grid.Column="5" Text="{Binding SelectedNode.Transform.RotationZ, Mode=TwoWay}" />
+              <TextBox Grid.Column="5" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.RotationZ, Mode=TwoWay}" />
             </Grid>
 
             <TextBlock Classes="muted" Text="Scale" />
             <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*">
               <TextBlock Classes="muted" Text="X" VerticalAlignment="Center" Margin="0,0,4,0" />
-              <TextBox Grid.Column="1" Text="{Binding SelectedNode.Transform.ScaleX, Mode=TwoWay}" />
+              <TextBox Grid.Column="1" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleX, Mode=TwoWay}" />
               <TextBlock Grid.Column="2" Classes="muted" Text="Y" VerticalAlignment="Center" Margin="8,0,4,0" />
-              <TextBox Grid.Column="3" Text="{Binding SelectedNode.Transform.ScaleY, Mode=TwoWay}" />
+              <TextBox Grid.Column="3" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleY, Mode=TwoWay}" />
               <TextBlock Grid.Column="4" Classes="muted" Text="Z" VerticalAlignment="Center" Margin="8,0,4,0" />
-              <TextBox Grid.Column="5" Text="{Binding SelectedNode.Transform.ScaleZ, Mode=TwoWay}" />
+              <TextBox Grid.Column="5" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.ScaleZ, Mode=TwoWay}" />
             </Grid>
           </StackPanel>
 
