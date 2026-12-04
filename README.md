@@ -1,2 +1,47 @@
-# luau-engine
-A macOS-first 2D and 3D game engine with Luau scripting, visual editing, and small-session co-op networking.
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:17202a,50:214361,100:4b79a1&height=170&section=header&text=Luau%20Engine&fontSize=52&fontColor=ffffff&fontAlignY=36&desc=A%20scriptable%202D%20and%203D%20engine%20for%20small%20co-op%20games.&descAlignY=58&descSize=16" alt="Luau Engine" width="100%" />
+
+<p>
+  <img src="https://img.shields.io/badge/C%23-512BD4?style=for-the-badge&logo=csharp&logoColor=white" alt="C#" />
+  <img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET" />
+  <img src="https://img.shields.io/badge/Luau-1f6f8b?style=for-the-badge" alt="Luau" />
+  <img src="https://img.shields.io/badge/Avalonia-8b44ac?style=for-the-badge" alt="Avalonia" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-214361?style=for-the-badge" alt="License" /></a>
+</p>
+
+</div>
+
+**A small engine for making games together.** Luau Engine is a macOS-first 2D and 3D game engine design built around a C# runtime, real Luau scripting, an Avalonia visual editor, ECS architecture, and authoritative small-session co-op networking.
+
+The goal is a practical engine, not a Roblox clone. It should feel quick and approachable like Roblox, while keeping the explicit scenes, prefabs, components, lifecycle methods, and ownership rules that make Unity projects easier to reason about.
+
+## Status
+
+This repository is in the design phase. There is no runtime, editor, renderer, or networking implementation yet.
+
+Read [DESIGN.md](DESIGN.md) for the full engine plan, architecture, milestones, risks, and first prototype target.
+
+## Direction
+
+- C# and modern .NET for the engine core.
+- Real Luau embedded for game scripting.
+- Avalonia for a Studio-like visual editor.
+- Custom ECS underneath an editor-friendly scene tree.
+- Shared 2D and 3D rendering rather than two separate engines.
+- macOS first, with platform abstraction kept narrow enough for later ports.
+- Small-session online co-op designed into the runtime from the start.
+- Proven libraries for platform integration, physics, audio, rendering, and networking where they do not compromise the engine architecture.
+
+## First prototype target
+
+The first prototype is not a game. It is proof that the risky pieces fit together:
+
+1. An Avalonia editor shell opens on macOS.
+2. A 2D/3D viewport renders inside the editor.
+3. A Luau script moves an entity.
+4. A second client joins a small co-op session and sees the replicated entity move.
+
+## License
+
+[MIT](LICENSE)
