@@ -8,7 +8,7 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class ComponentFieldCatalogTests
 {
-    private const int DescribableComponentCount = 18;
+    private const int DescribableComponentCount = 20;
 
     [Fact]
     public void CatalogListsEveryPublicSettablePropertyOfEveryDescribableComponent()
@@ -99,8 +99,7 @@ public sealed class ComponentFieldCatalogTests
             }
         }
 
-        ComponentFieldKind[] kindsWithoutFields = { ComponentFieldKind.Text };
-        Assert.Equal(Enum.GetValues<ComponentFieldKind>().Except(kindsWithoutFields).Order(), coveredKinds.Order());
+        Assert.Equal(Enum.GetValues<ComponentFieldKind>().Order(), coveredKinds.Order());
     }
 
     private static List<EngineComponent> CreateDescribableComponents()

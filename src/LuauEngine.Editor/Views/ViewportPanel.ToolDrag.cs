@@ -39,6 +39,12 @@ public partial class ViewportPanel
         }
 
         Point point = e.GetPosition(this);
+        bool additive = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if (!additive && TryBeginScreenGuiInteraction(point))
+        {
+            return true;
+        }
+
         if (!viewModel.IsSelectTool)
         {
             int gizmoAxis = HitTestGizmo(point);
@@ -53,15 +59,21 @@ public partial class ViewportPanel
 
         activeGizmoAxis = -1;
 
-        bool additive = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if (viewModel.IsSelectTool)
+        {
+            BeginMarquee(point, additive);
+            return true;
+        }
+
         viewModel.SelectAt(point.X, point.Y, Bounds.Width, Bounds.Height, additive);
-        if (additive || viewModel.IsSelectTool)
+        if (additive)
         {
             return true;
         }
 
         if (viewModel.SelectedNode is null || viewModel.SelectedNode.IsSceneRoot)
         {
+            BeginMarquee(point, additive: false);
             return true;
         }
 
@@ -266,9 +278,14 @@ public partial class ViewportPanel
         viewModel!.ApplyScaleFromSnapshots(dragSnapshots, activeGizmoAxis, scaleFactor);
     }
 
-    private static Vector3 AxisDirectionInWorld(int axis, Matrix4x4 world)
+    private Vector3 AxisDirectionInWorld(int axis, Matrix4x4 world)
     {
         Vector3[] axes = { Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ };
+        if (viewModel is not null && viewModel.UseWorldSpace && !viewModel.IsScaleTool)
+        {
+            return axes[axis];
+        }
+
         return Vector3.Normalize(Vector3.TransformNormal(axes[axis], world));
     }
 

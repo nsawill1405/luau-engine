@@ -28,6 +28,16 @@ public static class SceneNodeKinds
             return SceneNodeKind.Sprite;
         }
 
+        if (sceneObject.GetComponent<ScreenGuiComponent>() is not null)
+        {
+            return SceneNodeKind.ScreenGui;
+        }
+
+        if (sceneObject.GetComponent<GuiElementComponent>() is not null)
+        {
+            return SceneNodeKind.GuiElement;
+        }
+
         return SceneNodeKind.Empty;
     }
 
@@ -39,6 +49,8 @@ public static class SceneNodeKinds
             "DirectionalLight" => SceneNodeKind.DirectionalLight,
             "Sprite" => SceneNodeKind.Sprite,
             "Mesh" => SceneNodeKind.Mesh,
+            "ScreenGui" => SceneNodeKind.ScreenGui,
+            "GuiElement" => SceneNodeKind.GuiElement,
             _ => SceneNodeKind.Empty
         };
     }
@@ -51,6 +63,8 @@ public static class SceneNodeKinds
             SceneNodeKind.DirectionalLight => "Directional Light",
             SceneNodeKind.Sprite => "Sprite",
             SceneNodeKind.Mesh => "Mesh",
+            SceneNodeKind.ScreenGui => "ScreenGui",
+            SceneNodeKind.GuiElement => "Frame",
             _ => "Empty Entity"
         };
     }
@@ -65,6 +79,8 @@ public static class SceneNodeKinds
             SceneNodeKind.DirectionalLight => "Light",
             SceneNodeKind.Sprite => "Sprite",
             SceneNodeKind.Mesh => "Mesh",
+            SceneNodeKind.ScreenGui => "ScreenGui",
+            SceneNodeKind.GuiElement => "UI Element",
             _ => "Unknown"
         };
     }
@@ -77,6 +93,8 @@ public static class SceneNodeKinds
             SceneNodeKind.DirectionalLight => new LightComponent { Kind = LightKind.Directional },
             SceneNodeKind.Sprite => new SpriteRendererComponent(),
             SceneNodeKind.Mesh => new MeshRendererComponent(),
+            SceneNodeKind.ScreenGui => new ScreenGuiComponent(),
+            SceneNodeKind.GuiElement => new GuiElementComponent(),
             _ => null
         };
     }

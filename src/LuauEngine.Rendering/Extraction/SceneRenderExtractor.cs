@@ -24,11 +24,12 @@ public static partial class SceneRenderExtractor
         RenderCamera? overrideCamera,
         int width,
         int height,
-        bool drawGrid)
+        bool drawGrid,
+        bool drawScreenGui = true)
     {
         ArgumentNullException.ThrowIfNull(document);
         EcsWorld world = SceneWorldFactory.CreateUnvalidatedWorld(document);
-        return Extract(world, assets, overrideCamera, width, height, drawGrid);
+        return Extract(world, assets, overrideCamera, width, height, drawGrid, drawScreenGui);
     }
 
     public static RenderFrameRequest Extract(
@@ -37,7 +38,8 @@ public static partial class SceneRenderExtractor
         RenderCamera? overrideCamera,
         int width,
         int height,
-        bool drawGrid)
+        bool drawGrid,
+        bool drawScreenGui = true)
     {
         ArgumentNullException.ThrowIfNull(world);
         if (width <= 0)
@@ -62,9 +64,13 @@ public static partial class SceneRenderExtractor
         List<RenderSprite> sprites = ExtractSprites(context);
         RenderLights lights = ExtractLights(context);
         RenderPost? post = ExtractPost(context);
+        RenderOverlay overlay = drawScreenGui
+            ? ScreenGuiOverlayBuilder.Build(world, width, height)
+            : RenderOverlay.Empty;
         return new RenderFrameRequest(camera, DefaultClearColor, items, sprites, lights, drawGrid, context.Warnings)
         {
-            Post = post
+            Post = post,
+            Overlay = overlay
         };
     }
 

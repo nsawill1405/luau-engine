@@ -30,6 +30,8 @@ internal static class InspectorTestScene
         AddObject(document, Disc2DName, new CircleCollider2DComponent());
         AddObject(document, "Speaker", new AudioSourceComponent());
         AddObject(document, "Ears", new AudioListenerComponent());
+        AddObject(document, "HUD", new ScreenGuiComponent());
+        AddObject(document, "Title", new GuiElementComponent());
         SceneValidator.Validate(document);
         return document;
     }

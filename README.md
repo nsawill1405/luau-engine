@@ -20,13 +20,21 @@ The goal is a practical engine, not a Roblox clone. It should feel quick and app
 
 ## Status
 
-Early implementation. The Avalonia editor shell now has the main Studio-like layout: hierarchy, inspector, viewport area, asset browser, console, toolbar, menus, status bar, selection, node creation, duplication, deletion, play mode state, and transform editing.
+The Avalonia editor uses a Studio-style layout with a top mezzanine bar, ribbon tabs (`Home`, `Model`, `UI`, `Script`, `Network`, `View`), continuous VSync viewport rendering, smooth camera controls, interactive 3D Move/Rotate/Scale gizmos (Local and World space), marquee box-select, collider/camera/light wireframes, live Explorer filtering, a searchable `+ Add Component` picker, a two-pane Assets file browser with external IDE launching and `luau-lsp` IntelliSense, and visual ScreenGui tools.
 
-The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. `LuauEngine.Rendering` now draws scenes offscreen: lit meshes, alpha-blended sprites, and an optional ground grid, shown in the editor viewport. `LuauEngine.Runtime` has keyboard and mouse input, named input actions, and a fixed-step game loop that drives scripts, physics and audio. Networked gameplay isn't wired up yet.
+The runtime and rendering stack (`LuauEngine.Runtime`, `LuauEngine.Rendering`, `LuauEngine.Scripting`, `LuauEngine.Physics`, `LuauEngine.Audio`, `LuauEngine.Networking`, `LuauEngine.Networking.Steam`, `LuauEngine.Gameplay`) supports lit 3D meshes with directional sun shadows, custom `.shader` and `.post` GLSL effects, 2D sprites and orthographic cameras, ScreenGui and immediate-mode HUD rendering, 3D BepuPhysics and deterministic 2D physics, OpenAL Soft spatial audio, sandboxed Luau 0.749 scripting, and encrypted co-op multiplayer with host migration and Steam lobbies.
 
-`LuauEngine.Physics` adds 3D physics on BepuPhysics. Scenes can hold rigidbody, box, sphere, and capsule collider components. `PhysicsWorld` steps them against an ECS world, with collision layers, triggers, raycasts, and contact events. `PhysicsWorld2D` is a simpler deterministic engine for the world XY plane, with axis-aligned box and circle colliders, friction, bounciness, kinematic platforms, overlap queries, and the same layers and events. Cameras can be orthographic for 2D scenes.
+## Documentation
 
-`LuauEngine.Audio` adds positional and non-positional playback through OpenAL Soft, with volume, pitch, looping, voice limiting, and scene audio source and listener components. Tests and validation use OpenAL Soft's silent null backend. Read [DESIGN.md](DESIGN.md) for the engine plan and [docs/validation/architecture-stack.md](docs/validation/architecture-stack.md) for validation evidence.
+Start at [docs/README.md](docs/README.md):
+
+- [Editor guide](docs/editor-guide.md) (controls, gizmos, Assets browser, IDE IntelliSense, shortcuts)
+- [Luau scripting API](docs/scripting-api.md) (lifecycle callbacks and all 12 runtime namespaces)
+- [ScreenGui and UI](docs/screengui.md) (visual UI design in the viewport and Luau button/HUD controls)
+- [Shaders and post-processing](docs/shaders-and-postfx.md) (`.material`, `.shader`, and `.post` authoring)
+- [Scene format](docs/scene-format.md) (JSON schema, all 20 components, validation rules)
+- [Co-op networking](docs/networking.md) (direct encrypted sessions, NAT introducer, Steam lobbies)
+- [Engine design](DESIGN.md) and [architecture stack validation](docs/validation/architecture-stack.md)
 
 ## Run locally
 
@@ -51,7 +59,7 @@ Validate the native scripting, rendering, networking, physics, audio, and simula
 
 ## Play a scene in the editor
 
-Press Play in the editor workspace to run the open scene live in the viewport: scripts, physics, audio and keyboard input all run. Pause freezes the simulation and Stop discards it, returning to the exact scene being edited — play mode never mutates the document. Editing, undo and save are disabled while the scene is playing.
+Press Play in the editor workspace to run the open scene live in the viewport: scripts, physics, audio and keyboard input all run. Pause freezes the simulation and Stop discards it, returning to the exact scene being edited. Play mode never mutates the document. Editing, undo and save are disabled while the scene is playing.
 
 ## Render a scene to a PNG
 

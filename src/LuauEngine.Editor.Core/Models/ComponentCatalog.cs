@@ -124,7 +124,21 @@ public static class ComponentCatalog
             "Network",
             "Marks the player object (adds Replication if needed)",
             typeof(NetworkPlayerComponent),
-            () => new NetworkPlayerComponent())
+            () => new NetworkPlayerComponent()),
+        new(
+            "screen_gui",
+            "ScreenGui",
+            "UI",
+            "2D screen-space UI layer container",
+            typeof(ScreenGuiComponent),
+            () => new ScreenGuiComponent()),
+        new(
+            "gui_element",
+            "Gui Element",
+            "UI",
+            "Frame, TextLabel, TextButton, or ProgressBar widget",
+            typeof(GuiElementComponent),
+            () => new GuiElementComponent())
     ];
 
     public static ComponentDescriptor? FindById(string id)

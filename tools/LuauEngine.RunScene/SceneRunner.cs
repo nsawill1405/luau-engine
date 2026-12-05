@@ -89,7 +89,8 @@ public static class SceneRunner
             options.Height,
             drawGrid: false);
         warnings.AddRange(request.Warnings);
-        request = request with { Overlay = LuauEngine.Gameplay.HudLayout.Resolve(hud, options.Width, options.Height) };
+        RenderOverlay scriptHud = LuauEngine.Gameplay.HudLayout.Resolve(hud, options.Width, options.Height);
+        request = request with { Overlay = RenderOverlay.Combine(request.Overlay, scriptHud) };
 
         using SceneRenderer renderer = new(options.Width, options.Height);
         RenderedFrame frame = renderer.Render(request);

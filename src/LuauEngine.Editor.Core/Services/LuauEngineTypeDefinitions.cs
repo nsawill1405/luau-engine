@@ -204,6 +204,14 @@ public static class LuauEngineTypeDefinitions
             color: (red: number, green: number, blue: number, alpha: number?) -> (),
             text: (text: string, x: number, y: number, size: number?, anchor: HudAnchor?) -> (),
             rect: (x: number, y: number, width: number, height: number, anchor: HudAnchor?) -> (),
+            set_text: (entity: EntityId, text: string) -> (),
+            get_text: (entity: EntityId) -> string?,
+            set_visible: (entity: EntityId, visible: boolean) -> (),
+            is_visible: (entity: EntityId) -> boolean,
+            set_progress: (entity: EntityId, progress: number) -> (),
+            set_bg_color: (entity: EntityId, hexColor: string, opacity: number?) -> (),
+            is_hovered: (entity: EntityId) -> boolean,
+            is_clicked: (entity: EntityId) -> boolean,
         }
 
         declare net: {

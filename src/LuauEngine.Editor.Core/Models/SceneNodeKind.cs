@@ -7,5 +7,7 @@ public enum SceneNodeKind
     Camera,
     DirectionalLight,
     Sprite,
-    Mesh
+    Mesh,
+    ScreenGui,
+    GuiElement
 }

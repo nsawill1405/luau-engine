@@ -11,7 +11,7 @@ tags:
 
 `SceneNode`, `TransformState`, and `SceneComponent` are thin observable adapters over the [[Scene ECS Model]] document. The editor does not keep its own scene state.
 
-- `SceneNode` wraps one `SceneObject`. Its `Name` setter writes to the object and rejects blank names. `Kind` is derived from the components: camera, light, mesh renderer, sprite renderer, or empty. Owner peer state stays on the node and is never saved.
+- `SceneNode` wraps one `SceneObject`. Its `Name` setter writes to the object and rejects blank names. `Kind` is derived from the components: camera, light, mesh renderer, sprite renderer, ScreenGui, UI element, or empty. Owner peer state and `IsFilterVisible` stay on the node and are never saved.
 - One synthetic root node, "Main Scene", has no scene object. Its children are the document's top-level objects, and it is never saved or editable.
 - `TransformState` exposes nine per-axis doubles for two-way XAML binding and writes new `Vector3` values back to the object's `TransformComponent`. Every node needs a transform. Open adds a default one to objects that lack it and marks the scene dirty.
 - `SceneComponent` is a display item (name, category, component) for each real component. `SceneNode.RemoveComponent` removes one from the object and the node.

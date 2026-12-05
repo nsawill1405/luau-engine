@@ -42,7 +42,24 @@
               BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="0,0,0,1"
               Padding="8,6">
-        <TextBox Watermark="Filter workspace" IsUndoEnabled="False" MinHeight="26" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBox x:Name="HierarchySearchBox"
+                   Text="{Binding HierarchyFilter, Mode=TwoWay}"
+                   Watermark="Filter workspace"
+                   IsUndoEnabled="False"
+                   MinHeight="26" />
+          <Button Grid.Column="1"
+                  Classes="iconTool"
+                  Width="22"
+                  Height="22"
+                  MinHeight="22"
+                  Margin="4,0,0,0"
+                  IsVisible="{Binding HasHierarchyFilter}"
+                  Command="{Binding ClearHierarchyFilterCommand}"
+                  ToolTip.Tip="Clear filter">
+            <TextBlock Text="×" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center" />
+          </Button>
+        </Grid>
       </Border>
 
       <!-- Compact Studio quick-action footer -->
@@ -66,8 +83,9 @@
                   DragDrop.AllowDrop="True"
                   Margin="4,3">
           <TreeView.Styles>
-            <Style Selector="TreeViewItem">
+            <Style Selector="TreeViewItem" x:DataType="models:SceneNode">
               <Setter Property="IsExpanded" Value="True" />
+              <Setter Property="IsVisible" Value="{Binding IsFilterVisible}" />
             </Style>
           </TreeView.Styles>
           <TreeView.ItemTemplate>

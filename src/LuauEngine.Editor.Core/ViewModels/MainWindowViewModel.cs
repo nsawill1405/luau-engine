@@ -20,9 +20,11 @@ public partial class MainWindowViewModel : ObservableObject
     private string assetFilter = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsGuiElementSelected))]
     [NotifyCanExecuteChangedFor(nameof(DeleteSelectionCommand))]
     [NotifyCanExecuteChangedFor(nameof(DuplicateSelectionCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddScriptComponentCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SetSelectedGuiAnchorCommand))]
     private SceneNode? selectedNode;
 
     [ObservableProperty]
@@ -38,6 +40,9 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(RemoveComponentCommand))]
     [NotifyCanExecuteChangedFor(nameof(ToggleAddComponentPickerCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddComponentCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddScreenGuiCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddGuiElementCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SetSelectedGuiAnchorCommand))]
     [NotifyCanExecuteChangedFor(nameof(UnparentSelectionCommand))]
     [NotifyCanExecuteChangedFor(nameof(MoveSelectionUpCommand))]
     [NotifyCanExecuteChangedFor(nameof(MoveSelectionDownCommand))]

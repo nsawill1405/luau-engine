@@ -117,6 +117,8 @@ public static class SceneSerializer
             CircleCollider2DComponent circleCollider2D => WriteComponent("circleCollider2d", circleCollider2D),
             AudioSourceComponent audioSource => WriteComponent("audioSource", audioSource),
             AudioListenerComponent audioListener => WriteComponent("audioListener", audioListener),
+            ScreenGuiComponent screenGui => WriteComponent("screenGui", screenGui),
+            GuiElementComponent guiElement => WriteComponent("guiElement", guiElement),
             _ => throw new SceneSerializationException(
                 $"Component type {component.GetType().Name} cannot be serialized.")
         };
@@ -171,6 +173,8 @@ public static class SceneSerializer
             "circleCollider2d" => ReadComponent<CircleCollider2DComponent>(componentData),
             "audioSource" => ReadComponent<AudioSourceComponent>(componentData),
             "audioListener" => ReadComponent<AudioListenerComponent>(componentData),
+            "screenGui" => ReadComponent<ScreenGuiComponent>(componentData),
+            "guiElement" => ReadComponent<GuiElementComponent>(componentData),
             _ => throw new SceneSerializationException(
                 $"Unknown scene component type '{componentData.Type}'.")
         };

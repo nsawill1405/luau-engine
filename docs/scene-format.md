@@ -1,8 +1,6 @@
 # Scene format
 
-Status: initial implementation.
-
-Scenes are human-readable JSON with format version `1`. They use stable scene object IDs. Runtime entity IDs are separate integer IDs created when a scene is instantiated into an `EcsWorld`.
+Scenes are human-readable JSON with format version `1`. They use stable GUID scene object IDs. Runtime entity IDs are separate integer IDs created when a scene is instantiated into an `EcsWorld`.
 
 ## Shape
 
@@ -34,26 +32,39 @@ Object order is significant. Siblings keep the order in which they appear in the
 
 ## Component types
 
-Version `1` currently supports:
+Version `1` supports 20 serialized component types:
 
-- `transform`: position, rotation in degrees, and scale.
-- `camera`: field of view, near clip, far clip, `projection` (`perspective` or `orthographic`), and `orthographicSize` (half the view height in world units).
-- `light`: directional or point light data.
-- `meshRenderer`: mesh and material asset IDs.
-- `spriteRenderer`: sprite asset ID and sorting order.
-- `script`: script asset ID.
-- `networkReplication`: component replication opt-in flags.
-- `rigidbody2d`: 2D body type, mass, gravity scale, and linear damping.
-- `boxCollider2d` and `circleCollider2d`: 2D size or radius, `offset` as `{ "x", "y" }`, trigger flag, layer, `collidesWith` mask, friction, and bounciness.
+- `transform`: position, `rotationDegrees`, and scale.
+- `camera`: `fieldOfViewDegrees`, `nearClip`, `farClip`, `projection` (`perspective` or `orthographic`), and `orthographicSize` (half the view height in world units).
+- `postProcessing`: `bloomThreshold`, `bloomIntensity`, `vignetteStrength`, `brightness`, `contrast`, `saturation`, and optional `postEffectAssetId`.
+- `light`: `kind` (`directional` or `point`), `color` (`#RRGGBB`), and `intensity`.
+- `meshRenderer`: `meshAssetId` and `materialAssetId`.
+- `spriteRenderer`: `spriteAssetId` and `sortingOrder`.
+- `script`: `scriptAssetId` and `runOn` (`authority` or `everyone`).
+- `networkReplication`: `replicateTransform`, `assignToJoiningPeer`, `authority` (`host` or `owner`), and `maxOwnerSpeed`.
+- `networkPlayer`: marks one scene object as the per-peer player spawn template (requires `networkReplication`).
+- `rigidbody`: 3D `bodyType` (`static`, `dynamic`, `kinematic`), `mass`, `useGravity`, `linearDamping`, `angularDamping`, `freezeRotation`.
+- `boxCollider`: `size`, `center`, `isTrigger`, `layer` (0..31), `collidesWith` bitmask.
+- `sphereCollider`: `radius`, `center`, `isTrigger`, `layer`, `collidesWith`.
+- `capsuleCollider`: `radius`, `length`, `center`, `isTrigger`, `layer`, `collidesWith`.
+- `rigidbody2d`: 2D `bodyType`, `mass`, `gravityScale`, `linearDamping`.
+- `boxCollider2d`: 2D `size`, `offset`, `isTrigger`, `layer`, `collidesWith`, `friction`, `bounciness`.
+- `circleCollider2d`: 2D `radius`, `offset`, `isTrigger`, `layer`, `collidesWith`, `friction`, `bounciness`.
+- `audioSource`: `clipAssetId`, `volume`, `pitch`, `loop`, `playOnStart`, `spatial`, `minDistance`, `maxDistance`, `priority`.
+- `audioListener`: receives 3D spatial audio (at most one per scene).
+- `screenGui`: `enabled`, `displayOrder`, `referenceWidth`, `referenceHeight`.
+- `guiElement`: `kind` (`frame`, `textLabel`, `textButton`, `progressBar`), `anchor`, `position`, `size`, `visible`, `zIndex`, `backgroundColor`, `backgroundOpacity`, `borderColor`, `borderThickness`, `text`, `textColor`, `fontSize`, `progress`, `fillColor`.
 
-Every component carries its own `version`. Unknown component types, unsupported versions, and unknown fields fail deserialization instead of being ignored. A known field that is missing takes its default, which is how scenes written before `projection` and `orthographicSize` existed still load as perspective cameras.
+Every component carries its own `version`. Unknown component types, unsupported versions, and unknown fields fail deserialization instead of being ignored. Missing known fields take their defaults.
 
-`NameComponent` and `HierarchyComponent` are runtime-generated ECS components. They are not serialized inside scene objects; names and parent references already exist in the scene document.
+`NameComponent`, `HierarchyComponent`, `ColorTintComponent`, `NetworkIdentityComponent`, `NetworkSpawnComponent`, and `SceneObjectReferenceComponent` are runtime-generated ECS components and cannot appear in `.scene` files.
 
 ## Validation rules
 
 - Object IDs must be unique and non-empty.
-- Parent IDs must reference objects in the same scene.
-- Parent cycles are invalid.
+- Parent IDs must reference objects in the same scene, with no self-parenting or cycles.
 - Object names cannot be empty.
 - An object cannot contain two components of the same CLR type.
+- 3D and 2D physics components cannot be mixed on the same object; `rigidbody` requires a 3D collider and `rigidbody2d` requires a 2D collider; at most one collider per object.
+- At most one `audioListener` and one `networkPlayer` can exist per scene; `networkPlayer` requires `networkReplication`.
+- `camera`, `audioSource`, `networkReplication`, `screenGui`, and `guiElement` validate numeric bounds and `#RRGGBB` hex colors.

@@ -37,6 +37,12 @@
               <MenuItem Header="Add Mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
               <MenuItem Header="Add Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
               <MenuItem Header="Add Directional Light" Command="{Binding AddNodeCommand}" CommandParameter="DirectionalLight" />
+              <Separator />
+              <MenuItem Header="Add ScreenGui" Command="{Binding AddScreenGuiCommand}" />
+              <MenuItem Header="Add UI Frame" Command="{Binding AddGuiElementCommand}" CommandParameter="Frame" />
+              <MenuItem Header="Add UI TextLabel" Command="{Binding AddGuiElementCommand}" CommandParameter="TextLabel" />
+              <MenuItem Header="Add UI TextButton" Command="{Binding AddGuiElementCommand}" CommandParameter="TextButton" />
+              <MenuItem Header="Add UI ProgressBar" Command="{Binding AddGuiElementCommand}" CommandParameter="ProgressBar" />
             </MenuItem>
             <MenuItem Header="Network">
               <MenuItem x:Name="HostItem" Header="Host" Command="{Binding HostPlayCommand}" />
@@ -111,6 +117,7 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="3">
           <Button x:Name="HomeTabButton" Classes="mezzTab tabActive" Content="Home" Click="RibbonTab_Click" Tag="Home" />
           <Button x:Name="ModelTabButton" Classes="mezzTab" Content="Model" Click="RibbonTab_Click" Tag="Model" />
+          <Button x:Name="UiTabButton" Classes="mezzTab" Content="UI" Click="RibbonTab_Click" Tag="UI" />
           <Button x:Name="ScriptTabButton" Classes="mezzTab" Content="Script" Click="RibbonTab_Click" Tag="Script" />
           <Button x:Name="NetworkTabButton" Classes="mezzTab" Content="Network" Click="RibbonTab_Click" Tag="Network" />
           <Button x:Name="ViewTabButton" Classes="mezzTab" Content="View" Click="RibbonTab_Click" Tag="View" />
@@ -269,10 +276,77 @@
               <TextBlock Text="Delete" />
             </StackPanel>
           </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding UseWorldSpace}" Command="{Binding ToggleGizmoSpaceCommand}" ToolTip.Tip="Toggle World vs Local transform gizmo axes">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38BDF8" StrokeThickness="1.5" Fill="Transparent" Data="M9,2.2 A6.8,6.8 0 1,0 9,15.8 A6.8,6.8 0 1,0 9,2.2 M2.4,9 H15.6 M9,2.2 C11.4,4.7 11.4,13.3 9,15.8 M9,2.2 C6.6,4.7 6.6,13.3 9,15.8" />
+              <TextBlock Text="World" />
+            </StackPanel>
+          </Button>
           <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowOverlays}" Command="{Binding ToggleOverlaysCommand}" ToolTip.Tip="Show or hide the viewport grid">
             <StackPanel Spacing="3" HorizontalAlignment="Center">
               <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#93C5FD" StrokeThickness="1.5" Fill="Transparent" Data="M2.5,6 H15.5 M2.5,12 H15.5 M6,2.5 V15.5 M12,2.5 V15.5" />
               <TextBlock Text="Grid" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- UI TAB (Roblox Studio ScreenGui Tools) -->
+        <StackPanel x:Name="UiRibbon" IsVisible="False" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+          <Button Classes="ribbonTool" Command="{Binding AddScreenGuiCommand}" ToolTip.Tip="Insert ScreenGui container">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38BDF8" StrokeThickness="1.6" Fill="Transparent" Data="M2,3 H16 V12.5 H2 Z M6.5,15.5 H11.5 M9,12.5 V15.5" />
+              <TextBlock Text="ScreenGui" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddGuiElementCommand}" CommandParameter="Frame" ToolTip.Tip="Insert UI Frame">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#A78BFA" StrokeThickness="1.6" Fill="Transparent" Data="M2.5,3.5 H15.5 V14.5 H2.5 Z" />
+              <TextBlock Text="Frame" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddGuiElementCommand}" CommandParameter="TextLabel" ToolTip.Tip="Insert UI TextLabel">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#ECEEF2" StrokeThickness="1.65" Fill="Transparent" Data="M3.5,4 H14.5 M9,4 V14.5 M6.5,14.5 H11.5" />
+              <TextBlock Text="TextLabel" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddGuiElementCommand}" CommandParameter="TextButton" ToolTip.Tip="Insert clickable UI TextButton">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38A3FF" StrokeThickness="1.6" Fill="Transparent" Data="M2.5,4.5 H15.5 V13.5 H2.5 Z M6,9 H12" />
+              <TextBlock Text="TextButton" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddGuiElementCommand}" CommandParameter="ProgressBar" ToolTip.Tip="Insert UI ProgressBar">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#2ECC71" StrokeThickness="1.6" Fill="Transparent" Data="M2,6.2 H16 V11.8 H2 Z M4,8.2 H11.5 V9.8 H4 Z" />
+              <TextBlock Text="Progress" />
+            </StackPanel>
+          </Button>
+
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+
+          <!-- 9-Point Anchor Quick-Align Grid -->
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="Anchor" FontSize="9.5" Foreground="{StaticResource EditorTextMutedBrush}" HorizontalAlignment="Center" />
+            <UniformGrid Rows="3" Columns="3" Width="78" Height="34">
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="TL" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="TopLeft" ToolTip.Tip="Anchor Top-Left" />
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="T" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="Top" ToolTip.Tip="Anchor Top-Center" />
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="TR" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="TopRight" ToolTip.Tip="Anchor Top-Right" />
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="L" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="Left" ToolTip.Tip="Anchor Middle-Left" />
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="C" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="Center" ToolTip.Tip="Anchor Center" />
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="R" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="Right" ToolTip.Tip="Anchor Middle-Right" />
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="BL" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="BottomLeft" ToolTip.Tip="Anchor Bottom-Left" />
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="B" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="Bottom" ToolTip.Tip="Anchor Bottom-Center" />
+              <Button Classes="ghost" Padding="0" MinHeight="10" FontSize="8.5" Content="BR" Command="{Binding SetSelectedGuiAnchorCommand}" CommandParameter="BottomRight" ToolTip.Tip="Anchor Bottom-Right" />
+            </UniformGrid>
+          </StackPanel>
+
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowScreenGuiPreview}" Command="{Binding ToggleScreenGuiPreviewCommand}" ToolTip.Tip="Show or hide ScreenGui overlay in Edit mode">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38BDF8" StrokeThickness="1.55" Fill="Transparent" Data="M2,9 C4.5,5 13.5,5 16,9 C13.5,13 4.5,13 2,9 Z M9,7 A2,2 0 1,0 9,11 A2,2 0 1,0 9,7" />
+              <TextBlock Text="UI Preview" />
             </StackPanel>
           </Button>
         </StackPanel>
@@ -390,22 +464,47 @@
 
         <!-- VIEW TAB -->
         <StackPanel x:Name="ViewRibbon" IsVisible="False" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-          <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowOverlays}" Command="{Binding ToggleOverlaysCommand}">
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowOverlays}" Command="{Binding ToggleOverlaysCommand}" ToolTip.Tip="Show or hide the viewport ground grid">
             <StackPanel Spacing="3" HorizontalAlignment="Center">
               <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#93C5FD" StrokeThickness="1.5" Fill="Transparent" Data="M2.5,6 H15.5 M2.5,12 H15.5 M6,2.5 V15.5 M12,2.5 V15.5" />
               <TextBlock Text="Grid" />
             </StackPanel>
           </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowSceneGizmos}" Command="{Binding ToggleSceneGizmosCommand}" ToolTip.Tip="Show collider wireframes, camera frustums, and light rays">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#4ADE80" StrokeThickness="1.55" Fill="Transparent" Data="M3.5,5.5 L9,2.5 L14.5,5.5 V12.5 L9,15.5 L3.5,12.5 Z M9,9 L14.5,5.5 M9,9 L3.5,5.5 M9,9 V15.5" />
+              <TextBlock Text="Gizmos" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowScreenGuiPreview}" Command="{Binding ToggleScreenGuiPreviewCommand}" ToolTip.Tip="Show or hide ScreenGui overlay in Edit mode">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38BDF8" StrokeThickness="1.55" Fill="Transparent" Data="M2,3 H16 V12.5 H2 Z M6.5,15.5 H11.5 M9,12.5 V15.5" />
+              <TextBlock Text="UI Preview" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding UseWorldSpace}" Command="{Binding ToggleGizmoSpaceCommand}" ToolTip.Tip="Toggle World vs Local gizmo axes">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38BDF8" StrokeThickness="1.5" Fill="Transparent" Data="M9,2.2 A6.8,6.8 0 1,0 9,15.8 A6.8,6.8 0 1,0 9,2.2 M2.4,9 H15.6 M9,2.2 C11.4,4.7 11.4,13.3 9,15.8 M9,2.2 C6.6,4.7 6.6,13.3 9,15.8" />
+              <TextBlock Text="World" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
           <Button Classes="ribbonTool" Classes.toolActive="{Binding UseSceneCamera}" Command="{Binding ToggleSceneCameraCommand}">
             <StackPanel Spacing="3" HorizontalAlignment="Center">
               <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#4ED4F0" StrokeThickness="1.6" Fill="Transparent" Data="M2,5.2 H11.4 V12.8 H2 Z M11.4,7.6 L16,5.4 V12.6 L11.4,10.4 Z" />
               <TextBlock Text="Scene Cam" />
             </StackPanel>
           </Button>
-          <Button Classes="ribbonTool" Command="{Binding RefreshAssetsCommand}">
+          <Button Classes="ribbonTool" Command="{Binding FrameSelectionCommand}" ToolTip.Tip="Focus camera on selection (F)">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#F6C945" StrokeThickness="1.6" Fill="Transparent" Data="M3,6 V3 H6 M12,3 H15 V6 M15,12 V15 H12 M6,15 H3 V12 M9,6.5 A2.5,2.5 0 1,0 9,11.5 A2.5,2.5 0 1,0 9,6.5" />
+              <TextBlock Text="Focus" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding ResetEditorCameraCommand}" ToolTip.Tip="Reset editor camera to default view">
             <StackPanel Spacing="3" HorizontalAlignment="Center">
               <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M15,9 A6,6 0 1,1 13.2,4.7 M13.2,2.2 V5.2 H10.2" />
-              <TextBlock Text="Refresh" />
+              <TextBlock Text="Reset Cam" />
             </StackPanel>
           </Button>
         </StackPanel>
