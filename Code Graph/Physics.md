@@ -76,3 +76,7 @@ Limits in v1: there is no continuous collision. Keep `maxSpeed * stepSeconds` be
 - Reads transforms and physics components from the [[Scene ECS Model]].
 - Has its stack check in [[Architecture Validation]].
 - Feeds host-side transforms to [[Co-op Networking]].
+
+## Kinematic override
+
+`PhysicsWorld.KinematicOverride` and `PhysicsWorld2D.KinematicOverride` are live predicates that force matching dynamic bodies into kinematic mode (statics are never affected). Owner-authoritative replication uses them both ways: on the host the remote-owned entities follow the accepted owner state, and on the owning client every dynamic body except its own follows replication. Because the override is consulted during every `Sync`, ownership changes rebuild bodies as the mode flips.

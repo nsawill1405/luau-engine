@@ -40,6 +40,13 @@ public sealed class PhysicsWorld2D
 
     public event Action<Entity, Entity>? TriggerExited;
 
+    // entities matching this predicate are always kinematic, whatever their rigidbody says
+    public Func<Entity, bool>? KinematicOverride
+    {
+        get => _synchronizer.KinematicOverride;
+        set => _synchronizer.KinematicOverride = value;
+    }
+
     public void Sync(EcsWorld world)
     {
         ArgumentNullException.ThrowIfNull(world);
@@ -69,6 +76,12 @@ public sealed class PhysicsWorld2D
         // nothing sleeps in 2D, so no pair is carried over without being seen this step
         ContactChanges changes = _eventTracker.Advance(touching, _ => false);
         RaiseEvents(changes);
+    }
+
+    // true once Sync has created a body for the entity
+    public bool HasBody(Entity entity)
+    {
+        return _store.TryGet(entity, out _);
     }
 
     public Vector2 GetLinearVelocity(Entity entity)

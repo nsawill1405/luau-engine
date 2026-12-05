@@ -77,6 +77,19 @@ public static class SceneValidator
 
         foreach (var sceneObject in scene.Objects)
         {
+            NetworkReplicationComponent? replication = sceneObject.Components
+                .OfType<NetworkReplicationComponent>()
+                .FirstOrDefault();
+            if (replication is not null &&
+                (!double.IsFinite(replication.MaxOwnerSpeed) || replication.MaxOwnerSpeed <= 0.0))
+            {
+                throw new SceneSerializationException(
+                    $"Scene object '{sceneObject.Name}' has a MaxOwnerSpeed that is not finite and positive.");
+            }
+        }
+
+        foreach (var sceneObject in scene.Objects)
+        {
             if (sceneObject.ParentId != null && !ids.Contains(sceneObject.ParentId.Value))
             {
                 throw new SceneSerializationException(

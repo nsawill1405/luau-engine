@@ -162,7 +162,17 @@ public static partial class ComponentFieldCatalog
                 nameof(NetworkReplicationComponent.AssignToJoiningPeer),
                 "Assign to joiner",
                 () => replication.AssignToJoiningPeer,
-                value => replication.AssignToJoiningPeer = value)
+                value => replication.AssignToJoiningPeer = value),
+            ComponentField.Enum(
+                nameof(NetworkReplicationComponent.Authority),
+                "Authority",
+                () => replication.Authority,
+                value => replication.Authority = value),
+            ComponentField.Number(
+                nameof(NetworkReplicationComponent.MaxOwnerSpeed),
+                "Max owner speed",
+                () => replication.MaxOwnerSpeed,
+                value => replication.MaxOwnerSpeed = value)
         };
     }
 

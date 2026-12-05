@@ -53,6 +53,10 @@ internal sealed class ClientSnapshotProcessor
         }
     }
 
+    // owner-authoritative entities the local client simulates must not be overwritten by the
+    // host's view of them, so snapshots and interpolation skip these network ids entirely
+    public Func<uint, bool>? SkipNetworkId { get; set; }
+
     public void HandleSnapshot(
         TransformSnapshot snapshot,
         uint? ownedNetworkId,
@@ -64,7 +68,8 @@ internal sealed class ClientSnapshotProcessor
             foreach (var entry in snapshot.Entries)
             {
                 if (_manifestReconciler.GetTransform(entry.NetworkId) == null ||
-                    IsPredictedOwnedEntity(entry.NetworkId, ownedNetworkId))
+                    IsPredictedOwnedEntity(entry.NetworkId, ownedNetworkId) ||
+                    SkipNetworkId?.Invoke(entry.NetworkId) == true)
                 {
                     continue;
                 }
@@ -84,6 +89,11 @@ internal sealed class ClientSnapshotProcessor
 
         foreach (var entry in snapshot.Entries)
         {
+            if (SkipNetworkId?.Invoke(entry.NetworkId) == true)
+            {
+                continue;
+            }
+
             var transform = _manifestReconciler.GetTransform(entry.NetworkId);
             if (transform == null)
             {

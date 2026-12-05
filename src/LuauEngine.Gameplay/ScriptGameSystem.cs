@@ -30,6 +30,15 @@ public sealed partial class ScriptGameSystem : IGameSystem
     private readonly List<Entity> pendingDestroys = new();
     private ScriptRunOn? runOnFilter;
     private readonly NetworkScriptHooks? networkHooks;
+
+    // owner-authoritative scripting: instances whose entity and run-on mode match this predicate
+    // do not run this step (host skips remote-owned entities; clients skip authority instances on
+    // entities they do not own). evaluated every step so ownership changes take effect at once
+    public Func<Entity, ScriptRunOn, bool>? InstanceSkip { get; set; }
+
+    // lets specific entities run scripts the run-on filter would otherwise exclude; clients use it
+    // so the entities they own with owner authority run their authority scripts locally
+    public Func<Entity, bool>? ExtraEligibility { get; set; }
     private GameContext? context;
     private ScriptPhase phase = ScriptPhase.None;
     private ScriptInstance? currentInstance;
@@ -120,6 +129,10 @@ public sealed partial class ScriptGameSystem : IGameSystem
             return;
         }
 
+        // bodies follow component and authority changes only at sync; syncing here means a player
+        // spawned or handed back this step already has the right body when its script runs
+        physics?.Sync(context.World);
+        physics2D?.Sync(context.World);
         phase = ScriptPhase.FixedUpdate;
         DispatchPhysicsEvents();
         foreach (ScriptInstance instance in LiveInstancesInOrder())

@@ -67,3 +67,7 @@ Details worth knowing:
 - Driven by the [[Game Loop and Input]] fixed-step order.
 - Reads input through the same latch [[Game Loop and Input]] documents.
 - Steps alongside [[Physics]] and [[Audio]].
+
+## Owner-authoritative scripting
+
+`ScriptGameSystem.InstanceSkip` (entity + run-on mode, evaluated every step) and `ExtraEligibility` decide which instances run where. On the host, scripts on entities a remote peer owns with owner authority are skipped. On a client, authority scripts run only on entities the client owns with owner authority — everything else stays `everyone`-only. The rules live in `NetworkAuthorityRules` and are wired once in `PlaySession.ConfigureAuthorityScriptRules`; ownership changes take effect the next step.
