@@ -22,6 +22,7 @@ System map for the engine repository.
 - [[Rendering]]
 - [[Luau Scripting]]
 - [[Co-op Networking]]
+- [[Steam Co-op]]
 - [[Asset Pipeline]]
 - [[Physics]]
 - [[Audio]]

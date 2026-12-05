@@ -4,10 +4,10 @@ namespace LuauEngine.Networking;
 
 internal sealed class SnapshotBroadcaster
 {
-    private readonly NetworkHost _host;
+    private readonly INetworkHostTransport _host;
     private readonly SnapshotChangeTracker _snapshotTracker;
 
-    public SnapshotBroadcaster(NetworkHost host, SnapshotSettings settings)
+    public SnapshotBroadcaster(INetworkHostTransport host, SnapshotSettings settings)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(settings);

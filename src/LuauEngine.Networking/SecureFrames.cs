@@ -36,24 +36,29 @@ internal static class SecureFrames
         return true;
     }
 
-    public static NetDataWriter WriteClientFinished(byte[] confirmTag)
+    // the membership rides sealed with the first reliable counter so the token never crosses the wire in clear
+    public static NetDataWriter WriteClientFinished(byte[] confirmTag, byte[] sealedMembership)
     {
         var writer = new NetDataWriter();
         writer.Put(ClientFinishedType);
         writer.Put(confirmTag);
+        writer.Put(sealedMembership);
         return writer;
     }
 
-    public static bool TryReadClientFinished(byte[] frame, out byte[] confirmTag)
+    public static bool TryReadClientFinished(byte[] frame, out byte[] confirmTag, out byte[] sealedMembership)
     {
-        var expectedLength = HeaderBytes + SessionHandshake.ConfirmTagBytes;
+        var tagEnd = HeaderBytes + SessionHandshake.ConfirmTagBytes;
+        var expectedLength = tagEnd + SessionCipher.OverheadBytes + MemberTokens.MembershipBytes;
         confirmTag = Array.Empty<byte>();
+        sealedMembership = Array.Empty<byte>();
         if (frame.Length != expectedLength || frame[0] != ClientFinishedType)
         {
             return false;
         }
 
-        confirmTag = frame[HeaderBytes..];
+        confirmTag = frame[HeaderBytes..tagEnd];
+        sealedMembership = frame[tagEnd..];
         return true;
     }
 

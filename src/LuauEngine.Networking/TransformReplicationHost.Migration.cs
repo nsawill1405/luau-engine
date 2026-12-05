@@ -69,7 +69,8 @@ public sealed partial class TransformReplicationHost
             throw new InvalidOperationException("The network host is not running.");
         }
 
-        BroadcastMigrationPlan();
+        var plan = BroadcastMigrationPlan();
+        _host.PrepareHandOver(plan);
         _host.BroadcastAndFlush(MigrationMessages.WriteHostLeaving(), LeaveFlushTimeout);
         _host.Stop();
     }
@@ -106,7 +107,7 @@ public sealed partial class TransformReplicationHost
         BroadcastMigrationPlan();
     }
 
-    private void BroadcastMigrationPlan()
+    private MigrationPlan BroadcastMigrationPlan()
     {
         _planGeneration++;
         var members = new List<MigrationMember>();
@@ -118,11 +119,12 @@ public sealed partial class TransformReplicationHost
                 continue;
             }
 
-            members.Add(new MigrationMember(member.MemberToken, peerId, member.Address, member.MigrationPort));
+            members.Add(new MigrationMember(member.MemberToken, peerId, member.MigrationEndpoint));
         }
 
         var plan = new MigrationPlan(_sessionId, _planGeneration, _nextNetworkId, members);
         _host.Broadcast(MigrationMessages.WriteMigrationPlan(plan));
+        return plan;
     }
 
     private void ReserveOwnedEntities(EcsWorld world, MigrationPlan plan, Guid hostMemberToken)

@@ -20,8 +20,13 @@ public partial class App : Application
         {
             MainWindow mainWindow = new();
             AvaloniaSceneFileDialog sceneFileDialog = new(mainWindow);
-            mainWindow.DataContext = new MainWindowViewModel(sceneFileDialog, LuauEngine.Audio.AudioOutput.Default);
+            MainWindowViewModel viewModel = new(
+                sceneFileDialog,
+                LuauEngine.Audio.AudioOutput.Default,
+                EditorSteam.StartPlatform);
+            mainWindow.DataContext = viewModel;
             desktop.MainWindow = mainWindow;
+            viewModel.HandleLaunchArguments(desktop.Args ?? Array.Empty<string>());
         }
 
         base.OnFrameworkInitializationCompleted();

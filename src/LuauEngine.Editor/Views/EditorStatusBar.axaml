@@ -61,6 +61,12 @@
                      IsVisible="{Binding !!HostJoinCodeText}"
                      BorderThickness="0"
                      MinWidth="180" />
+            <TextBox Text="{Binding SteamLobbyIdText}"
+                     IsReadOnly="True"
+                     FontSize="11"
+                     IsVisible="{Binding !!SteamLobbyIdText}"
+                     BorderThickness="0"
+                     MinWidth="180" />
           </StackPanel>
         </ToolTip.Tip>
       </Border>

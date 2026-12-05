@@ -38,9 +38,8 @@ public sealed partial class NetworkHost
 
     private void AcceptEncryptedRequest(ConnectionRequest request, JoinCode joinCode)
     {
-        // the membership block must end the data exactly so a plaintext client cannot pass as encrypted
-        if (!request.Data.TryGetBytesWithLength(out var clientPublicKey) ||
-            !MemberTokens.TryReadMembership(request.Data, out var memberToken, out var migrationPort))
+        // the key must end the data exactly; the membership only arrives sealed inside ClientFinished
+        if (!request.Data.TryGetBytesWithLength(out var clientPublicKey) || request.Data.AvailableBytes != 0)
         {
             request.Reject(new[] { (byte)NetworkDisconnectReasonByte.Rejected });
             return;
@@ -61,7 +60,6 @@ public sealed partial class NetworkHost
         }
 
         var peer = request.Accept();
-        RecordMember(peer, memberToken, migrationPort);
         _pendingHandshakes[peer.Id] = new HostHandshake(peer, clientPublicKey, hostPublicKey, keys);
     }
 
@@ -154,17 +152,29 @@ public sealed partial class NetworkHost
             handshake.Keys,
             handshake.ClientPublicKey,
             handshake.HostPublicKey);
-        if (!SecureFrames.TryReadClientFinished(frame, out var confirmTag) ||
+        if (!SecureFrames.TryReadClientFinished(frame, out var confirmTag, out var sealedMembership) ||
             !SessionHandshake.TagsMatch(expectedTag, confirmTag))
         {
             CloseUnauthenticatedPeer(handshake.Peer);
             return;
         }
 
+        var cipher = SessionCipher.ForHost(handshake.Keys);
+        var openResult = cipher.Open(sealedMembership, SessionDeliveryKind.ReliableOrdered, out var membership);
+        if (openResult != SessionOpenResult.Accepted ||
+            !MemberTokens.TryDecodeMembership(membership, out var memberToken, out var migrationPort))
+        {
+            cipher.Dispose();
+            CloseUnauthenticatedPeer(handshake.Peer);
+            return;
+        }
+
+        // membership only counts once the confirm tag and the sealed block both check out
         var peerId = handshake.Peer.Id;
         _pendingHandshakes.Remove(peerId);
-        _ciphers[peerId] = SessionCipher.ForHost(handshake.Keys);
+        _ciphers[peerId] = cipher;
         _peers[peerId] = handshake.Peer;
+        RecordMember(handshake.Peer, memberToken, migrationPort);
         PeerConnected?.Invoke(peerId);
     }
 

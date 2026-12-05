@@ -135,6 +135,16 @@ Each edit loads the file with `SceneSerializer`, changes it, and saves it again,
 - Small-session online co-op designed into the runtime from the start.
 - Proven libraries for platform integration, physics, audio, rendering, and networking where they do not compromise the engine architecture.
 
+## Steam co-op
+
+The Network menu can host a session in a friends-only Steam lobby, open the Steam invite overlay, and join a lobby by id. Steam relays and encrypts the traffic, so there are no join codes or ports to share. Run the editor with the Steam client open. The editor uses Valve's Spacewar test app (480) unless `LUAU_ENGINE_STEAM_APP_ID` names another app, and Steam starts only when you first pick a Steam item. See [docs/networking.md](docs/networking.md#steam-co-op) for the steps to play with a friend.
+
+`tools/LuauEngine.SteamSmoke` checks the real Steam client by hand. It starts Steam, prints your persona name, creates a private lobby with a P2P listen socket, leaves, and exits with 0 or 1. Friends can see the lobby while it runs, so it is not part of any automated check.
+
+## Third-party libraries
+
+Steam support uses [Steamworks.NET.AnyCPU](https://github.com/Akarinnnnn/Steamworks.NET.AnyCPU) 2026.165.2, licensed under the MIT License. It ships Valve's `libsteam_api` native library.
+
 ## Bundled font
 
 Text rendering uses the Inter font (regular weight), licensed under the SIL Open Font License 1.1; the licence text ships next to the font at `src/LuauEngine.Rendering/Text/Inter-OFL.txt`.

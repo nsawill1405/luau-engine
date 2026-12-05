@@ -12,6 +12,9 @@ public sealed partial class NetworkClient
     private SessionCipher? _cipher;
     private long _transportConnectedAt;
 
+    // lets tests inspect the exact bytes of each connection request
+    internal Action<byte[]>? ConnectionRequestObserver { get; set; }
+
     private NetDataWriter CreateConnectionData()
     {
         var connectionData = new NetDataWriter();
@@ -25,8 +28,13 @@ public sealed partial class NetworkClient
             _clientPublicKey = SessionHandshake.ExportPublicKey(_keyPair);
             connectionData.PutBytesWithLength(_clientPublicKey);
         }
+        else
+        {
+            // plaintext sessions are dev only so the membership still rides in the request there
+            MemberTokens.WriteMembership(connectionData, MemberToken, _settings.MigrationListenPort);
+        }
 
-        MemberTokens.WriteMembership(connectionData, MemberToken, _settings.MigrationListenPort);
+        ConnectionRequestObserver?.Invoke(connectionData.CopyData());
         return connectionData;
     }
 
@@ -110,8 +118,11 @@ public sealed partial class NetworkClient
         }
 
         var finishedTag = SessionHandshake.ComputeClientConfirmTag(keys, _clientPublicKey, hostPublicKey);
-        _serverPeer?.Send(SecureFrames.WriteClientFinished(finishedTag), DeliveryMethod.ReliableOrdered);
         _cipher = SessionCipher.ForClient(keys);
+        var membership = MemberTokens.EncodeMembership(MemberToken, _settings.MigrationListenPort);
+        var sealedMembership = _cipher.Seal(membership, SessionDeliveryKind.ReliableOrdered);
+        var clientFinished = SecureFrames.WriteClientFinished(finishedTag, sealedMembership);
+        _serverPeer?.Send(clientFinished, DeliveryMethod.ReliableOrdered);
         _keyPair.Dispose();
         _keyPair = null;
         MarkConnected();

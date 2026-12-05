@@ -4,7 +4,7 @@ namespace LuauEngine.Networking;
 
 public sealed partial class TransformReplicationHost
 {
-    private readonly NetworkHost _host;
+    private readonly INetworkHostTransport _host;
     private readonly HostInputProcessor _inputProcessor = new();
     private readonly NetworkSpawnRegistry _spawnRegistry;
     private readonly SnapshotBroadcaster _snapshotBroadcaster;
@@ -12,18 +12,18 @@ public sealed partial class TransformReplicationHost
     private uint _nextNetworkId = 1;
     private EcsWorld? _world;
 
-    public TransformReplicationHost(NetworkHost host)
+    public TransformReplicationHost(INetworkHostTransport host)
         : this(host, new NetworkSpawnRegistry(), new SnapshotSettings())
     {
     }
 
-    public TransformReplicationHost(NetworkHost host, NetworkSpawnRegistry spawnRegistry)
+    public TransformReplicationHost(INetworkHostTransport host, NetworkSpawnRegistry spawnRegistry)
         : this(host, spawnRegistry, new SnapshotSettings())
     {
     }
 
     public TransformReplicationHost(
-        NetworkHost host,
+        INetworkHostTransport host,
         NetworkSpawnRegistry spawnRegistry,
         SnapshotSettings settings)
     {

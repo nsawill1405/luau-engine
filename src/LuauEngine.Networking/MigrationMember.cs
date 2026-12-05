@@ -1,6 +1,6 @@
 namespace LuauEngine.Networking;
 
-public sealed record MigrationMember(Guid MemberToken, int PeerId, string Address, int? MigrationPort)
+public sealed record MigrationMember(Guid MemberToken, int PeerId, NetworkEndpoint? Endpoint)
 {
-    public bool CanBecomeHost => MigrationPort != null;
+    public bool CanBecomeHost => Endpoint != null;
 }

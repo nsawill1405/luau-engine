@@ -16,9 +16,11 @@ public partial class MainWindow : Window
 {
     private const double PlayTimerMilliseconds = 16.0;
     private const double MaximumPlayFrameSeconds = 0.1;
+    private const double SteamPollMilliseconds = 100.0;
 
     private readonly EditorShortcutRouter shortcutRouter;
     private readonly DispatcherTimer playTimer;
+    private readonly DispatcherTimer steamTimer;
     private readonly Stopwatch playStopwatch = new();
     private MainWindowViewModel? viewModel;
 
@@ -33,6 +35,11 @@ public partial class MainWindow : Window
 
         playTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PlayTimerMilliseconds) };
         playTimer.Tick += OnPlayTimerTick;
+
+        // Steam callbacks need pumping in edit mode too so accepted invites reach the editor
+        steamTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(SteamPollMilliseconds) };
+        steamTimer.Tick += (_, _) => viewModel?.PollSteam();
+        steamTimer.Start();
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -191,7 +198,11 @@ public partial class MainWindow : Window
         if (!canClose)
         {
             e.Cancel = true;
+            return;
         }
+
+        steamTimer.Stop();
+        viewModel.ShutdownSteam();
     }
 
     private void OnCloseConfirmed(object? sender, EventArgs e)

@@ -22,14 +22,35 @@ public sealed partial class NetworkClient
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(introducerHost);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionKey);
+        var joinCode = RequireIntroducerJoinCode();
+        var introducerEndPoint = NetUtils.MakeEndPoint(introducerHost, introducerPort);
+        var manager = StartSession(connectionKey, protocolVersion);
+        MemberToken = MemberTokens.Generate();
+        BeginIntroduction(manager, introducerEndPoint, joinCode);
+    }
+
+    // joins a successor that registered with the same introducer room, keeping our member token
+    internal void ReconnectThroughIntroducerAsMember(string introducerHost, int introducerPort)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(introducerHost);
+        var joinCode = RequireIntroducerJoinCode();
+        var introducerEndPoint = NetUtils.MakeEndPoint(introducerHost, introducerPort);
+        var manager = StartSession(_connectionKey, _protocolVersion);
+        BeginIntroduction(manager, introducerEndPoint, joinCode);
+    }
+
+    private JoinCode RequireIntroducerJoinCode()
+    {
         if (_settings.JoinCode is not { } joinCode)
         {
             throw new InvalidOperationException("Connecting through an introducer requires a join code.");
         }
 
-        var introducerEndPoint = NetUtils.MakeEndPoint(introducerHost, introducerPort);
-        var manager = StartSession(connectionKey, protocolVersion);
-        MemberToken = MemberTokens.Generate();
+        return joinCode;
+    }
+
+    private void BeginIntroduction(NetManager manager, IPEndPoint introducerEndPoint, JoinCode joinCode)
+    {
         manager.NatPunchEnabled = true;
         manager.NatPunchModule.Init(_natListener);
         _introducerEndPoint = introducerEndPoint;

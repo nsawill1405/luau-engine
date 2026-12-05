@@ -11,14 +11,14 @@ namespace LuauEngine.Gameplay;
 // read replicated state; physics does not run here.
 public sealed class NetworkClientGameSystem : IGameSystem
 {
-    private readonly NetworkClient client;
+    private readonly INetworkClientTransport client;
     private readonly TransformReplicationClient replication;
     private readonly HostMigrator? migrator;
     private ScriptGameSystem? scripts;
     private double interpolationCarry;
 
     public NetworkClientGameSystem(
-        NetworkClient client, TransformReplicationClient replication, HostMigrator? migrator = null)
+        INetworkClientTransport client, TransformReplicationClient replication, HostMigrator? migrator = null)
     {
         this.client = client;
         this.replication = replication;
