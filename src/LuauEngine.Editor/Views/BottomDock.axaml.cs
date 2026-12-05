@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -10,11 +11,20 @@ namespace LuauEngine.Editor.Views;
 
 public partial class BottomDock : UserControl
 {
+    private const double DoubleClickWindowMilliseconds = 450.0;
+    private const double ReopenGuardMilliseconds = 300.0;
+
+    private readonly Stopwatch clickTimer = Stopwatch.StartNew();
+    private string? lastClickedPath;
+    private double lastClickMilliseconds = -1000.0;
+    private double lastOpenMilliseconds = -1000.0;
+
     public BottomDock()
     {
         InitializeComponent();
 
-        // use ClickCount == 2 directly rather than DoubleTapped so slight trackpad motion never drops opens
+        // listen in Tunnel with both ClickCount >= 2 and a timestamp fallback so macOS trackpad
+        // taps and focus-activating clicks never drop a double-click
         AssetGridList.AddHandler(PointerPressedEvent, OnAssetListPointerPressed, RoutingStrategies.Tunnel);
         AssetDetailList.AddHandler(PointerPressedEvent, OnAssetListPointerPressed, RoutingStrategies.Tunnel);
         AssetGridList.AddHandler(KeyDownEvent, OnAssetListKeyDown, RoutingStrategies.Tunnel);
@@ -28,7 +38,7 @@ public partial class BottomDock : UserControl
             return;
         }
 
-        if (e.ClickCount != 2 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
@@ -36,9 +46,32 @@ public partial class BottomDock : UserControl
         AssetBrowserEntry? entry = FindClickedEntry(e.Source);
         if (entry is null)
         {
+            lastClickedPath = null;
             return;
         }
 
+        double now = clickTimer.Elapsed.TotalMilliseconds;
+        bool isNativeDoubleClick = e.ClickCount >= 2;
+        bool isTimedDoubleClick =
+            string.Equals(lastClickedPath, entry.RelativePath, StringComparison.OrdinalIgnoreCase) &&
+            (now - lastClickMilliseconds) <= DoubleClickWindowMilliseconds;
+
+        lastClickedPath = entry.RelativePath;
+        lastClickMilliseconds = now;
+
+        if (!isNativeDoubleClick && !isTimedDoubleClick)
+        {
+            return;
+        }
+
+        if ((now - lastOpenMilliseconds) < ReopenGuardMilliseconds)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        lastOpenMilliseconds = now;
+        lastClickedPath = null;
         viewModel.SelectedAssetEntry = entry;
         viewModel.OpenAssetEntryCommand.Execute(entry);
         e.Handled = true;

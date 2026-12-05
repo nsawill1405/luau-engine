@@ -7,6 +7,27 @@ internal static class MacOsEditorDiscovery
 {
     private const int ProcessListTimeoutMilliseconds = 1500;
 
+    public static void SanitizeChildEnvironment(ProcessStartInfo startInfo)
+    {
+        // when the editor starts from an Electron IDE terminal/host, ELECTRON_RUN_AS_NODE=1 and
+        // VSCODE_* vars cause launched Electron IDEs (VS Code, Cursor, Devin) to exit silently
+        List<string> keysToRemove = new();
+        foreach (string key in startInfo.Environment.Keys)
+        {
+            bool isElectron = key.StartsWith("ELECTRON_", StringComparison.OrdinalIgnoreCase);
+            bool isVsCode = key.StartsWith("VSCODE_", StringComparison.OrdinalIgnoreCase);
+            if (isElectron || isVsCode)
+            {
+                keysToRemove.Add(key);
+            }
+        }
+
+        foreach (string key in keysToRemove)
+        {
+            startInfo.Environment.Remove(key);
+        }
+    }
+
     public static List<ExternalEditorOption> OrderAutoCandidates()
     {
         HashSet<string> runningPaths = ReadRunningProcessPaths();
@@ -50,6 +71,29 @@ internal static class MacOsEditorDiscovery
         }
 
         return option.CliCommand is not null && IsCommandOnPath(option.CliCommand);
+    }
+
+    public static string? FindCliExecutablePath(ExternalEditorOption option)
+    {
+        if (option.MacAppName is not null && option.BundledCliRelativePath is not null)
+        {
+            string? bundle = FindMacAppBundlePath(option.MacAppName);
+            if (bundle is not null)
+            {
+                string bundledCli = Path.Combine(bundle, option.BundledCliRelativePath);
+                if (File.Exists(bundledCli))
+                {
+                    return bundledCli;
+                }
+            }
+        }
+
+        if (option.CliCommand is not null)
+        {
+            return FindCommandOnPath(option.CliCommand);
+        }
+
+        return null;
     }
 
     public static string? FindMacAppBundlePath(string appName)
@@ -113,10 +157,15 @@ internal static class MacOsEditorDiscovery
 
     private static bool IsCommandOnPath(string command)
     {
+        return FindCommandOnPath(command) is not null;
+    }
+
+    private static string? FindCommandOnPath(string command)
+    {
         string? pathValue = Environment.GetEnvironmentVariable("PATH");
         if (string.IsNullOrWhiteSpace(pathValue))
         {
-            return false;
+            return null;
         }
 
         foreach (string directory in pathValue.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
@@ -124,11 +173,11 @@ internal static class MacOsEditorDiscovery
             string candidate = Path.Combine(directory, command);
             if (File.Exists(candidate))
             {
-                return true;
+                return candidate;
             }
         }
 
-        return false;
+        return null;
     }
 
     private static HashSet<string> ReadRunningProcessPaths()

@@ -64,10 +64,13 @@ public partial class MainWindowViewModel
         {
             if (SetProperty(ref selectedAssetEntry, value))
             {
+                OnPropertyChanged(nameof(HasSelectedAssetEntry));
                 OnPropertyChanged(nameof(AssetFooterText));
             }
         }
     }
+
+    public bool HasSelectedAssetEntry => SelectedAssetEntry is not null;
 
     public bool IsAssetGridView
     {

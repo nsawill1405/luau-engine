@@ -39,6 +39,7 @@ public partial class MainWindowViewModel
         {
             assetProjectRoot = projectRoot;
             assetDatabase = new AssetDatabase(projectRoot);
+            Services.LuauWorkspaceConfigurator.EnsureWorkspaceConfigured(projectRoot);
         }
 
         RefreshAssetDatabase(logResults: false);

@@ -1,12 +1,13 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 
 namespace LuauEngine.Editor.Core.Services;
 
 public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
 {
-    private const int OpenExitTimeoutMilliseconds = 5000;
+    private const int LaunchExitTimeoutMilliseconds = 5000;
     private const string OpenCommand = "/usr/bin/open";
 
     private readonly string settingsFilePath;
@@ -14,6 +15,11 @@ public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
     public MacOsExternalEditorLauncher(string? settingsFilePath = null)
     {
         this.settingsFilePath = settingsFilePath ?? DefaultSettingsPath();
+    }
+
+    public static void SanitizeChildEnvironment(ProcessStartInfo startInfo)
+    {
+        MacOsEditorDiscovery.SanitizeChildEnvironment(startInfo);
     }
 
     public ExternalEditorLaunchResult OpenCodeFile(string fullPath, string? projectRoot, string preferredEditorId)
@@ -26,10 +32,10 @@ public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
         ExternalEditorOption? explicitChoice = ExternalEditorCatalog.FindById(preferredEditorId);
         if (explicitChoice is not null && explicitChoice.Id != ExternalEditorCatalog.AutoId)
         {
-            return TryOpenInOption(explicitChoice, fullPath);
+            return TryOpenInOption(explicitChoice, fullPath, projectRoot);
         }
 
-        ExternalEditorLaunchResult? envResult = TryOpenFromEnvironment(fullPath);
+        ExternalEditorLaunchResult? envResult = TryOpenFromEnvironment(fullPath, projectRoot);
         if (envResult is not null && envResult.Succeeded)
         {
             return envResult;
@@ -39,7 +45,7 @@ public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
         string? lastError = envResult?.ErrorMessage;
         foreach (ExternalEditorOption candidate in candidates)
         {
-            ExternalEditorLaunchResult result = TryOpenInOption(candidate, fullPath);
+            ExternalEditorLaunchResult result = TryOpenInOption(candidate, fullPath, projectRoot);
             if (result.Succeeded)
             {
                 return result;
@@ -141,7 +147,7 @@ public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
         return OpenWithSystemDefault(fullPath);
     }
 
-    private ExternalEditorLaunchResult? TryOpenFromEnvironment(string fullPath)
+    private ExternalEditorLaunchResult? TryOpenFromEnvironment(string fullPath, string? projectRoot)
     {
         string? configured = MacOsEditorDiscovery.ReadConfiguredEditorCommand();
         if (string.IsNullOrWhiteSpace(configured))
@@ -152,7 +158,7 @@ public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
         ExternalEditorOption? matched = MacOsEditorDiscovery.MatchEditorOption(configured);
         if (matched is not null)
         {
-            return TryOpenInOption(matched, fullPath);
+            return TryOpenInOption(matched, fullPath, projectRoot);
         }
 
         if (configured.EndsWith(".app", StringComparison.OrdinalIgnoreCase) || Directory.Exists(configured))
@@ -160,25 +166,38 @@ public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
             return RunOpen(["-a", configured, fullPath], Path.GetFileNameWithoutExtension(configured));
         }
 
-        return RunDirectCommand(configured, fullPath);
+        return RunDirectCommand(configured, [fullPath], configured);
     }
 
-    private ExternalEditorLaunchResult TryOpenInOption(ExternalEditorOption option, string fullPath)
+    private ExternalEditorLaunchResult TryOpenInOption(
+        ExternalEditorOption option,
+        string fullPath,
+        string? projectRoot)
     {
+        // prefer the IDE's own CLI with [projectRoot, fullPath] so IntelliSense/LSP loads the project config
+        string? cliExecutable = MacOsEditorDiscovery.FindCliExecutablePath(option);
+        if (cliExecutable is not null)
+        {
+            List<string> cliArgs = BuildCliArguments(option, fullPath, projectRoot);
+            ExternalEditorLaunchResult cliResult = RunDirectCommand(cliExecutable, cliArgs, option.DisplayName);
+            if (cliResult.Succeeded)
+            {
+                return cliResult;
+            }
+        }
+
         if (option.MacAppName is not null)
         {
             string? appBundle = MacOsEditorDiscovery.FindMacAppBundlePath(option.MacAppName);
             string targetApp = appBundle ?? option.MacAppName;
-            ExternalEditorLaunchResult appResult = RunOpen(["-a", targetApp, fullPath], option.DisplayName);
-            if (appResult.Succeeded || option.CliCommand is null)
+            List<string> openArgs = ["-a", targetApp];
+            if (option.SupportsWorkspaceArg && !string.IsNullOrWhiteSpace(projectRoot) && Directory.Exists(projectRoot))
             {
-                return appResult;
+                openArgs.Add(projectRoot);
             }
-        }
 
-        if (option.CliCommand is not null)
-        {
-            return RunDirectCommand(option.CliCommand, fullPath, option.DisplayName);
+            openArgs.Add(fullPath);
+            return RunOpen(openArgs, option.DisplayName);
         }
 
         return new ExternalEditorLaunchResult(
@@ -187,16 +206,38 @@ public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
             option.DisplayName + " is not installed.");
     }
 
+    private static List<string> BuildCliArguments(ExternalEditorOption option, string fullPath, string? projectRoot)
+    {
+        List<string> args = new();
+        if (option.SupportsWorkspaceArg && !string.IsNullOrWhiteSpace(projectRoot) && Directory.Exists(projectRoot))
+        {
+            args.Add(projectRoot);
+        }
+
+        args.Add(fullPath);
+        return args;
+    }
+
     private static ExternalEditorLaunchResult RunOpen(IReadOnlyList<string> arguments, string label)
+    {
+        string command = File.Exists(OpenCommand) ? OpenCommand : "open";
+        return RunDirectCommand(command, arguments, label);
+    }
+
+    private static ExternalEditorLaunchResult RunDirectCommand(
+        string command,
+        IReadOnlyList<string> arguments,
+        string label)
     {
         ProcessStartInfo startInfo = new()
         {
-            FileName = File.Exists(OpenCommand) ? OpenCommand : "open",
+            FileName = command,
             UseShellExecute = false,
             RedirectStandardError = true,
             RedirectStandardOutput = true,
             CreateNoWindow = true
         };
+        MacOsEditorDiscovery.SanitizeChildEnvironment(startInfo);
 
         foreach (string argument in arguments)
         {
@@ -208,49 +249,34 @@ public sealed class MacOsExternalEditorLauncher : IExternalEditorLauncher
             using Process? process = Process.Start(startInfo);
             if (process is null)
             {
-                return new ExternalEditorLaunchResult(false, label, "Could not start macOS open.");
+                return new ExternalEditorLaunchResult(false, label, "Could not start " + command + ".");
             }
 
-            string stderr = process.StandardError.ReadToEnd().Trim();
-            bool exited = process.WaitForExit(OpenExitTimeoutMilliseconds);
+            StringBuilder stderr = new();
+            process.ErrorDataReceived += (_, args) =>
+            {
+                if (!string.IsNullOrEmpty(args.Data))
+                {
+                    stderr.AppendLine(args.Data);
+                }
+            };
+            process.BeginErrorReadLine();
+            process.BeginOutputReadLine();
+
+            bool exited = process.WaitForExit(LaunchExitTimeoutMilliseconds);
+            if (exited)
+            {
+                // flush async stderr callbacks before checking exit status
+                process.WaitForExit();
+            }
+
             if (exited && process.ExitCode != 0)
             {
-                string message = string.IsNullOrWhiteSpace(stderr)
-                    ? "open exited with code " + process.ExitCode + "."
-                    : stderr;
+                string errorText = stderr.ToString().Trim();
+                string message = string.IsNullOrWhiteSpace(errorText)
+                    ? Path.GetFileName(command) + " exited with code " + process.ExitCode + "."
+                    : errorText;
                 return new ExternalEditorLaunchResult(false, label, message);
-            }
-
-            return new ExternalEditorLaunchResult(true, label);
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or IOException)
-        {
-            return new ExternalEditorLaunchResult(false, label, exception.Message);
-        }
-    }
-
-    private static ExternalEditorLaunchResult RunDirectCommand(
-        string command,
-        string fullPath,
-        string? displayLabel = null)
-    {
-        string label = displayLabel ?? command;
-        ProcessStartInfo startInfo = new()
-        {
-            FileName = command,
-            UseShellExecute = false,
-            RedirectStandardError = true,
-            RedirectStandardOutput = true,
-            CreateNoWindow = true
-        };
-        startInfo.ArgumentList.Add(fullPath);
-
-        try
-        {
-            using Process? process = Process.Start(startInfo);
-            if (process is null)
-            {
-                return new ExternalEditorLaunchResult(false, label, "Could not start " + command + ".");
             }
 
             return new ExternalEditorLaunchResult(true, label);

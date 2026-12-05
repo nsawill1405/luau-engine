@@ -4,7 +4,9 @@ public sealed record ExternalEditorOption(
     string Id,
     string DisplayName,
     string? MacAppName,
-    string? CliCommand)
+    string? CliCommand,
+    string? BundledCliRelativePath = null,
+    bool SupportsWorkspaceArg = false)
 {
     public override string ToString()
     {
@@ -23,16 +25,48 @@ public static class ExternalEditorCatalog
     public const string SystemDefaultId = "system";
 
     public static readonly ExternalEditorOption Auto = new(AutoId, "Auto (IDE)", null, null);
-    public static readonly ExternalEditorOption Cursor = new("cursor", "Cursor", "Cursor", "cursor");
+    public static readonly ExternalEditorOption Cursor = new(
+        "cursor",
+        "Cursor",
+        "Cursor",
+        "cursor",
+        "Contents/Resources/app/bin/cursor",
+        SupportsWorkspaceArg: true);
     public static readonly ExternalEditorOption VisualStudioCode = new(
         "vscode",
         "VS Code",
         "Visual Studio Code",
-        "code");
-    public static readonly ExternalEditorOption Windsurf = new("windsurf", "Windsurf", "Windsurf", "windsurf");
-    public static readonly ExternalEditorOption Zed = new("zed", "Zed", "Zed", "zed");
+        "code",
+        "Contents/Resources/app/bin/code",
+        SupportsWorkspaceArg: true);
+    public static readonly ExternalEditorOption Windsurf = new(
+        "windsurf",
+        "Windsurf",
+        "Windsurf",
+        "windsurf",
+        "Contents/Resources/app/bin/windsurf",
+        SupportsWorkspaceArg: true);
+    public static readonly ExternalEditorOption Devin = new(
+        "devin",
+        "Devin",
+        "Devin",
+        "devin-desktop",
+        "Contents/Resources/app/bin/devin-desktop",
+        SupportsWorkspaceArg: true);
+    public static readonly ExternalEditorOption Zed = new(
+        "zed",
+        "Zed",
+        "Zed",
+        "zed",
+        "Contents/MacOS/cli",
+        SupportsWorkspaceArg: true);
     public static readonly ExternalEditorOption Rider = new("rider", "Rider", "Rider", "rider");
-    public static readonly ExternalEditorOption SublimeText = new("sublime", "Sublime Text", "Sublime Text", "subl");
+    public static readonly ExternalEditorOption SublimeText = new(
+        "sublime",
+        "Sublime Text",
+        "Sublime Text",
+        "subl",
+        "Contents/SharedSupport/bin/subl");
     public static readonly ExternalEditorOption Xcode = new("xcode", "Xcode", "Xcode", null);
     public static readonly ExternalEditorOption SystemDefault = new(SystemDefaultId, "System Default", null, null);
 
@@ -41,6 +75,7 @@ public static class ExternalEditorCatalog
         Cursor,
         VisualStudioCode,
         Windsurf,
+        Devin,
         Zed,
         Rider,
         SublimeText,
@@ -53,6 +88,7 @@ public static class ExternalEditorCatalog
         Cursor,
         VisualStudioCode,
         Windsurf,
+        Devin,
         Zed,
         Rider,
         SublimeText,

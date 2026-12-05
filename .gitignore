@@ -30,6 +30,8 @@ cmake-build-*/
 # Editors
 .vs/
 .vscode/
+.luau-engine/
+samples/**/.luaurc
 .idea/
 *.swp
 *.swo
