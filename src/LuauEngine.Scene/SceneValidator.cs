@@ -33,7 +33,10 @@ public static class SceneValidator
                         $"Scene object '{sceneObject.Name}' has duplicate component {component.GetType().Name}.");
                 }
 
-                if (component is NameComponent || component is HierarchyComponent)
+                if (component is NameComponent ||
+                    component is HierarchyComponent ||
+                    component is NetworkIdentityComponent ||
+                    component is SceneObjectReferenceComponent)
                 {
                     throw new SceneSerializationException(
                         $"{component.GetType().Name} is runtime-generated and cannot be serialized in scene objects.");

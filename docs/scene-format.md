@@ -42,6 +42,7 @@ Version `1` currently supports:
 - `meshRenderer`: mesh and material asset IDs.
 - `spriteRenderer`: sprite asset ID and sorting order.
 - `script`: script asset ID.
+- `networkReplication`: component replication opt-in flags.
 
 Every component carries its own `version`. Unknown component types, unsupported versions, and unknown fields fail deserialization instead of being ignored.
 
