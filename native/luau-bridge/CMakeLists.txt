@@ -18,6 +18,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(luau)
 
-add_library(luau_bridge SHARED src/bridge.cpp)
+add_library(luau_bridge SHARED src/bridge_calls.cpp src/bridge_core.cpp src/bridge_modules.cpp)
 target_link_libraries(luau_bridge PRIVATE Luau.VM Luau.Compiler)
 set_target_properties(luau_bridge PROPERTIES PREFIX "lib")
