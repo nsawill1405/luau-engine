@@ -77,11 +77,12 @@ internal static class SceneRenderingValidation
 
         bool centerIsLitRed = center[0] > MinimumLitChannel && center[1] < MaximumOtherChannel &&
             center[2] < MaximumOtherChannel;
-        bool cornerIsClear = corner.AsSpan().SequenceEqual(expectedClear);
+        // the sky gradient covers the background now, so the corner reads sky blue, not the clear color
+        bool cornerIsSky = !corner.AsSpan().SequenceEqual(expectedClear) && corner[2] > corner[0];
         bool greenIsOnTheRight = greenColumn > FrameSize / 2;
         bool greenIsLitGreen = greenPixel[1] > MinimumLitChannel && greenPixel[0] < MaximumOtherChannel &&
             greenPixel[2] < MaximumOtherChannel;
-        passed = centerIsLitRed && cornerIsClear && greenIsOnTheRight && greenIsLitGreen;
+        passed = centerIsLitRed && cornerIsSky && greenIsOnTheRight && greenIsLitGreen;
         return renderer.BackendName + ", center " + Describe(center) + ", corner " + Describe(corner) +
             " (clear " + Describe(expectedClear) + "), green cube at column " + greenColumn + " " +
             Describe(greenPixel);
