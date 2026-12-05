@@ -28,6 +28,7 @@ public partial class MainWindowViewModel
     {
         if (isCloseConfirmed || !IsDirty)
         {
+            StopPlay();
             return true;
         }
 
@@ -37,6 +38,7 @@ public partial class MainWindowViewModel
 
     private void ConfirmClose()
     {
+        StopPlay();
         isCloseConfirmed = true;
         CloseConfirmed?.Invoke(this, EventArgs.Empty);
     }

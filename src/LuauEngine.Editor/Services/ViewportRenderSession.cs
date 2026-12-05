@@ -40,6 +40,30 @@ public sealed class ViewportRenderSession : IDisposable
         return new ViewportFrame(frame, stopwatch.Elapsed.TotalMilliseconds, request.Warnings);
     }
 
+    // draws a live world, used by play mode where the running world differs from the edited document
+    public ViewportFrame Render(
+        EcsWorld world,
+        AssetDatabase? assets,
+        RenderCamera? overrideCamera,
+        int width,
+        int height,
+        bool drawGrid)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        Stopwatch stopwatch = Stopwatch.StartNew();
+        renderer.Resize(width, height);
+        RenderFrameRequest request = SceneRenderExtractor.Extract(
+            world,
+            assets,
+            overrideCamera,
+            width,
+            height,
+            drawGrid);
+        RenderedFrame frame = renderer.Render(request);
+        stopwatch.Stop();
+        return new ViewportFrame(frame, stopwatch.Elapsed.TotalMilliseconds, request.Warnings);
+    }
+
     public void Dispose()
     {
         renderer.Dispose();

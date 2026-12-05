@@ -54,7 +54,7 @@ Details worth knowing:
 
 ## Runner integration
 
-`SceneSimulation` adds the system when the world has any `ScriptComponent`, passing the asset database, whichever physics worlds the scene uses, and the silent audio system. Script logs land in the RunScene JSON as `scriptLogs`; error-level entries are repeated under `scriptErrors`. Script errors never change the exit code. MCP `run_scene` returns the same shape.
+`PlaySession` in Gameplay owns the full live-run wiring: input, the game loop, physics worlds chosen by `ScenePhysicsKinds`, scripts, and audio, with the system order Script, physics, Audio. Both runners share it. `SceneSimulation` passes the asset database and the silent output; script logs land in the RunScene JSON as `scriptLogs`, error-level entries are repeated under `scriptErrors`, and script errors never change the exit code. MCP `run_scene` returns the same shape. Editor play mode passes `AudioOutput.Default` in the real app and silent output in tests.
 
 ## Links
 

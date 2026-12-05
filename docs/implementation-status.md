@@ -74,12 +74,12 @@ If the machine only has a newer .NET runtime than net8.0, run the test and valid
 
 ## Immediate next section: playable vertical slices
 
-Foundations are in place. Before a slice can be played, the engine needs these, in order:
+Scripting, input, 2D physics and editor play mode are merged. What remains is the slices themselves:
 
-1. Gameplay scripting: `ScriptComponent` scripts get lifecycle calls (`start`, `update(dt)`, `fixedUpdate(dt)`) and a small engine API (`transform`, `input`, `time`, `physics`, `audio`, `scene`), sandboxed per the Luau section of DESIGN.md.
-2. Input: keyboard and mouse state from the editor viewport and the player window, plus named input actions.
-3. Play mode: the editor runs a copy of the scene through a runtime loop (fixed-step scripts and physics, rendering, audio) and throws it away on stop.
-4. A 3D slice (move a character, collide, collect, sound, win state) in `samples/`, and then a 2D slice once 2D physics exists.
+1. ✅ Gameplay scripting: `ScriptComponent` scripts run `start`, `update(dt)`, `fixed_update(dt)` and physics callbacks against the sandboxed engine API (`transform`, `input`, `time`, `physics`, `physics2d`, `audio`, `scene`, `state`, `render`, `log`).
+2. ✅ Input: keyboard and mouse state with named actions and axes, tunneled into play mode from the editor window.
+3. ✅ Play mode: the editor runs a copy of the scene through `PlaySession` (fixed-step scripts and physics, rendering, audio) and throws it away on stop; the document is never mutated.
+4. Next: a 3D slice (move a character, collide, collect, sound, win state) in `samples/`, and then a 2D slice.
 
 Known follow-ups: OBJ files exported from right-handed tools may need an X flip on import, as Unity does. The starter scene's camera and sun have zero rotation, so the render looks flat. The editor camera has no orbit controls yet. The network chip has no live session behind it.
 

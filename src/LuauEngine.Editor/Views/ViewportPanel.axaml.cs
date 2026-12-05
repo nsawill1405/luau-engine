@@ -71,7 +71,9 @@ public partial class ViewportPanel : UserControl
     {
         bool sceneChanged = e.PropertyName == nameof(MainWindowViewModel.SceneVersion);
         bool viewChanged = e.PropertyName == nameof(MainWindowViewModel.ViewVersion);
-        if (sceneChanged || viewChanged)
+        bool playChanged = e.PropertyName == nameof(MainWindowViewModel.PlayFrame)
+            || e.PropertyName == nameof(MainWindowViewModel.IsPlaying);
+        if (sceneChanged || viewChanged || playChanged)
         {
             QueueRender();
         }
@@ -114,13 +116,28 @@ public partial class ViewportPanel : UserControl
         try
         {
             session ??= new ViewportRenderSession(renderSize.Width, renderSize.Height);
-            RenderCamera? overrideCamera = ChooseOverrideCamera(viewModel, renderSize);
-            ViewportFrame frame = session.Render(
-                viewModel.Document,
-                viewModel.ProjectAssets,
-                overrideCamera,
-                renderSize.Width,
-                renderSize.Height);
+            ViewportFrame frame;
+            if (viewModel.IsPlaying && viewModel.PlayWorld is not null)
+            {
+                // play mode draws the live world through the scene camera with no grid
+                frame = session.Render(
+                    viewModel.PlayWorld,
+                    viewModel.ProjectAssets,
+                    overrideCamera: null,
+                    renderSize.Width,
+                    renderSize.Height,
+                    drawGrid: false);
+            }
+            else
+            {
+                RenderCamera? overrideCamera = ChooseOverrideCamera(viewModel, renderSize);
+                frame = session.Render(
+                    viewModel.Document,
+                    viewModel.ProjectAssets,
+                    overrideCamera,
+                    renderSize.Width,
+                    renderSize.Height);
+            }
             bitmapWriter.Present(frame.Frame, RendererFrameImage);
             ShowFrameStats(frame);
         }

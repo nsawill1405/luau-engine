@@ -20,7 +20,7 @@ public partial class App : Application
         {
             MainWindow mainWindow = new();
             AvaloniaSceneFileDialog sceneFileDialog = new(mainWindow);
-            mainWindow.DataContext = new MainWindowViewModel(sceneFileDialog);
+            mainWindow.DataContext = new MainWindowViewModel(sceneFileDialog, LuauEngine.Audio.AudioOutput.Default);
             desktop.MainWindow = mainWindow;
         }
 

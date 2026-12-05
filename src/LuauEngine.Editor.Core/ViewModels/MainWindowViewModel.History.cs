@@ -45,12 +45,12 @@ public partial class MainWindowViewModel
 
     private bool CanUndo()
     {
-        return history.CanUndo;
+        return history.CanUndo && CanEditScene;
     }
 
     private bool CanRedo()
     {
-        return history.CanRedo;
+        return history.CanRedo && CanEditScene;
     }
 
     private Guid? SelectedObjectId => SelectedNode?.SceneObject?.Id.Value;

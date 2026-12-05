@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using LuauEngine.Assets;
 using LuauEngine.Editor.Core.Models;
 using LuauEngine.Editor.Core.Services;
+using LuauEngine.Audio;
 using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Core.ViewModels;
@@ -27,6 +28,11 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PlayButtonText))]
     [NotifyPropertyChangedFor(nameof(CanPause))]
     [NotifyPropertyChangedFor(nameof(ModeText))]
+    [NotifyPropertyChangedFor(nameof(CanEditScene))]
+    [NotifyCanExecuteChangedFor(nameof(UndoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RedoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveSceneCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveSceneAsCommand))]
     private bool isPlaying;
 
     [ObservableProperty]
@@ -56,11 +62,12 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(EntityCountText))]
     private int entityCount;
 
-    public MainWindowViewModel(ISceneFileDialog sceneFileDialog)
+    public MainWindowViewModel(ISceneFileDialog sceneFileDialog, AudioOutput playAudioOutput = AudioOutput.Silent)
     {
         ArgumentNullException.ThrowIfNull(sceneFileDialog);
 
         this.sceneFileDialog = sceneFileDialog;
+        this.playAudioOutput = playAudioOutput;
         console = new EditorConsole();
         RootNodes = new ObservableCollection<SceneNode>();
         FilteredAssets = new ObservableCollection<AssetItem>();
@@ -126,18 +133,13 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void TogglePlay()
     {
-        IsPlaying = !IsPlaying;
-
-        if (IsPlaying)
+        if (!IsPlaying)
         {
-            StatusText = "Running scene";
-            console.Info("Entered play mode.");
+            TryStartPlay();
             return;
         }
 
-        IsPaused = false;
-        StatusText = "Ready";
-        console.Info("Returned to edit mode.");
+        StopPlay();
     }
 
     [RelayCommand]
