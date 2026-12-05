@@ -47,10 +47,11 @@ public sealed class InspectorStructureEditingTests
     {
         MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
         viewModel.SelectedNode = viewModel.RootNodes[0].Children[CameraIndex];
-        ComponentEditorViewModel transform = viewModel.FindComponentEditor("Transform");
-
-        Assert.False(transform.CanRemove);
-        Assert.False(viewModel.RemoveComponentCommand.CanExecute(transform.Component));
+        // the transform never appears as a card; the dedicated transform section edits it instead
+        Assert.DoesNotContain(viewModel.SelectedComponents, editor => editor.Name == "Transform");
+        EngineComponent transform = viewModel.SelectedNode!.RequireSceneObject().Components
+            .First(component => component is TransformComponent);
+        Assert.False(viewModel.RemoveComponentCommand.CanExecute(SceneComponent.Describe(transform)));
         Assert.True(viewModel.FindComponentEditor("Camera").CanRemove);
     }
 

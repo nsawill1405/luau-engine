@@ -7,7 +7,7 @@
           BorderBrush="{StaticResource EditorBorderSoftBrush}"
           BorderThickness="0,1,0,0"
           Padding="8,3">
-    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
       <TextBlock Text="{Binding StatusText}" FontSize="11" VerticalAlignment="Center" />
       <TextBlock Grid.Column="1"
                  Classes="muted"
@@ -21,20 +21,7 @@
                  Text="{Binding EntityCountText}"
                  FontSize="11"
                  VerticalAlignment="Center" />
-      <TextBlock Grid.Column="3"
-                 Classes="muted"
-                 Margin="16,0,0,0"
-                 Text="{Binding ActiveTool}"
-                 FontSize="11"
-                 VerticalAlignment="Center" />
-      <TextBlock Grid.Column="4"
-                 Classes="modeText"
-                 Classes.running="{Binding IsPlaying}"
-                 Margin="16,0,0,0"
-                 Text="{Binding ModeText}"
-                 FontSize="11"
-                 VerticalAlignment="Center" />
-      <Border Grid.Column="5"
+      <Border Grid.Column="3"
               Margin="16,0,0,0"
               BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="1"

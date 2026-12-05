@@ -92,6 +92,12 @@ public partial class MainWindowViewModel : IComponentFieldHost
 
         foreach (SceneComponent sceneComponent in SelectedNode.Components)
         {
+            // the transform gets the dedicated section above, so a card for it would be a duplicate
+            if (sceneComponent.Component is TransformComponent)
+            {
+                continue;
+            }
+
             selectedComponents.Add(new ComponentEditorViewModel(SelectedNode, sceneComponent, this));
         }
     }
