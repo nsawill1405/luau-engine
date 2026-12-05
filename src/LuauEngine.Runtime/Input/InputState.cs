@@ -19,6 +19,9 @@ public sealed class InputState
 
     public double WheelDelta { get; private set; }
 
+    // size of the surface mouse positions are measured in, in pixels; zero until the host reports it
+    public Vector2 ScreenSize { get; private set; }
+
     public void KeyDown(Key key)
     {
         RequireDefined(key);
@@ -72,6 +75,17 @@ public sealed class InputState
         _hasMousePosition = true;
     }
 
+    public void SetScreenSize(Vector2 size)
+    {
+        bool isValid = float.IsFinite(size.X) && float.IsFinite(size.Y) && size.X >= 0f && size.Y >= 0f;
+        if (!isValid)
+        {
+            throw new ArgumentOutOfRangeException(nameof(size), "Screen size must be finite and not negative.");
+        }
+
+        ScreenSize = size;
+    }
+
     public void MouseWheel(double delta)
     {
         if (!double.IsFinite(delta))
@@ -86,6 +100,12 @@ public sealed class InputState
     public void ReleaseAll()
     {
         _keys.ReleaseAll();
+        _mouseButtons.ReleaseAll();
+    }
+
+    // pointer capture loss: only the mouse buttons are released, held keys stay down
+    public void ReleaseMouseButtons()
+    {
         _mouseButtons.ReleaseAll();
     }
 

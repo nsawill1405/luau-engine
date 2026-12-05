@@ -39,7 +39,12 @@ public static partial class ComponentFieldCatalog
                 nameof(RigidbodyComponent.UseGravity),
                 "Use gravity",
                 () => rigidbody.UseGravity,
-                value => rigidbody.UseGravity = value)
+                value => rigidbody.UseGravity = value),
+            ComponentField.Boolean(
+                nameof(RigidbodyComponent.FreezeRotation),
+                "Freeze rotation",
+                () => rigidbody.FreezeRotation,
+                value => rigidbody.FreezeRotation = value)
         };
     }
 

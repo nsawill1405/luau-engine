@@ -11,7 +11,8 @@ public static class PhysicsViewBuilder
             rigidbody.Mass,
             rigidbody.LinearDamping,
             rigidbody.AngularDamping,
-            rigidbody.UseGravity);
+            rigidbody.UseGravity,
+            rigidbody.FreezeRotation);
     }
 
     public static ComponentView BuildCollider(ColliderComponent collider)

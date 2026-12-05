@@ -184,7 +184,9 @@ public sealed partial class ScriptGameSystem : IGameSystem
 
     private void Log(ScriptLogLevel level, string message, string? assetPath, string? entityName)
     {
-        logSink(new ScriptLogEntry(level, message, assetPath, entityName));
+        long frame = context?.Time.FrameNumber ?? 0;
+        long fixedStep = context?.Time.FixedStepNumber ?? 0;
+        logSink(new ScriptLogEntry(level, message, assetPath, entityName, frame, fixedStep));
     }
 
     private GameContext RequireContext()

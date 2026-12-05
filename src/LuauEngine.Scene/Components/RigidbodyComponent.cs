@@ -12,6 +12,9 @@ public sealed class RigidbodyComponent : EngineComponent
 
     public bool UseGravity { get; set; } = true;
 
+    // dynamic bodies only: contacts and impulses never rotate the body; optional in scene files
+    public bool FreezeRotation { get; set; }
+
     public override EngineComponent Clone()
     {
         return new RigidbodyComponent
@@ -20,7 +23,8 @@ public sealed class RigidbodyComponent : EngineComponent
             Mass = Mass,
             LinearDamping = LinearDamping,
             AngularDamping = AngularDamping,
-            UseGravity = UseGravity
+            UseGravity = UseGravity,
+            FreezeRotation = FreezeRotation
         };
     }
 }

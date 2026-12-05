@@ -10,7 +10,7 @@ using LuauEngine.Rendering;
 
 namespace LuauEngine.Editor.Views;
 
-// camera input lives in ViewportPanel.CameraInput.cs
+// camera input lives in ViewportPanel.CameraInput.cs, play mode pointer forwarding in ViewportPanel.PlayInput.cs
 public partial class ViewportPanel : UserControl
 {
     private const double MillisecondsPerSecond = 1000.0;
@@ -58,12 +58,14 @@ public partial class ViewportPanel : UserControl
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
         }
 
+        ReportPlayViewportSize();
         QueueRender();
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
+        ReportPlayViewportSize();
         QueueRender();
     }
 

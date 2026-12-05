@@ -17,7 +17,9 @@ tags:
 
 `Sync(EcsWorld)` gives each entity with a `TransformComponent` and a collider one Bepu collidable. An entity with no rigidbody, or a `Static` rigidbody, becomes a Bepu static. `Kinematic` and `Dynamic` rigidbodies become bodies. Sync removes collidables for entities that were destroyed or no longer have a collider. It throws if an entity has two colliders, or a rigidbody without a collider.
 
-Collider sizes are multiplied by the transform scale when the collidable is created. A box scales per axis. A sphere uses the largest axis. A capsule uses the larger of X and Z for its radius and Y for its length. The collider `Center` is scaled the same way and rotated with the transform. Sync builds a `BodyDefinition` from the shape, scaled sizes, center, body kind, mass, layer, and trigger flag, then recreates the collidable when the definition changes. A recreated body loses its velocity. `UseGravity` and damping changes update in place.
+Collider sizes are multiplied by the transform scale when the collidable is created. A box scales per axis. A sphere uses the largest axis. A capsule uses the larger of X and Z for its radius and Y for its length. The collider `Center` is scaled the same way and rotated with the transform. Sync builds a `BodyDefinition` from the shape, scaled sizes, center, body kind, mass, freeze-rotation flag, layer, and trigger flag, then recreates the collidable when the definition changes. A recreated body loses its velocity. `UseGravity` and damping changes update in place.
+
+`RigidbodyComponent.FreezeRotation` (default false, optional in scene files) only affects dynamic bodies. The body is created with a zero `InverseInertiaTensor`, so contacts, friction, and impulses never change its angular velocity and it keeps the rotation it was created or teleported with. Changing the flag recreates the body like other definition changes. Coin Run's player uses it instead of resetting its rotation every step.
 
 ## Step
 

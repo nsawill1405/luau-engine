@@ -15,7 +15,7 @@ Fall off the field and you respawn at the start.
 ## What is in it
 
 - `assets/scenes/main.scene`: ground, two platforms, three walls, a sun, the camera, the player and eight coins.
-- `assets/scripts/player.luau`: sets horizontal velocity from the `move` axis in `fixed_update`, jumps when a short downward raycast (which skips the player's layer) finds ground, keeps the box upright, and respawns below y = -10.
+- `assets/scripts/player.luau`: sets horizontal velocity from the `move` axis in `fixed_update`, jumps when a short downward raycast (which skips the player's layer) finds ground, and respawns below y = -10. The player rigidbody has `freezeRotation` set, so contacts never tip the box over.
 - `assets/scripts/coin.luau`: spins, counts itself into `state` `coins_total`, and on `on_trigger_entered` from the player adds to `coins`, plays `pickup.wav`, logs the count and destroys itself.
 - `assets/scripts/camera.luau`: eases toward a fixed offset behind and above the player and turns to look at it.
 - `playtest.json`: a RunScene input script that walks the player through every coin. It logs `you win` on frame 441, about 7.4 seconds in.

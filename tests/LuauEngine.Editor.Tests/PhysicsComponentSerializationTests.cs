@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using LuauEngine.Scene;
 using Xunit;
 
@@ -24,6 +25,38 @@ public sealed class PhysicsComponentSerializationTests
         Assert.Equal(0.2, loaded.LinearDamping);
         Assert.Equal(0.4, loaded.AngularDamping);
         Assert.False(loaded.UseGravity);
+    }
+
+    [Fact]
+    public void FreezeRotationRoundTrips()
+    {
+        RigidbodyComponent original = new() { FreezeRotation = true };
+
+        RigidbodyComponent loaded = RoundTrip(original, new BoxColliderComponent());
+
+        Assert.True(loaded.FreezeRotation);
+    }
+
+    [Fact]
+    public void MissingFreezeRotationLoadsAsFalseAndUnknownFieldsStillFail()
+    {
+        SceneDocument scene = new();
+        SceneObject sceneObject = scene.CreateObject("Body");
+        sceneObject.AddComponent(new BoxColliderComponent());
+        sceneObject.AddComponent(new RigidbodyComponent());
+        string json = SceneSerializer.Serialize(scene);
+        JsonNode root = JsonNode.Parse(json)!;
+        JsonObject rigidbodyData = FindComponentData(root, "rigidbody");
+        Assert.False(rigidbodyData["freezeRotation"]!.GetValue<bool>());
+
+        rigidbodyData.Remove("freezeRotation");
+        string withoutField = root.ToJsonString();
+        SceneDocument loaded = SceneSerializer.Deserialize(withoutField);
+        Assert.False(loaded.Objects[0].GetComponent<RigidbodyComponent>()!.FreezeRotation);
+
+        rigidbodyData["freezeRotations"] = true;
+        string withUnknownField = root.ToJsonString();
+        Assert.Throws<SceneSerializationException>(() => SceneSerializer.Deserialize(withUnknownField));
     }
 
     [Fact]
@@ -109,7 +142,7 @@ public sealed class PhysicsComponentSerializationTests
     public void ClonesCopyPhysicsFields()
     {
         CapsuleColliderComponent capsule = new() { Radius = 0.2, Length = 3.0, Layer = 4, IsTrigger = true };
-        RigidbodyComponent rigidbody = new() { Mass = 9.0, UseGravity = false };
+        RigidbodyComponent rigidbody = new() { Mass = 9.0, UseGravity = false, FreezeRotation = true };
 
         CapsuleColliderComponent capsuleClone = Assert.IsType<CapsuleColliderComponent>(capsule.Clone());
         RigidbodyComponent rigidbodyClone = Assert.IsType<RigidbodyComponent>(rigidbody.Clone());
@@ -120,6 +153,20 @@ public sealed class PhysicsComponentSerializationTests
         Assert.True(capsuleClone.IsTrigger);
         Assert.Equal(9.0, rigidbodyClone.Mass);
         Assert.False(rigidbodyClone.UseGravity);
+        Assert.True(rigidbodyClone.FreezeRotation);
+    }
+
+    private static JsonObject FindComponentData(JsonNode root, string componentType)
+    {
+        foreach (JsonNode? component in root["objects"]![0]!["components"]!.AsArray())
+        {
+            if (component!["type"]!.GetValue<string>() == componentType)
+            {
+                return component["data"]!.AsObject();
+            }
+        }
+
+        throw new InvalidOperationException("No " + componentType + " component in the scene JSON.");
     }
 
     private static T RoundTrip<T>(T component, EngineComponent? companion = null) where T : EngineComponent

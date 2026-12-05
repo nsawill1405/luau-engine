@@ -23,7 +23,7 @@ tags:
 
 System order is Script, then physics, then Audio, so `fixed_update` can steer the step about to happen. Contact and trigger callbacks (`on_contact_began`, `on_contact_ended`, `on_trigger_entered`, `on_trigger_exited`) fire on both entities' instances with the other entity id. 2D physics events route to the same callbacks.
 
-Errors never escape the loop: a `LuauScriptException` disables only that instance and goes to the log sink with the asset path, entity name, and the `chunk:line` traceback. A missing or invalid script asset is logged once and the entity is skipped. The call budget (50 ms default) stops runaway loops the same way. `scene.destroy` is deferred to the end of the current update; the instance's `destroy()` runs first and children are destroyed through `HierarchyComponent`.
+Every `ScriptLogEntry` carries `Frame` and `FixedStep`, the `GameTime` counters when it was logged (both 0 inside `start()` before the first tick). Errors never escape the loop: a `LuauScriptException` disables only that instance and goes to the log sink with the asset path, entity name, and the `chunk:line` traceback. A missing or invalid script asset is logged once and the entity is skipped. The call budget (50 ms default) stops runaway loops the same way. `scene.destroy` is deferred to the end of the current update; the instance's `destroy()` runs first and children are destroyed through `HierarchyComponent`.
 
 ## Engine API
 
@@ -32,7 +32,7 @@ Entity arguments are numbers. Vectors are Luau vectors. Type errors name the fun
 | Namespace | Functions |
 | --- | --- |
 | `transform` | `get_position` `set_position` `get_rotation` `set_rotation` `get_scale` `set_scale` `translate` `forward` `right` `up` |
-| `input` | `axis(name)` `action_down(name)` `action_pressed(name)` `key_down(key)` |
+| `input` | `axis(name)` `action_down(name)` `action_pressed(name)` `key_down(key)` `mouse_position()` `mouse_delta()` `mouse_down(button)` `mouse_pressed(button)` `wheel()` `screen_size()` |
 | `time` | `delta()` `fixed_delta()` `now()` `frame()` |
 | `physics` | `velocity` `set_velocity` `impulse` `raycast(origin, direction, maxDistance [, mask])` |
 | `physics2d` | `velocity` `set_velocity` `impulse` `raycast` `overlap_box(center, size [, mask])` `overlap_circle(center, radius [, mask])` |
@@ -45,7 +45,8 @@ Entity arguments are numbers. Vectors are Luau vectors. Type errors name the fun
 
 Details worth knowing:
 
-- `input.action_pressed` is phase-aware: inside `fixed_update` it reads the fixed-step latch, inside `update` the frame edge, so a tap between fixed steps is seen exactly once in each.
+- `input.action_pressed` is phase-aware: inside `fixed_update` it reads the fixed-step latch, inside `update` the frame edge, so a tap between fixed steps is seen exactly once in each. `input.mouse_pressed` works the same way.
+- Mouse functions live in `ScriptGameSystem.MouseApi.cs`. `mouse_position`, `mouse_delta` and `screen_size` return two numbers (x, y or width, height) in pixels with the origin top-left. `mouse_delta` and `wheel` are this frame's totals. Button names are exactly `left`, `right` or `middle`; anything else raises a Luau error naming the function.
 - `transform.forward` follows the world convention (left-handed, +Z forward, +X right) through `Rotation.FromEulerDegrees`.
 - `physics` functions error when no `PhysicsWorld` is running; `physics2d` does the same for `PhysicsWorld2D`. 2D vectors use x and y; z is ignored. `raycast` returns entity, point, normal, distance or nil. Overlaps return a Lua list of entity ids.
 - `audio.play` returns the voice id, or 0 when voice limiting rejects it. The script system primes `AudioSystem.Update` in its own `Start`, so `play_source` works inside `start()`.
@@ -56,7 +57,7 @@ Details worth knowing:
 
 ## Runner integration
 
-`PlaySession` in Gameplay owns the full live-run wiring: input, the game loop, physics worlds chosen by `ScenePhysicsKinds`, scripts, and audio, with the system order Script, physics, Audio. Both runners share it. `SceneSimulation` passes the asset database and the silent output; the final frame's HUD renders into the output PNG and its text strings land in the JSON as `hud`; script logs land in the RunScene JSON as `scriptLogs`, error-level entries are repeated under `scriptErrors`, and script errors never change the exit code. MCP `run_scene` returns the same shape. Editor play mode passes `AudioOutput.Default` in the real app and silent output in tests, and its viewport draws the session HUD at the viewport's pixel size (edit mode draws no HUD).
+`PlaySession` in Gameplay owns the full live-run wiring: input, the game loop, physics worlds chosen by `ScenePhysicsKinds`, scripts, and audio, with the system order Script, physics, Audio. Both runners share it. `SceneSimulation` passes the asset database and the silent output; the final frame's HUD renders into the output PNG and its text strings land in the JSON as `hud`; script logs land in the RunScene JSON as `scriptLogs` with `frame` and `fixedStep`, error-level entries are repeated under `scriptErrors`, and script errors never change the exit code. MCP `run_scene` returns the same shape. Editor play mode passes `AudioOutput.Default` in the real app and silent output in tests, its viewport draws the session HUD at the viewport's pixel size (edit mode draws no HUD), and its console prefixes each script line with the frame, like `[f 412]`.
 
 ## Links
 

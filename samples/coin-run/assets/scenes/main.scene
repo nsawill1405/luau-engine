@@ -459,7 +459,8 @@
             "mass": 1,
             "linearDamping": 0.0,
             "angularDamping": 1.0,
-            "useGravity": true
+            "useGravity": true,
+            "freezeRotation": true
           }
         },
         {

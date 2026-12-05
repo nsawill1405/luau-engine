@@ -33,7 +33,9 @@ public static class SceneRunner
             assets,
             inputScript,
             options.Frames,
-            options.FramesPerSecond);
+            options.FramesPerSecond,
+            options.Width,
+            options.Height);
 
         string? outputPath = null;
         string? backendName = null;

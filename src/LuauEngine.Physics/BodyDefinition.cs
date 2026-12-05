@@ -8,4 +8,5 @@ internal sealed record BodyDefinition(
     ColliderShape Shape,
     NumericsVector3 ScaledCenter,
     float Mass,
+    bool FreezeRotation,
     CollidableInfo Collidable);

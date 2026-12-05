@@ -10,6 +10,8 @@ public sealed class Physics2DGameSystemTests
 {
     private const double FrameSeconds = 1.0 / 60.0;
     private const int TwoSecondsOfFrames = 120;
+    private const int ScreenWidth = 640;
+    private const int ScreenHeight = 480;
     private const double RestingTolerance = 0.02;
 
     [Fact]
@@ -60,7 +62,14 @@ public sealed class Physics2DGameSystemTests
         scene.AddGround();
         Entity box = scene.AddDynamicBox(new Vector2(0.0, 3.0));
 
-        SimulationResult result = SceneSimulation.Run(scene.World, null, InputScript.Empty, TwoSecondsOfFrames, 60);
+        SimulationResult result = SceneSimulation.Run(
+            scene.World,
+            null,
+            InputScript.Empty,
+            TwoSecondsOfFrames,
+            60,
+            ScreenWidth,
+            ScreenHeight);
 
         Assert.Empty(result.FailedSystems);
         Assert.InRange(scene.YOf(box), 0.5 - RestingTolerance, 0.5);
@@ -77,7 +86,14 @@ public sealed class Physics2DGameSystemTests
         scene.World.AddComponent(sphere3D, new SphereColliderComponent());
         scene.World.AddComponent(sphere3D, new RigidbodyComponent());
 
-        SimulationResult result = SceneSimulation.Run(scene.World, null, InputScript.Empty, 30, 60);
+        SimulationResult result = SceneSimulation.Run(
+            scene.World,
+            null,
+            InputScript.Empty,
+            30,
+            60,
+            ScreenWidth,
+            ScreenHeight);
 
         Assert.Empty(result.FailedSystems);
         Assert.True(scene.YOf(box2D) < 3.0);

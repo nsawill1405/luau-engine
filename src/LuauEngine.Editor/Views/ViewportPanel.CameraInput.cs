@@ -21,6 +21,11 @@ public partial class ViewportPanel
     {
         base.OnPointerPressed(e);
         Focus();
+        if (TryForwardPlayPointerPressed(e))
+        {
+            return;
+        }
+
         if (viewModel is null || dragMode != ViewportDragMode.None)
         {
             return;
@@ -41,6 +46,11 @@ public partial class ViewportPanel
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
+        if (TryForwardPlayPointerMoved(e))
+        {
+            return;
+        }
+
         if (viewModel is null || dragMode == ViewportDragMode.None)
         {
             return;
@@ -67,6 +77,11 @@ public partial class ViewportPanel
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+        if (TryForwardPlayPointerReleased(e))
+        {
+            return;
+        }
+
         if (dragMode == ViewportDragMode.None)
         {
             return;
@@ -91,11 +106,17 @@ public partial class ViewportPanel
     {
         base.OnPointerCaptureLost(e);
         dragMode = ViewportDragMode.None;
+        viewModel?.ReleasePlayMouseButtons();
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
+        if (TryForwardPlayWheel(e))
+        {
+            return;
+        }
+
         if (viewModel is null)
         {
             return;
@@ -109,7 +130,8 @@ public partial class ViewportPanel
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || viewModel is null)
+        // while playing every key belongs to the game, so F must not frame the selection
+        if (e.Handled || viewModel is null || viewModel.IsPlaying)
         {
             return;
         }

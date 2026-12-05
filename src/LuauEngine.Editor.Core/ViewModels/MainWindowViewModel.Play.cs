@@ -1,3 +1,5 @@
+using System.Globalization;
+using NumericsVector2 = System.Numerics.Vector2;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LuauEngine.Audio;
 using LuauEngine.Gameplay;
@@ -13,6 +15,7 @@ public partial class MainWindowViewModel
 {
     private readonly AudioOutput playAudioOutput;
     private PlaySession? playSession;
+    private NumericsVector2 playViewportSize;
 
     // counts up once per simulated frame so the viewport knows to redraw the play world
     [ObservableProperty]
@@ -48,9 +51,50 @@ public partial class MainWindowViewModel
         playSession?.Input.KeyUp(key);
     }
 
+    public void PlayMouseMove(NumericsVector2 position)
+    {
+        playSession?.Input.MouseMove(position);
+    }
+
+    public void PlayMouseButton(MouseButton button, bool isDown)
+    {
+        if (playSession is null)
+        {
+            return;
+        }
+
+        if (isDown)
+        {
+            playSession.Input.MouseButtonDown(button);
+        }
+        else
+        {
+            playSession.Input.MouseButtonUp(button);
+        }
+    }
+
+    public void PlayMouseWheel(double delta)
+    {
+        playSession?.Input.MouseWheel(delta);
+    }
+
+    // remembered between runs so a session started later still knows the viewport size
+    public void SetPlayViewportSize(NumericsVector2 size)
+    {
+        playViewportSize = size;
+        playSession?.Input.SetScreenSize(size);
+    }
+
+    // focus loss: releases held keys and mouse buttons
     public void ReleasePlayInput()
     {
         playSession?.Input.ReleaseAll();
+    }
+
+    // pointer capture loss: a release outside the viewport may never arrive, so drop the buttons
+    public void ReleasePlayMouseButtons()
+    {
+        playSession?.Input.ReleaseMouseButtons();
     }
 
     private void TryStartPlay()
@@ -61,6 +105,7 @@ public partial class MainWindowViewModel
             EcsWorld world = SceneWorldFactory.CreateWorld(Document);
             session = new PlaySession(world, ProjectAssets, playAudioOutput, LogScriptEntry);
             session.SystemFailed += OnPlaySystemFailed;
+            session.Input.SetScreenSize(playViewportSize);
             session.Start();
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
@@ -96,10 +141,10 @@ public partial class MainWindowViewModel
 
     private void LogScriptEntry(ScriptLogEntry entry)
     {
-        string prefix = string.Empty;
+        string prefix = FormatFramePrefix(entry.Frame);
         if (entry.AssetPath is not null)
         {
-            prefix = entry.AssetPath;
+            prefix += entry.AssetPath;
             if (entry.EntityName is not null)
             {
                 prefix += " (" + entry.EntityName + ")";
@@ -121,6 +166,12 @@ public partial class MainWindowViewModel
                 LogError(message);
                 break;
         }
+    }
+
+    // a short frame tag like "[f 412] " so the console lines up with time.frame() in scripts
+    public static string FormatFramePrefix(long frame)
+    {
+        return "[f " + frame.ToString(CultureInfo.InvariantCulture) + "] ";
     }
 
     private void OnPlaySystemFailed(IGameSystem system, Exception exception)

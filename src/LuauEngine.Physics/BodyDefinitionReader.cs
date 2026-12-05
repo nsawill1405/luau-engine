@@ -50,9 +50,11 @@ internal static class BodyDefinitionReader
 
         BodyKind kind = ReadKind(rigidbody);
         float mass = 0.0f;
+        bool freezeRotation = false;
         if (kind == BodyKind.Dynamic)
         {
             mass = (float)RequirePositive(entity, "mass", rigidbody!.Mass);
+            freezeRotation = rigidbody.FreezeRotation;
         }
 
         Vector3 scale = transform.Scale;
@@ -63,7 +65,7 @@ internal static class BodyDefinitionReader
             collider.Center.Z * scale.Z);
         NumericsVector3 center = PoseMath.ToNumerics(scaledCenter);
         CollidableInfo info = new(entity, collider.Layer, collider.CollidesWith, collider.IsTrigger);
-        return new BodyDefinition(kind, shape, center, mass, info);
+        return new BodyDefinition(kind, shape, center, mass, freezeRotation, info);
     }
 
     public static BodyMotion ReadMotion(Entity entity, RigidbodyComponent? rigidbody)
