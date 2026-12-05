@@ -12,11 +12,27 @@ internal static class NativeEnvironment
             return;
         }
 
-        int result = setenv(name, value, overwrite: 1);
+        int result = SetUnixVariable(name, value);
         if (result != 0)
         {
             throw new InvalidOperationException("Could not set native environment variable " + name + ".");
         }
+    }
+
+    private static int SetUnixVariable(string name, string value)
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            return LinuxSetEnv(name, value, overwrite: 1);
+        }
+
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        {
+            return MacSetEnv(name, value, overwrite: 1);
+        }
+
+        throw new PlatformNotSupportedException(
+            "Native environment variables are implemented only for macOS, Linux, and Windows.");
     }
 
     private static void SetWindowsVariable(string name, string value)
@@ -28,8 +44,11 @@ internal static class NativeEnvironment
         }
     }
 
+    [DllImport("libc.so.6", EntryPoint = "setenv")]
+    private static extern int LinuxSetEnv(string name, string value, int overwrite);
+
     [DllImport("libc", EntryPoint = "setenv")]
-    private static extern int setenv(string name, string value, int overwrite);
+    private static extern int MacSetEnv(string name, string value, int overwrite);
 
     [DllImport("ucrtbase", EntryPoint = "_putenv")]
     private static extern int _putenv(string value);

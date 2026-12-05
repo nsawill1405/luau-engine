@@ -19,8 +19,10 @@ internal sealed unsafe class OpenAlAudioDevice : IAudioDevice
             NativeEnvironment.SetVariable("ALSOFT_DRIVERS", "null");
         }
 
-        alc = ALContext.GetApi(soft: true);
-        al = AL.GetApi(soft: true);
+        string libraryPath = OpenAlSoftLibrary.ResolvePath();
+        var nativeContext = new OpenAlSoftNativeContext(libraryPath);
+        alc = new ALContext(nativeContext);
+        al = new AL(nativeContext);
         device = alc.OpenDevice(output == AudioOutput.Silent ? "No Output" : "");
         if (device == null)
         {
