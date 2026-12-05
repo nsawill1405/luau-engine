@@ -138,7 +138,8 @@ public sealed class SceneRenderExtractorTests
         AssertClose(new Vector3(1f, 2f, 3f), point.Position);
         AssertClose(new Vector3(0f, 1f, 0f), point.Color);
         Assert.Equal(20f, point.Radius, Precision);
-        AssertClose(new Vector3(0.25f, 0.25f, 0.25f), request.Lights.AmbientColor);
+        float ambient = SceneRenderExtractor.AmbientLevel;
+        AssertClose(new Vector3(ambient, ambient, ambient), request.Lights.AmbientColor);
         Assert.Contains(request.Warnings, warning => warning.Contains("'Extra Sun' is an extra directional light"));
     }
 
