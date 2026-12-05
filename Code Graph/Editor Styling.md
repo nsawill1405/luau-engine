@@ -9,7 +9,7 @@ tags:
 
 # Editor Styling
 
-`App.axaml` defines the editor's warm graphite color resources and shared control styles. The visual direction is a dense Blender-inspired workbench: square integrated panels, thin separators, compact controls, orange selection state, an icon-only viewport tool shelf, and a dominant placeholder viewport. Keep visual changes centralized there before adding one-off colors to individual views.
+`App.axaml` defines the editor's cool grey color resources and shared control styles. The visual direction is a dense Blender-inspired workbench with three surface levels, compact controls, Luau blue selection state, and a floating viewport toolbar. Blue means selected or active. Object and component identity uses the wider kind palette in `KindPalette`. Keep visual changes centralized there before adding one-off colors to individual views.
 
 ## Links
 

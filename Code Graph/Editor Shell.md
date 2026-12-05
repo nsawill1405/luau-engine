@@ -9,7 +9,7 @@ tags:
 
 # Editor Shell
 
-The Avalonia editor owns the workbench-style layout: menu/workspace top bar, dominant viewport, right-side outliner and properties stack, bottom output/assets dock, and status bar. `MainWindowViewModel` is the coordination point for selection, scene actions, play state, console entries, assets, and modal editor confirmations. The viewport is still a styled placeholder, not a renderer surface.
+The Avalonia editor owns the workbench-style layout: menu/workspace top bar, dominant viewport, right-side outliner and properties stack, bottom output/assets dock, and status bar. `MainWindowViewModel` is the coordination point for selection, scene actions, play state, console entries, assets, network status, and modal editor confirmations. The viewport combines the offscreen render probe with a styled scene placeholder and floating tool pill. Scene nodes carry optional owner peer state shown in the outliner and inspector, but the editor does not host sessions yet.
 
 ## Links
 

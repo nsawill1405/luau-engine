@@ -4,165 +4,110 @@
              x:Class="LuauEngine.Editor.Views.ViewportPanel"
              x:DataType="vm:MainWindowViewModel">
   <Border Background="{StaticResource EditorPanelBrush}">
-    <Grid RowDefinitions="31,*">
-      <Border Background="#292928"
-              BorderBrush="{StaticResource EditorBorderSoftBrush}"
-              BorderThickness="0,0,0,1"
-              Padding="7,0">
-        <Grid ColumnDefinitions="Auto,*,Auto">
-          <StackPanel Orientation="Horizontal" Spacing="13" VerticalAlignment="Center">
-            <Border Background="{StaticResource EditorInputBrush}"
-                    BorderBrush="{StaticResource EditorBorderBrush}"
-                    BorderThickness="1"
-                    Padding="8,3">
-              <TextBlock Text="Object Mode" FontSize="11" />
-            </Border>
-            <TextBlock Classes="muted" Text="View" VerticalAlignment="Center" />
-            <TextBlock Classes="muted" Text="Select" VerticalAlignment="Center" />
-            <TextBlock Classes="muted" Text="Add" VerticalAlignment="Center" />
-            <TextBlock Classes="muted" Text="Object" VerticalAlignment="Center" />
-          </StackPanel>
-
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <Button Classes="ghost" Content="Global" />
-            <Button Classes="ghost" Content="Snap" />
-            <Button Classes="ghost" Content="Overlays" />
-          </StackPanel>
-        </Grid>
-      </Border>
-
-      <Grid Grid.Row="1" ColumnDefinitions="46,*">
-        <Border Background="#2B2B2A"
-                BorderBrush="{StaticResource EditorBorderSoftBrush}"
-                BorderThickness="0,0,1,0"
-                Padding="5,6">
-          <StackPanel Spacing="2">
-            <Button Classes="iconTool" Classes.toolActive="{Binding IsSelectTool}" Command="{Binding SetToolCommand}" CommandParameter="Select" ToolTip.Tip="Select">
-              <Path Width="15" Height="15" Data="M2,1 L11,10 L7,11 L5,15 Z" />
-            </Button>
-            <Button Classes="iconTool" Classes.toolActive="{Binding IsMoveTool}" Command="{Binding SetToolCommand}" CommandParameter="Move" ToolTip.Tip="Move">
-              <Path Width="15" Height="15" Data="M7,1 V13 M1,7 H13 M7,1 L5,3 M7,1 L9,3 M7,13 L5,11 M7,13 L9,11 M1,7 L3,5 M1,7 L3,9 M13,7 L11,5 M13,7 L11,9" />
-            </Button>
-            <Button Classes="iconTool" Classes.toolActive="{Binding IsRotateTool}" Command="{Binding SetToolCommand}" CommandParameter="Rotate" ToolTip.Tip="Rotate">
-              <Path Width="15" Height="15" Data="M12,7 A5,5 0 1,1 10.3,3 M12,1 V5 H8" />
-            </Button>
-            <Button Classes="iconTool" Classes.toolActive="{Binding IsScaleTool}" Command="{Binding SetToolCommand}" CommandParameter="Scale" ToolTip.Tip="Scale">
-              <Path Width="15" Height="15" Data="M2,12 L12,2 M12,2 H8 M12,2 V6 M2,12 H6 M2,12 V8" />
-            </Button>
-            <Border Height="1" Background="{StaticResource EditorBorderSoftBrush}" Margin="2,5" />
-            <Button Classes="iconTool" ToolTip.Tip="Create mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh">
-              <Path Width="15" Height="15" Data="M7,1 L13,4.5 V10.5 L7,14 L1,10.5 V4.5 Z M7,7 L13,4.5 M7,7 L1,4.5 M7,7 V14" />
-            </Button>
-            <Button Classes="iconTool" ToolTip.Tip="Create camera" Command="{Binding AddNodeCommand}" CommandParameter="Camera">
-              <Path Width="15" Height="15" Data="M1,5 H4 L5.5,3 H8.5 L10,5 H13 V12 H1 Z M7,10.2 A2.4,2.4 0 1,0 7,5.8 A2.4,2.4 0 0,0 7,10.2" />
-            </Button>
-          </StackPanel>
-        </Border>
-
-        <Border Grid.Column="1" Background="{StaticResource ViewportBackgroundBrush}" ClipToBounds="True">
-          <Grid>
+    <Border Background="{StaticResource ViewportBackgroundBrush}" ClipToBounds="True">
+      <Grid>
             <Image x:Name="RendererFrameImage" Stretch="Fill" Opacity="0.72" />
             <Viewbox Stretch="Fill">
               <Canvas Width="1320" Height="760" ClipToBounds="True">
-              <Line StartPoint="0,0" EndPoint="1320,0" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,30" EndPoint="1320,30" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,58" EndPoint="1320,58" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,84" EndPoint="1320,84" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,108" EndPoint="1320,108" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,130" EndPoint="1320,130" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,152" EndPoint="1320,152" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,174" EndPoint="1320,174" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,196" EndPoint="1320,196" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,218" EndPoint="1320,218" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,240" EndPoint="1320,240" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,264" EndPoint="1320,264" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,290" EndPoint="1320,290" Stroke="#3B3B38" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,318" EndPoint="1320,318" Stroke="#3B3B38" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,350" EndPoint="1320,350" Stroke="#3B3B38" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,386" EndPoint="1320,386" Stroke="#3B3B38" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,426" EndPoint="1320,426" Stroke="#3B3B38" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,470" EndPoint="1320,470" Stroke="#3B3B38" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,520" EndPoint="1320,520" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,576" EndPoint="1320,576" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,638" EndPoint="1320,638" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="0,706" EndPoint="1320,706" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />
-              <Line StartPoint="660,-1200" EndPoint="-1600,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-1515,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-1430,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-1345,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-1260,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-1175,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-1090,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-1005,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-920,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-835,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-750,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-665,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-580,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-495,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-410,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-325,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-240,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-155,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="-70,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="15,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="100,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="185,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="270,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="355,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="440,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="525,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="610,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="695,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="780,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="865,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="950,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1035,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1120,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1205,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1290,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1375,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1460,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1545,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1630,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1715,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1800,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1885,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="1970,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2055,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2140,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2225,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2310,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2395,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2480,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2565,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2650,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2735,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2820,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
-              <Line StartPoint="660,-1200" EndPoint="2905,760" Stroke="#343431" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="0,0" EndPoint="1320,0" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,30" EndPoint="1320,30" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,58" EndPoint="1320,58" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,84" EndPoint="1320,84" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,108" EndPoint="1320,108" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,130" EndPoint="1320,130" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,152" EndPoint="1320,152" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,174" EndPoint="1320,174" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,196" EndPoint="1320,196" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,218" EndPoint="1320,218" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,240" EndPoint="1320,240" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,264" EndPoint="1320,264" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,290" EndPoint="1320,290" Stroke="#30353C" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,318" EndPoint="1320,318" Stroke="#30353C" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,350" EndPoint="1320,350" Stroke="#30353C" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,386" EndPoint="1320,386" Stroke="#30353C" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,426" EndPoint="1320,426" Stroke="#30353C" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,470" EndPoint="1320,470" Stroke="#30353C" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,520" EndPoint="1320,520" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,576" EndPoint="1320,576" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,638" EndPoint="1320,638" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="0,706" EndPoint="1320,706" Stroke="#262A30" StrokeThickness="1" Opacity="0.42" />
+              <Line StartPoint="660,-1200" EndPoint="-1600,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-1515,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-1430,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-1345,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-1260,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-1175,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-1090,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-1005,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-920,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-835,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-750,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-665,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-580,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-495,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-410,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-325,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-240,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-155,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="-70,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="15,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="100,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="185,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="270,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="355,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="440,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="525,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="610,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="695,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="780,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="865,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="950,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1035,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1120,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1205,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1290,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1375,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1460,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1545,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1630,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1715,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1800,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1885,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="1970,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2055,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2140,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2225,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2310,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2395,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2480,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2565,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2650,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2735,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2820,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
+              <Line StartPoint="660,-1200" EndPoint="2905,760" Stroke="#262A30" StrokeThickness="1" Opacity="0.4" />
               </Canvas>
             </Viewbox>
 
             <Canvas Width="360" Height="270" HorizontalAlignment="Center" VerticalAlignment="Center">
               <Ellipse Canvas.Left="62" Canvas.Top="207" Width="236" Height="31" Fill="#6B000000" />
               <Polygon Points="105,92 180,58 255,92 180,126"
-                       Fill="#7DFF8B3D"
-                       Stroke="#FF8B3D"
+                       Fill="#7DF08A4B"
+                       Stroke="#F08A4B"
                        StrokeThickness="1.5" />
               <Polygon Points="105,92 180,126 180,202 105,168"
-                       Fill="#36FF8B3D"
-                       Stroke="#FF8B3D"
+                       Fill="#36F08A4B"
+                       Stroke="#F08A4B"
                        StrokeThickness="1.2" />
               <Polygon Points="255,92 180,126 180,202 255,168"
-                       Fill="#24D46524"
-                       Stroke="#D46524"
+                       Fill="#24C96A30"
+                       Stroke="#C96A30"
                        StrokeThickness="1.2" />
               <Rectangle Canvas.Left="72" Canvas.Top="45" Width="216" Height="170"
-                         Fill="Transparent" Stroke="#E9E5DE" StrokeThickness="1" StrokeDashArray="5,4" Opacity="0.78" />
-              <Rectangle Canvas.Left="68" Canvas.Top="41" Width="8" Height="8" Fill="#E9E5DE" />
-              <Rectangle Canvas.Left="284" Canvas.Top="41" Width="8" Height="8" Fill="#E9E5DE" />
-              <Rectangle Canvas.Left="68" Canvas.Top="211" Width="8" Height="8" Fill="#E9E5DE" />
-              <Rectangle Canvas.Left="284" Canvas.Top="211" Width="8" Height="8" Fill="#E9E5DE" />
+                         Fill="Transparent" Stroke="{StaticResource EditorAccentBrush}" StrokeThickness="1" StrokeDashArray="5,4" Opacity="0.78" />
+              <Rectangle Canvas.Left="68" Canvas.Top="41" Width="8" Height="8" Fill="{StaticResource EditorAccentBrush}" />
+              <Rectangle Canvas.Left="284" Canvas.Top="41" Width="8" Height="8" Fill="{StaticResource EditorAccentBrush}" />
+              <Rectangle Canvas.Left="68" Canvas.Top="211" Width="8" Height="8" Fill="{StaticResource EditorAccentBrush}" />
+              <Rectangle Canvas.Left="284" Canvas.Top="211" Width="8" Height="8" Fill="{StaticResource EditorAccentBrush}" />
               <Line StartPoint="180,126" EndPoint="180,20" Stroke="#56D364" StrokeThickness="3" />
               <Polygon Points="180,10 173,24 187,24" Fill="#56D364" />
               <Line StartPoint="180,126" EndPoint="300,126" Stroke="#F85149" StrokeThickness="3" />
@@ -172,45 +117,72 @@
             </Canvas>
 
             <Canvas Width="100" Height="70" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="178,92,0,0" Opacity="0.46">
-              <Polygon Points="48,10 14,60 82,60" Fill="Transparent" Stroke="#77746D" StrokeThickness="1.4" />
-              <Line StartPoint="48,10" EndPoint="48,60" Stroke="#77746D" StrokeThickness="1" />
-              <Rectangle Canvas.Left="37" Canvas.Top="7" Width="22" Height="11" Fill="Transparent" Stroke="#77746D" StrokeThickness="1.4" />
+              <Polygon Points="48,10 14,60 82,60" Fill="Transparent" Stroke="#5ED1E8" StrokeThickness="1.4" />
+              <Line StartPoint="48,10" EndPoint="48,60" Stroke="#5ED1E8" StrokeThickness="1" />
+              <Rectangle Canvas.Left="37" Canvas.Top="7" Width="22" Height="11" Fill="Transparent" Stroke="#5ED1E8" StrokeThickness="1.4" />
             </Canvas>
             <Canvas Width="90" Height="90" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,120,190,0" Opacity="0.5">
-              <Ellipse Canvas.Left="35" Canvas.Top="24" Width="20" Height="20" Fill="Transparent" Stroke="#A79F8F" StrokeThickness="1.2" />
-              <Line StartPoint="45,12" EndPoint="45,20" Stroke="#A79F8F" />
-              <Line StartPoint="45,48" EndPoint="45,56" Stroke="#A79F8F" />
-              <Line StartPoint="23,34" EndPoint="31,34" Stroke="#A79F8F" />
-              <Line StartPoint="59,34" EndPoint="67,34" Stroke="#A79F8F" />
+              <Ellipse Canvas.Left="35" Canvas.Top="24" Width="20" Height="20" Fill="Transparent" Stroke="#F2C94C" StrokeThickness="1.2" />
+              <Line StartPoint="45,12" EndPoint="45,20" Stroke="#F2C94C" />
+              <Line StartPoint="45,48" EndPoint="45,56" Stroke="#F2C94C" />
+              <Line StartPoint="23,34" EndPoint="31,34" Stroke="#F2C94C" />
+              <Line StartPoint="59,34" EndPoint="67,34" Stroke="#F2C94C" />
             </Canvas>
 
             <Canvas Width="150" Height="110" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="72,0,0,60" Opacity="0.42">
-              <Polygon Points="25,55 60,35 95,55 60,75" Fill="Transparent" Stroke="#777D84" />
-              <Polygon Points="25,55 60,75 60,108 25,88" Fill="Transparent" Stroke="#777D84" />
-              <Polygon Points="95,55 60,75 60,108 95,88" Fill="Transparent" Stroke="#777D84" />
+              <Polygon Points="25,55 60,35 95,55 60,75" Fill="Transparent" Stroke="#6B7480" />
+              <Polygon Points="25,55 60,75 60,108 25,88" Fill="Transparent" Stroke="#6B7480" />
+              <Polygon Points="95,55 60,75 60,108 95,88" Fill="Transparent" Stroke="#6B7480" />
             </Canvas>
             <Canvas Width="150" Height="110" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,88,70" Opacity="0.42">
-              <Polygon Points="25,55 60,35 95,55 60,75" Fill="Transparent" Stroke="#777D84" />
-              <Polygon Points="25,55 60,75 60,108 25,88" Fill="Transparent" Stroke="#777D84" />
-              <Polygon Points="95,55 60,75 60,108 95,88" Fill="Transparent" Stroke="#777D84" />
+              <Polygon Points="25,55 60,35 95,55 60,75" Fill="Transparent" Stroke="#6B7480" />
+              <Polygon Points="25,55 60,75 60,108 25,88" Fill="Transparent" Stroke="#6B7480" />
+              <Polygon Points="95,55 60,75 60,108 95,88" Fill="Transparent" Stroke="#6B7480" />
             </Canvas>
 
-            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,12,0,0">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Border Background="#A6141618" BorderBrush="#33FFFFFF" BorderThickness="1" Padding="7,4">
-                  <TextBlock Text="Perspective" FontSize="11" Foreground="#D7D9DC" />
-                </Border>
-                <Border Background="#8A141618" BorderBrush="#22FFFFFF" BorderThickness="1" Padding="7,4">
-                  <TextBlock Text="Shaded" FontSize="11" Foreground="#9CA1A6" />
-                </Border>
+            <Border HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="0,12,0,0"
+                    Background="#CC1E2126"
+                    BorderBrush="#26FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="4">
+              <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                <Button Classes="iconTool" Classes.toolActive="{Binding IsSelectTool}" Command="{Binding SetToolCommand}" CommandParameter="Select" ToolTip.Tip="Select">
+                  <Path Width="15" Height="15" Data="M2,1 L11,10 L7,11 L5,15 Z" />
+                </Button>
+                <Button Classes="iconTool" Classes.toolActive="{Binding IsMoveTool}" Command="{Binding SetToolCommand}" CommandParameter="Move" ToolTip.Tip="Move">
+                  <Path Width="15" Height="15" Data="M7,1 V13 M1,7 H13 M7,1 L5,3 M7,1 L9,3 M7,13 L5,11 M7,13 L9,11 M1,7 L3,5 M1,7 L3,9 M13,7 L11,5 M13,7 L11,9" />
+                </Button>
+                <Button Classes="iconTool" Classes.toolActive="{Binding IsRotateTool}" Command="{Binding SetToolCommand}" CommandParameter="Rotate" ToolTip.Tip="Rotate">
+                  <Path Width="15" Height="15" Data="M12,7 A5,5 0 1,1 10.3,3 M12,1 V5 H8" />
+                </Button>
+                <Button Classes="iconTool" Classes.toolActive="{Binding IsScaleTool}" Command="{Binding SetToolCommand}" CommandParameter="Scale" ToolTip.Tip="Scale">
+                  <Path Width="15" Height="15" Data="M2,12 L12,2 M12,2 H8 M12,2 V6 M2,12 H6 M2,12 V8" />
+                </Button>
+                <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" VerticalAlignment="Center" />
+                <Button Classes="iconTool" ToolTip.Tip="Create mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh">
+                  <Path Width="15" Height="15" Data="M7,1 L13,4.5 V10.5 L7,14 L1,10.5 V4.5 Z M7,7 L13,4.5 M7,7 L1,4.5 M7,7 V14" />
+                </Button>
+                <Button Classes="iconTool" ToolTip.Tip="Create camera" Command="{Binding AddNodeCommand}" CommandParameter="Camera">
+                  <Path Width="15" Height="15" Data="M1,5 H4 L5.5,3 H8.5 L10,5 H13 V12 H1 Z M7,10.2 A2.4,2.4 0 1,0 7,5.8 A2.4,2.4 0 0,0 7,10.2" />
+                </Button>
+                <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" VerticalAlignment="Center" />
+                <Button Classes="ghost" Content="Perspective" />
+                <Button Classes="ghost" Content="Shaded" />
+                <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" VerticalAlignment="Center" />
+                <Button Classes="ghost" Content="Global" />
+                <Button Classes="ghost" Content="Snap" />
+                <Button Classes="ghost" Content="Overlays" />
               </StackPanel>
             </Border>
 
             <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,14,0"
-                    Background="#A6141618" BorderBrush="#22FFFFFF" BorderThickness="1" Padding="7,4">
+                    Background="#A6141618" BorderBrush="#22FFFFFF" BorderThickness="1" CornerRadius="4" Padding="7,4">
               <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock Classes="mono" Text="60 FPS" FontSize="10" Foreground="#B9BDC2" />
-                <TextBlock Classes="mono" Text="1.2 ms" FontSize="10" Foreground="#B9BDC2" />
+                <TextBlock Classes="mono" Text="60 FPS" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" />
+                <TextBlock Classes="mono" Text="1.2 ms" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" />
               </StackPanel>
             </Border>
 
@@ -225,14 +197,12 @@
 
             <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,0,0,12">
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{Binding ModeText}" FontSize="11" Foreground="#C5C8CC" />
+                <TextBlock Text="{Binding ModeText}" FontSize="11" Foreground="{StaticResource EditorTextBrush}" />
                 <Border Width="1" Height="12" Background="#35FFFFFF" VerticalAlignment="Center" />
-                <TextBlock Text="Local space" FontSize="11" Foreground="#8F949A" />
+                <TextBlock Text="Local space" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" />
               </StackPanel>
             </Border>
-          </Grid>
-        </Border>
       </Grid>
-    </Grid>
+    </Border>
   </Border>
 </UserControl>
