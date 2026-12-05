@@ -46,6 +46,8 @@ public static class SceneViewBuilder
                 replication.AssignToJoiningPeer),
             RigidbodyComponent rigidbody => PhysicsViewBuilder.BuildRigidbody(rigidbody),
             ColliderComponent collider => PhysicsViewBuilder.BuildCollider(collider),
+            AudioSourceComponent audioSource => AudioViewBuilder.BuildSource(audioSource),
+            AudioListenerComponent => new AudioListenerView(),
             _ => throw new InvalidOperationException(
                 "Component type " + component.GetType().Name + " has no scene view.")
         };

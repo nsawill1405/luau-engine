@@ -14,4 +14,6 @@ namespace LuauEngine.Mcp.Views;
 [JsonDerivedType(typeof(BoxColliderView), "boxCollider")]
 [JsonDerivedType(typeof(SphereColliderView), "sphereCollider")]
 [JsonDerivedType(typeof(CapsuleColliderView), "capsuleCollider")]
+[JsonDerivedType(typeof(AudioSourceView), "audioSource")]
+[JsonDerivedType(typeof(AudioListenerView), "audioListener")]
 public abstract record ComponentView;

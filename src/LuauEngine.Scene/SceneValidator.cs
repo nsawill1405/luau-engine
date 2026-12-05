@@ -6,6 +6,8 @@ public static class SceneValidator
     {
         ArgumentNullException.ThrowIfNull(scene);
 
+        AudioComponentValidator.Validate(scene);
+
         var ids = new HashSet<SceneObjectId>();
         foreach (var sceneObject in scene.Objects)
         {

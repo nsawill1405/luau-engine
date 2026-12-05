@@ -62,6 +62,26 @@ public sealed class McpComponentToolTests
     }
 
     [Fact]
+    public void AddComponentAddsAudioSourceAndListenerViews()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "empty");
+
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "audio_source");
+        SceneObjectView saved = SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0];
+        AudioSourceView source = Assert.IsType<AudioSourceView>(saved.Components[1]);
+        Assert.Equal("", source.ClipAssetId);
+        Assert.Equal(1.0, source.Volume);
+        Assert.True(source.Spatial);
+        Assert.Equal(128, source.Priority);
+
+        string listenerId = SceneObjectTools.AddObject(workspace.Root, ScenePath, "Listener", "empty").Id;
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, listenerId, "audio_listener");
+        SceneObjectView listener = SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[1];
+        Assert.IsType<AudioListenerView>(listener.Components[1]);
+    }
+
+    [Fact]
     public void AddComponentRejectsDuplicateAndUnknownType()
     {
         using TempWorkspace workspace = new();
@@ -70,7 +90,7 @@ public sealed class McpComponentToolTests
         McpException duplicate = Assert.Throws<McpException>(
             () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "camera"));
         Assert.Throws<McpException>(
-            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "audio_source"));
+            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "particle_emitter"));
 
         Assert.Contains("already has a camera component", duplicate.Message);
         Assert.Equal(2, SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0].Components.Count);

@@ -110,6 +110,8 @@ public static class SceneSerializer
             BoxColliderComponent boxCollider => WriteComponent("boxCollider", boxCollider),
             SphereColliderComponent sphereCollider => WriteComponent("sphereCollider", sphereCollider),
             CapsuleColliderComponent capsuleCollider => WriteComponent("capsuleCollider", capsuleCollider),
+            AudioSourceComponent audioSource => WriteComponent("audioSource", audioSource),
+            AudioListenerComponent audioListener => WriteComponent("audioListener", audioListener),
             _ => throw new SceneSerializationException(
                 $"Component type {component.GetType().Name} cannot be serialized.")
         };
@@ -157,6 +159,8 @@ public static class SceneSerializer
             "boxCollider" => ReadComponent<BoxColliderComponent>(componentData),
             "sphereCollider" => ReadComponent<SphereColliderComponent>(componentData),
             "capsuleCollider" => ReadComponent<CapsuleColliderComponent>(componentData),
+            "audioSource" => ReadComponent<AudioSourceComponent>(componentData),
+            "audioListener" => ReadComponent<AudioListenerComponent>(componentData),
             _ => throw new SceneSerializationException(
                 $"Unknown scene component type '{componentData.Type}'.")
         };
