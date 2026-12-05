@@ -8,4 +8,17 @@ public partial class BottomDock : UserControl
     {
         InitializeComponent();
     }
+
+    private void OnAssetDoubleTapped(object? sender, Avalonia.Input.TappedEventArgs e)
+    {
+        if (DataContext is not LuauEngine.Editor.Core.ViewModels.MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        if (sender is ListBox listBox && listBox.SelectedItem is LuauEngine.Editor.Core.Models.AssetItem asset)
+        {
+            viewModel.OpenAssetInEditorCommand.Execute(asset);
+        }
+    }
 }

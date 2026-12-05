@@ -152,9 +152,10 @@ public partial class ViewportPanel
 
         if (dragMode == ViewportDragMode.Orbit)
         {
+            // first-person look: drag right to look right, drag up to look up
             double deltaYaw = delta.X * OrbitDegreesPerPixel;
             double deltaPitch = delta.Y * OrbitDegreesPerPixel;
-            camera.Orbit(deltaYaw, deltaPitch);
+            camera.Look(deltaYaw, deltaPitch);
         }
         else
         {

@@ -49,7 +49,7 @@
                      Text="{Binding AssetEmptyStateText}"
                      IsVisible="{Binding IsAssetEmptyStateVisible}" />
 
-          <ListBox ItemsSource="{Binding FilteredAssets}" Margin="8,0,8,6">
+          <ListBox ItemsSource="{Binding FilteredAssets}" Margin="8,0,8,6" DoubleTapped="OnAssetDoubleTapped">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="{x:Type models:AssetItem}">
                 <Grid ColumnDefinitions="210,100,*">
