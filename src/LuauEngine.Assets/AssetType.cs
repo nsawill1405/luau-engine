@@ -1,0 +1,11 @@
+namespace LuauEngine.Assets;
+
+public enum AssetType
+{
+    Script,
+    Scene,
+    Texture,
+    Mesh,
+    Audio,
+    Material
+}

@@ -39,10 +39,19 @@
             <TextBox Watermark="Search assets"
                      Text="{Binding AssetFilter, Mode=TwoWay}"
                      VerticalAlignment="Center" />
-            <Button Grid.Column="1"
-                    Content="Import"
-                    Command="{Binding ImportAssetCommand}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Button Content="Refresh Assets"
+                      Command="{Binding RefreshAssetsCommand}" />
+              <Button Content="Import"
+                      Command="{Binding ImportAssetCommand}" />
+            </StackPanel>
           </Grid>
+
+          <TextBlock DockPanel.Dock="Top"
+                     Classes="muted"
+                     Margin="8,4,8,0"
+                     Text="{Binding AssetEmptyStateText}"
+                     IsVisible="{Binding IsAssetEmptyStateVisible}" />
 
           <ListBox ItemsSource="{Binding FilteredAssets}" Margin="6,0,6,5">
             <ListBox.ItemTemplate>

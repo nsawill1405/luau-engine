@@ -1,0 +1,22 @@
+---
+title: Asset Pipeline
+type: code-node
+project: Luau Engine
+tags:
+  - code-graph
+  - luau-engine
+---
+
+# Asset Pipeline
+
+`LuauEngine.Assets` owns stable asset identity and importing. Every supported file under a project's `assets/` folder has a sidecar meta file with format version, GUID id, and importer type. `AssetDatabase.Refresh` creates missing metas, keeps ids stable when source and meta move together, reports orphaned metas without deleting them, and excludes both sides of a duplicate-id conflict. Bad meta files go into the refresh result instead of being swallowed or crashing the scan.
+
+`AssetId` formats as a lowercase GUID in `D` form. Asset paths in `AssetRecord` are project-relative and use `/` separators. `AssetDatabase.Load<T>` imports the runtime representation for the asset type and caches it by id plus source write time, so editing a file causes the next load to import it again. The first importers are UTF-8 scripts, scenes through `SceneSerializer`, PNG textures through StbImageSharp, Wavefront OBJ meshes, RIFF WAV audio, and strict JSON materials. OBJ and WAV parsing stay in the engine because the accepted formats are deliberately narrow and errors need useful line or chunk messages.
+
+The editor does not scan the whole filesystem. Opening or saving a scene asks `AssetDatabase.FindProjectRoot` for the nearest parent containing `assets/`, then the Assets panel shows that database. Scenes outside a project show the empty-state message instead of pretending there is a project. The MCP server treats its workspace root as the project root and exposes `list_assets` and `refresh_assets`.
+
+## Links
+
+- Fills the Assets panel in the [[Editor Shell]].
+- Loads scenes from the [[Scene Document Model]].
+- Exposes project assets through the [[Engine MCP Server]].

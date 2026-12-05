@@ -1,16 +1,111 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using LuauEngine.Assets;
 using LuauEngine.Editor.Core.Models;
 
 namespace LuauEngine.Editor.Core.ViewModels;
 
 public partial class MainWindowViewModel
 {
+    private const string EmptyAssetsText =
+        "No project. Save the scene inside a folder with an assets/ directory.";
+
+    [ObservableProperty]
+    private bool isAssetEmptyStateVisible = true;
+
+    public string AssetEmptyStateText => EmptyAssetsText;
+
+    [RelayCommand]
+    private void RefreshAssets()
+    {
+        RefreshAssetDatabase(logResults: true);
+    }
+
+    private void UpdateAssetProjectFromScenePath(string scenePath)
+    {
+        string? projectRoot = AssetDatabase.FindProjectRoot(scenePath);
+        if (projectRoot is null)
+        {
+            assetDatabase = null;
+            ReplaceAssets(Array.Empty<AssetRecord>());
+            return;
+        }
+
+        if (assetDatabase is null || !string.Equals(assetProjectRoot, projectRoot, StringComparison.Ordinal))
+        {
+            assetProjectRoot = projectRoot;
+            assetDatabase = new AssetDatabase(projectRoot);
+        }
+
+        RefreshAssetDatabase(logResults: false);
+    }
+
+    private void RefreshAssetDatabase(bool logResults)
+    {
+        if (assetDatabase is null)
+        {
+            ReplaceAssets(Array.Empty<AssetRecord>());
+            if (logResults)
+            {
+                LogWarning("No asset project. Save the scene inside a folder with an assets/ directory.");
+            }
+
+            return;
+        }
+
+        AssetRefreshResult result = assetDatabase.Refresh();
+        ReplaceAssets(assetDatabase.Assets);
+        if (!logResults)
+        {
+            return;
+        }
+
+        LogInfo(
+            "Refreshed assets: " + result.Added.Count + " added, " +
+            result.Removed.Count + " removed, " + result.Moved.Count + " moved, " +
+            result.Orphaned.Count + " orphaned, " + result.Conflicts.Count + " conflicts, " +
+            result.Errors.Count + " errors.");
+        foreach (AssetRefreshError error in result.Errors)
+        {
+            LogError("Asset error in " + error.RelativePath + ": " + error.Message);
+        }
+
+        foreach (AssetIdConflict conflict in result.Conflicts)
+        {
+            LogError(
+                "Asset ID conflict " + conflict.Id + " in " +
+                string.Join(", ", conflict.RelativePaths) + ".");
+        }
+
+        foreach (OrphanedAssetMeta orphan in result.Orphaned)
+        {
+            LogWarning("Orphaned asset meta " + orphan.MetaPath + ".");
+        }
+    }
+
+    private void ReplaceAssets(IReadOnlyList<AssetRecord> records)
+    {
+        allAssets.Clear();
+        foreach (AssetRecord record in records)
+        {
+            allAssets.Add(new AssetItem(
+                record.Id,
+                Path.GetFileNameWithoutExtension(record.RelativePath),
+                DisplayNameFor(record.Type),
+                record.RelativePath));
+        }
+
+        IsAssetEmptyStateVisible = records.Count == 0;
+        UpdateFilteredAssets();
+    }
+
     private void UpdateFilteredAssets()
     {
         FilteredAssets.Clear();
-        foreach (var asset in allAssets)
+        foreach (AssetItem asset in allAssets)
         {
-            var matchesName = asset.Name.Contains(AssetFilter, StringComparison.OrdinalIgnoreCase);
-            var matchesPath = asset.Path.Contains(AssetFilter, StringComparison.OrdinalIgnoreCase);
+            bool matchesName = asset.Name.Contains(AssetFilter, StringComparison.OrdinalIgnoreCase);
+            bool matchesPath = asset.Path.Contains(AssetFilter, StringComparison.OrdinalIgnoreCase);
             if (matchesName || matchesPath)
             {
                 FilteredAssets.Add(asset);
@@ -18,16 +113,17 @@ public partial class MainWindowViewModel
         }
     }
 
-    private static List<AssetItem> CreateStarterAssets()
+    private static string DisplayNameFor(AssetType type)
     {
-        return new List<AssetItem>
+        return type switch
         {
-            new AssetItem("Main Scene", "Scene", "assets/scenes/main.scene"),
-            new AssetItem("Player Movement", "Luau Script", "assets/scripts/player_movement.luau"),
-            new AssetItem("Camera Follow", "Luau Script", "assets/scripts/camera_follow.luau"),
-            new AssetItem("Player", "Prefab", "assets/prefabs/player.prefab"),
-            new AssetItem("Ground", "Material", "assets/materials/ground.material"),
-            new AssetItem("Prototype Grid", "Texture", "assets/textures/prototype_grid.png")
+            AssetType.Script => "Luau Script",
+            AssetType.Scene => "Scene",
+            AssetType.Texture => "Texture",
+            AssetType.Mesh => "Mesh",
+            AssetType.Audio => "Audio",
+            AssetType.Material => "Material",
+            _ => type.ToString()
         };
     }
 }

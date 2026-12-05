@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\LuauEngine.Assets\LuauEngine.Assets.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Editor.Core\LuauEngine.Editor.Core.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Editor.Headless\LuauEngine.Editor.Headless.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Runtime\LuauEngine.Runtime.csproj" />
