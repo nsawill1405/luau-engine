@@ -10,7 +10,6 @@ namespace LuauEngine.Editor.Tests;
 // full in-process encrypted host + client session over loopback, driven through real PlaySessions
 public sealed class NetworkPlayLoopbackTests
 {
-    private const int Port = 38560;
     private const double FrameSeconds = 1.0 / 60.0;
 
     private const string MoverScript = """
@@ -52,15 +51,15 @@ public sealed class NetworkPlayLoopbackTests
             assets,
             AudioOutput.Silent,
             hostLogs.Add,
-            NetworkPlayOptions.Host(Port, joinCode, template));
+            NetworkPlayOptions.Host(0, joinCode, template));
+        host.Start();
+        int hostPort = host.HostPort!.Value;
         using PlaySession client = new(
             clientWorld,
             assets,
             AudioOutput.Silent,
             clientLogs.Add,
-            NetworkPlayOptions.Client("127.0.0.1", Port, joinCode, template));
-
-        host.Start();
+            NetworkPlayOptions.Client("127.0.0.1", hostPort, joinCode, template));
         client.Start();
 
         // the client joins, owns its spawned Player 2, and the host sees the peer
@@ -129,13 +128,14 @@ public sealed class NetworkPlayLoopbackTests
             assets,
             AudioOutput.Silent,
             hostLogs.Add,
-            NetworkPlayOptions.Host(Port + 3, joinCode, template));
+            NetworkPlayOptions.Host(0, joinCode, template));
         host.Start();
+        int hostPort = host.HostPort!.Value;
 
         // two clients join: slots 0 and 1, two metres apart on x
-        PlaySession clientA = StartClient(document, assets, joinCode, Port + 3);
+        PlaySession clientA = StartClient(document, assets, joinCode, hostPort);
         PumpBoth(host, clientA, () => host.HostPeerCount == 1);
-        PlaySession clientB = StartClient(document, assets, joinCode, Port + 3);
+        PlaySession clientB = StartClient(document, assets, joinCode, hostPort);
         PumpBoth(host, clientB, () => host.HostPeerCount == 2, frames: 400);
 
         double firstX = SpawnedPuppetPositions(hostWorld).Order().First();
@@ -146,7 +146,7 @@ public sealed class NetworkPlayLoopbackTests
         // the first client leaves and a third joins: it must reuse slot 0, not land on slot 1
         clientA.Dispose();
         PumpHost(host, () => host.HostPeerCount == 1, frames: 400);
-        PlaySession clientC = StartClient(document, assets, joinCode, Port + 3);
+        PlaySession clientC = StartClient(document, assets, joinCode, hostPort);
         PumpBoth(host, clientC, () => host.HostPeerCount == 2, frames: 400);
 
         List<double> positions = SpawnedPuppetPositions(hostWorld).Order().ToList();

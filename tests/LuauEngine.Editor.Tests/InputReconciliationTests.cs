@@ -6,10 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class InputReconciliationTests
 {
-    private const int LastProcessedPort = 38201;
-    private const int PerPeerAckPort = 38202;
-    private const int DroppedInputPort = 38206;
-
     [Fact]
     public void LastProcessedInputAdvancesOnlyWhenCommandIsDequeued()
     {
@@ -20,12 +16,12 @@ public sealed class InputReconciliationTests
         var replicationClient = new TransformReplicationClient(client);
         replicationHost.BindScene(world);
         host.Start(
-            LastProcessedPort,
+            0,
             "last-processed-input-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            LastProcessedPort,
+            host.Port,
             "last-processed-input-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
@@ -63,12 +59,12 @@ public sealed class InputReconciliationTests
         var replicationClient = new TransformReplicationClient(client);
         replicationHost.BindScene(world);
         host.Start(
-            DroppedInputPort,
+            0,
             "dropped-input-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            DroppedInputPort,
+            host.Port,
             "dropped-input-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
@@ -100,17 +96,17 @@ public sealed class InputReconciliationTests
         secondReplicationClient.AttachWorld(SceneWorldFactory.CreateWorld(new SceneDocument()));
         replicationHost.BindScene(world);
         host.Start(
-            PerPeerAckPort,
+            0,
             "per-peer-ack-test",
             TransformReplicationMessages.ProtocolVersion);
         firstClient.Connect(
             "127.0.0.1",
-            PerPeerAckPort,
+            host.Port,
             "per-peer-ack-test",
             TransformReplicationMessages.ProtocolVersion);
         secondClient.Connect(
             "127.0.0.1",
-            PerPeerAckPort,
+            host.Port,
             "per-peer-ack-test",
             TransformReplicationMessages.ProtocolVersion);
         var clients = new[] { firstClient, secondClient };

@@ -7,27 +7,18 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class NetworkSessionTests
 {
-    private const int WrongKeyPort = 38301;
-    private const int WrongProtocolPort = 38302;
-    private const int ConnectionFailedPort = 38303;
-    private const int KickPort = 38304;
-    private const int HostShutdownPort = 38305;
-    private const int ReconnectPort = 38306;
-    private const int RoundTripPort = 38307;
-    private const int SessionReadyPort = 38308;
-
     [Fact]
     public void WrongKeyRejectsConnection()
     {
         using var host = new NetworkHost();
         using var client = new NetworkClient();
         host.Start(
-            WrongKeyPort,
+            0,
             "right-key",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            WrongKeyPort,
+            host.Port,
             "wrong-key",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -48,10 +39,10 @@ public sealed class NetworkSessionTests
         var peerConnectedCount = 0;
         host.PeerConnected += _ => peerConnectedCount++;
         host.Start(
-            WrongProtocolPort,
+            0,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", WrongProtocolPort, "session-key", 99);
+        client.Connect("127.0.0.1", host.Port, "session-key", 99);
 
         NetworkTestHelpers.PumpUntil(
             host,
@@ -71,9 +62,10 @@ public sealed class NetworkSessionTests
             PingIntervalMs: 100,
             MaxConnectAttempts: 2,
             ReconnectDelayMs: 50));
+        int unusedPort = TestPorts.ReserveUdpPort();
         client.Connect(
             "127.0.0.1",
-            ConnectionFailedPort,
+            unusedPort,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -91,12 +83,12 @@ public sealed class NetworkSessionTests
         NetworkDisconnectReason? hostReason = null;
         host.PeerDisconnected += (_, reason) => hostReason = reason;
         host.Start(
-            KickPort,
+            0,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            KickPort,
+            host.Port,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -119,12 +111,12 @@ public sealed class NetworkSessionTests
         using var host = new NetworkHost();
         using var client = new NetworkClient();
         host.Start(
-            HostShutdownPort,
+            0,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            HostShutdownPort,
+            host.Port,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -158,12 +150,12 @@ public sealed class NetworkSessionTests
         var states = new List<NetworkSessionState>();
         client.StateChanged += state => states.Add(state);
         host.Start(
-            ReconnectPort,
+            0,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            ReconnectPort,
+            host.Port,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -182,7 +174,7 @@ public sealed class NetworkSessionTests
             states);
         client.Connect(
             "127.0.0.1",
-            ReconnectPort,
+            host.Port,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -197,12 +189,12 @@ public sealed class NetworkSessionTests
         using var host = new NetworkHost();
         using var client = new NetworkClient();
         host.Start(
-            RoundTripPort,
+            0,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            RoundTripPort,
+            host.Port,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -236,14 +228,14 @@ public sealed class NetworkSessionTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            SessionReadyPort,
+            0,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
 
         Assert.False(replicationClient.IsSessionReady);
         client.Connect(
             "127.0.0.1",
-            SessionReadyPort,
+            host.Port,
             "session-key",
             TransformReplicationMessages.ProtocolVersion);
 

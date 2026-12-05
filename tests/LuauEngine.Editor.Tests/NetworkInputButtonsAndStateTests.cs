@@ -7,8 +7,6 @@ namespace LuauEngine.Editor.Tests;
 // input buttons and reliable shared state replication
 public sealed class NetworkInputButtonsAndStateTests
 {
-    private const int StatePort = 38550;
-
     [Fact]
     public void InputCommandRoundTripsButtons()
     {
@@ -101,8 +99,8 @@ public sealed class NetworkInputButtonsAndStateTests
         TransformReplicationClient replicationClient = new(client);
         replicationClient.AttachWorld(SceneWorldFactory.CreateWorld(new SceneDocument()));
         replicationHost.BindScene(SceneWorldFactory.CreateWorld(new SceneDocument()));
-        host.Start(StatePort, "state-test", TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", StatePort, "state-test", TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, "state-test", TransformReplicationMessages.ProtocolVersion);
+        client.Connect("127.0.0.1", host.Port, "state-test", TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LocalPeerId != null);
 
         Dictionary<string, SharedStateValue>? received = null;
@@ -133,7 +131,7 @@ public sealed class NetworkInputButtonsAndStateTests
             };
             replicationHost.SendSharedStateTo(peerId, full);
         };
-        lateClient.Connect("127.0.0.1", StatePort, "state-test", TransformReplicationMessages.ProtocolVersion);
+        lateClient.Connect("127.0.0.1", host.Port, "state-test", TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, lateClient, () => lateReceived != null);
 
         Assert.Equal(2, lateReceived!.Count);

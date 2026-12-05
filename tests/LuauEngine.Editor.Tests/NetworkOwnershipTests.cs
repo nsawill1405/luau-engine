@@ -6,10 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class NetworkOwnershipTests
 {
-    private const int OwnershipInputPort = 38119;
-    private const int DisconnectPort = 38120;
-    private const int LateAttachPort = 38121;
-    private const int RejectedInputPort = 38122;
     private const int ReceivePumpIterations = 20;
 
     [Fact]
@@ -29,12 +25,12 @@ public sealed class NetworkOwnershipTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            OwnershipInputPort,
+            0,
             "ownership-input-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            OwnershipInputPort,
+            host.Port,
             "ownership-input-test",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -109,12 +105,12 @@ public sealed class NetworkOwnershipTests
         secondReplicationClient.AttachWorld(secondClientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            DisconnectPort,
+            0,
             "ownership-disconnect-test",
             TransformReplicationMessages.ProtocolVersion);
         firstClient.Connect(
             "127.0.0.1",
-            DisconnectPort,
+            host.Port,
             "ownership-disconnect-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -125,7 +121,7 @@ public sealed class NetworkOwnershipTests
 
         secondClient.Connect(
             "127.0.0.1",
-            DisconnectPort,
+            host.Port,
             "ownership-disconnect-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -161,12 +157,12 @@ public sealed class NetworkOwnershipTests
         var replicationClient = new TransformReplicationClient(client);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            LateAttachPort,
+            0,
             "late-attach-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            LateAttachPort,
+            host.Port,
             "late-attach-test",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -188,12 +184,12 @@ public sealed class NetworkOwnershipTests
         using var client = new NetworkClient();
         var replicationHost = new TransformReplicationHost(host);
         host.Start(
-            RejectedInputPort,
+            0,
             "rejected-input-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            RejectedInputPort,
+            host.Port,
             "rejected-input-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);

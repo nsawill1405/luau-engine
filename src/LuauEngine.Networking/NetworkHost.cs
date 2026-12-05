@@ -41,6 +41,9 @@ public sealed partial class NetworkHost : IDisposable
 
     public bool IsEncrypted => _settings.IsEncrypted;
 
+    // the port the socket actually bound, so Start(0, ...) can let the os pick; 0 while stopped
+    public int Port => _manager?.LocalPort ?? 0;
+
     public IReadOnlyCollection<int> PeerIds => _peers.Keys;
 
     internal IReadOnlyCollection<int> PendingPeerIds => _pendingHandshakes.Keys;
@@ -49,6 +52,7 @@ public sealed partial class NetworkHost : IDisposable
 
     private int ProtocolVersion { get; set; }
 
+    // port 0 lets the os pick a free port; read Port afterwards for the one it chose
     public void Start(int port, string connectionKey, int protocolVersion)
     {
         if (IsRunning)

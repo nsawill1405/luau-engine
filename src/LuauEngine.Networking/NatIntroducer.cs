@@ -40,6 +40,7 @@ public sealed class NatIntroducer : IDisposable
 
     public int IntroductionCount { get; private set; }
 
+    // port 0 lets the os pick a free port; read Port afterwards for the one it chose
     public void Start(int port)
     {
         if (_manager != null)

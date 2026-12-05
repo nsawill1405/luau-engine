@@ -12,9 +12,6 @@ namespace LuauEngine.Editor.Tests;
 // finishes exactly once without counting any coin twice
 public sealed class CoinRunMigrationTests
 {
-    private const int HostPort = 38710;
-    private const int ClientAMigrationPort = 38711;
-    private const int ClientBMigrationPort = 38712;
     private const double FrameSeconds = 1.0 / 60.0;
 
     private static readonly NetworkSettings FastSettings = new(
@@ -42,14 +39,19 @@ public sealed class CoinRunMigrationTests
         List<NetworkDisconnectReason> clientAEndings = new();
         List<NetworkDisconnectReason> clientBEndings = new();
 
+        // the host binds whatever port the os picks; the clients advertise migration ports before binding them
         PlaySession host = StartSession(document, assets, hostLogs,
-            NetworkPlayOptions.Host(HostPort, joinCode, template).WithSettings(FastSettings));
+            NetworkPlayOptions.Host(0, joinCode, template).WithSettings(FastSettings));
+        int hostPort = host.HostPort!.Value;
+        int[] migrationPorts = TestPorts.ReserveUdpPorts(2);
+        int clientAMigrationPort = migrationPorts[0];
+        int clientBMigrationPort = migrationPorts[1];
         PlaySession clientA = StartSession(document, assets, clientALogs,
-            NetworkPlayOptions.Client("127.0.0.1", HostPort, joinCode, template, ClientAMigrationPort)
+            NetworkPlayOptions.Client("127.0.0.1", hostPort, joinCode, template, clientAMigrationPort)
                 .WithSettings(FastSettings));
         clientA.NetworkDisconnected += reason => clientAEndings.Add(reason);
         PlaySession clientB = StartSession(document, assets, clientBLogs,
-            NetworkPlayOptions.Client("127.0.0.1", HostPort, joinCode, template, ClientBMigrationPort)
+            NetworkPlayOptions.Client("127.0.0.1", hostPort, joinCode, template, clientBMigrationPort)
                 .WithSettings(FastSettings));
         clientB.NetworkDisconnected += reason => clientBEndings.Add(reason);
 

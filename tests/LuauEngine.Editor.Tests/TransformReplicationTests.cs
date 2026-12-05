@@ -42,7 +42,6 @@ public sealed class TransformReplicationTests
     [Fact]
     public void HostReplicatesTransformSnapshotToClient()
     {
-        const int port = 38118;
         var scene = new SceneDocument();
         var sceneObject = scene.CreateObject("Replicated");
         sceneObject.AddComponent(new TransformComponent());
@@ -58,12 +57,12 @@ public sealed class TransformReplicationTests
         replicationHost.BindScene(hostWorld);
 
         host.Start(
-            port,
+            0,
             "replication-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            port,
+            host.Port,
             "replication-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => clientWorld.Query<NetworkIdentityComponent>().Any());
