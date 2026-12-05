@@ -3,12 +3,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LuauEngine.Editor.Core.Models;
 using LuauEngine.Editor.Core.Services;
+using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Core.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly EditorConsole console;
+    private readonly ISceneFileDialog sceneFileDialog;
     private readonly List<AssetItem> allAssets;
     private string assetFilter = string.Empty;
 
@@ -48,24 +50,25 @@ public partial class MainWindowViewModel : ObservableObject
     private string statusText = "Ready";
 
     [ObservableProperty]
-    private bool isNewSceneConfirmationVisible;
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EntityCountText))]
     private int entityCount;
 
-    public MainWindowViewModel()
+    public MainWindowViewModel(ISceneFileDialog sceneFileDialog)
     {
+        ArgumentNullException.ThrowIfNull(sceneFileDialog);
+
+        this.sceneFileDialog = sceneFileDialog;
         console = new EditorConsole();
         RootNodes = new ObservableCollection<SceneNode>();
         FilteredAssets = new ObservableCollection<AssetItem>();
         allAssets = CreateStarterAssets();
-        CreateStarterScene();
-        SelectedNode = RootNodes[0];
-        RefreshEntityCount();
+        Document = StarterSceneFactory.Create();
+        RebuildSceneNodes();
         UpdateFilteredAssets();
         console.Info("Editor shell initialized.");
     }
+
+    public SceneDocument Document { get; private set; }
 
     public ObservableCollection<SceneNode> RootNodes { get; }
 
@@ -151,41 +154,6 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void NewScene()
-    {
-        IsNewSceneConfirmationVisible = true;
-    }
-
-    [RelayCommand]
-    private void ConfirmNewScene()
-    {
-        IsNewSceneConfirmationVisible = false;
-        RootNodes.Clear();
-        CreateStarterScene();
-        SelectedNode = RootNodes[0];
-        RefreshEntityCount();
-        LogWarning("Started a new placeholder scene. Scene saving is not implemented yet.");
-    }
-
-    [RelayCommand]
-    private void CancelNewScene()
-    {
-        IsNewSceneConfirmationVisible = false;
-    }
-
-    [RelayCommand]
-    private void SaveScene()
-    {
-        LogWarning("Scene saving is not implemented yet.");
-    }
-
-    [RelayCommand]
-    private void OpenScene()
-    {
-        LogWarning("Scene loading is not implemented yet.");
-    }
-
-    [RelayCommand]
     private void Undo()
     {
         LogWarning("Undo is not implemented yet.");
@@ -217,5 +185,10 @@ public partial class MainWindowViewModel : ObservableObject
     internal void LogWarning(string message)
     {
         console.Warning(message);
+    }
+
+    internal void LogError(string message)
+    {
+        console.Error(message);
     }
 }

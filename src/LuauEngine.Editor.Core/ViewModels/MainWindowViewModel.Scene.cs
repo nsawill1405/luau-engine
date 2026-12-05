@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using LuauEngine.Editor.Core.Models;
+using LuauEngine.Editor.Core.Services;
+using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Core.ViewModels;
 
@@ -8,17 +10,23 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private void AddNode(string kindText)
     {
-        var parent = SelectedNode ?? RootNodes[0];
-        if (!parent.IsSceneRoot && parent.Kind == SceneNodeKind.Script)
+        SceneNode parent = SelectedNode ?? RootNodes[0];
+        SceneObjectId? parentId = parent.SceneObject?.Id;
+        SceneNodeKind kind = SceneNodeKinds.Parse(kindText);
+
+        SceneObject sceneObject = Document.CreateObject(SceneNodeKinds.DefaultName(kind), parentId);
+        sceneObject.AddComponent(new TransformComponent());
+        EngineComponent? kindComponent = SceneNodeKinds.CreateKindComponent(kind);
+        if (kindComponent is not null)
         {
-            parent = FindParent(RootNodes[0], parent) ?? RootNodes[0];
+            sceneObject.AddComponent(kindComponent);
         }
 
-        var kind = ParseNodeKind(kindText);
-        var node = CreateNode(DefaultName(kind), kind);
+        SceneNode node = SceneNodeTreeBuilder.BuildSubtree(Document, sceneObject, OnSceneNodeEdited);
         parent.Children.Add(node);
         SelectedNode = node;
         RefreshEntityCount();
+        IsDirty = true;
         LogInfo("Added " + node.KindText + " '" + node.Name + "'.");
     }
 
@@ -30,16 +38,18 @@ public partial class MainWindowViewModel
             return;
         }
 
-        var node = SelectedNode;
-        var parent = FindParent(RootNodes[0], node);
+        SceneNode node = SelectedNode;
+        SceneNode? parent = FindParent(RootNodes[0], node);
         if (parent is null)
         {
             return;
         }
 
+        Document.RemoveObject(node.RequireSceneObject().Id);
         parent.Children.Remove(node);
         SelectedNode = parent;
         RefreshEntityCount();
+        IsDirty = true;
         LogInfo("Deleted '" + node.Name + "'.");
     }
 
@@ -51,22 +61,26 @@ public partial class MainWindowViewModel
             return;
         }
 
-        var source = SelectedNode;
-        var parent = FindParent(RootNodes[0], source);
+        SceneNode source = SelectedNode;
+        SceneNode? parent = FindParent(RootNodes[0], source);
         if (parent is null)
         {
             return;
         }
 
-        var clone = source.Clone(MakeUniqueName(parent.Children, source.Name + " Copy"));
-        var insertIndex = parent.Children.IndexOf(source) + 1;
+        string cloneName = MakeUniqueName(parent.Children, source.Name + " Copy");
+        SceneObject sourceObject = source.RequireSceneObject();
+        SceneObject cloneObject = SceneObjectDuplicator.DuplicateSubtree(Document, sourceObject, cloneName);
+        SceneNode clone = SceneNodeTreeBuilder.BuildSubtree(Document, cloneObject, OnSceneNodeEdited);
+        int insertIndex = parent.Children.IndexOf(source) + 1;
         parent.Children.Insert(insertIndex, clone);
         SelectedNode = clone;
         RefreshEntityCount();
+        IsDirty = true;
         LogInfo("Duplicated '" + source.Name + "'.");
     }
 
-    [RelayCommand(CanExecute = nameof(CanModifySelection))]
+    [RelayCommand(CanExecute = nameof(CanAddScriptComponent))]
     private void AddScriptComponent()
     {
         if (SelectedNode is null)
@@ -74,7 +88,9 @@ public partial class MainWindowViewModel
             return;
         }
 
-        SelectedNode.Components.Add(new SceneComponent("Luau Script", "Scripting"));
+        SelectedNode.AddComponent(new ScriptComponent());
+        AddScriptComponentCommand.NotifyCanExecuteChanged();
+        IsDirty = true;
         LogInfo("Added Luau Script component to '" + SelectedNode.Name + "'.");
     }
 
@@ -83,71 +99,45 @@ public partial class MainWindowViewModel
         return SelectedNode is not null && !SelectedNode.IsSceneRoot;
     }
 
-    private void CreateStarterScene()
+    private bool CanAddScriptComponent()
     {
-        var scene = new SceneNode("Main Scene", SceneNodeKind.SceneRoot);
-        var camera = CreateNode("Main Camera", SceneNodeKind.Camera);
-        camera.Transform.PositionY = 4.0;
-        camera.Transform.PositionZ = -8.0;
-        var light = CreateNode("Sun", SceneNodeKind.DirectionalLight);
-        var player = CreateNode("Player", SceneNodeKind.Mesh);
-        player.Transform.PositionY = 1.0;
-        player.Components.Add(new SceneComponent("Luau Script", "Scripting"));
-        var ground = CreateNode("Ground", SceneNodeKind.Mesh);
-        ground.Transform.ScaleX = 12.0;
-        ground.Transform.ScaleZ = 12.0;
-        var hud = CreateNode("HUD", SceneNodeKind.Sprite);
-
-        scene.Children.Add(camera);
-        scene.Children.Add(light);
-        scene.Children.Add(ground);
-        scene.Children.Add(player);
-        scene.Children.Add(hud);
-        RootNodes.Add(scene);
-    }
-
-    private static SceneNode CreateNode(string name, SceneNodeKind kind)
-    {
-        var node = new SceneNode(name, kind);
-        node.AddKindComponent();
-        return node;
-    }
-
-    private static SceneNodeKind ParseNodeKind(string kindText)
-    {
-        return kindText switch
+        if (!CanModifySelection())
         {
-            "Camera" => SceneNodeKind.Camera,
-            "DirectionalLight" => SceneNodeKind.DirectionalLight,
-            "Sprite" => SceneNodeKind.Sprite,
-            "Mesh" => SceneNodeKind.Mesh,
-            "Script" => SceneNodeKind.Script,
-            _ => SceneNodeKind.Empty
-        };
+            return false;
+        }
+
+        bool hasScript = SelectedNode!.HasComponent<ScriptComponent>();
+        return !hasScript;
     }
 
-    private static string DefaultName(SceneNodeKind kind)
+    private void RebuildSceneNodes()
     {
-        return kind switch
-        {
-            SceneNodeKind.Camera => "Camera",
-            SceneNodeKind.DirectionalLight => "Directional Light",
-            SceneNodeKind.Sprite => "Sprite",
-            SceneNodeKind.Mesh => "Mesh",
-            SceneNodeKind.Script => "Script",
-            _ => "Empty Entity"
-        };
+        SceneNode root = SceneNodeTreeBuilder.BuildRoot(Document, OnSceneNodeEdited);
+        RootNodes.Clear();
+        RootNodes.Add(root);
+        SelectedNode = root;
+        RefreshEntityCount();
+    }
+
+    private void OnSceneNodeEdited(object? sender, EventArgs e)
+    {
+        IsDirty = true;
     }
 
     private static string MakeUniqueName(IEnumerable<SceneNode> siblings, string baseName)
     {
-        var names = new HashSet<string>(siblings.Select(node => node.Name), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        foreach (SceneNode sibling in siblings)
+        {
+            names.Add(sibling.Name);
+        }
+
         if (!names.Contains(baseName))
         {
             return baseName;
         }
 
-        var suffix = 2;
+        int suffix = 2;
         while (names.Contains(baseName + " " + suffix))
         {
             suffix += 1;
@@ -158,14 +148,14 @@ public partial class MainWindowViewModel
 
     private static SceneNode? FindParent(SceneNode root, SceneNode target)
     {
-        foreach (var child in root.Children)
+        foreach (SceneNode child in root.Children)
         {
             if (ReferenceEquals(child, target))
             {
                 return root;
             }
 
-            var parent = FindParent(child, target);
+            SceneNode? parent = FindParent(child, target);
             if (parent is not null)
             {
                 return parent;
@@ -177,17 +167,6 @@ public partial class MainWindowViewModel
 
     private void RefreshEntityCount()
     {
-        EntityCount = CountChildren(RootNodes[0]);
-    }
-
-    private static int CountChildren(SceneNode node)
-    {
-        var count = 0;
-        foreach (var child in node.Children)
-        {
-            count += 1 + CountChildren(child);
-        }
-
-        return count;
+        EntityCount = Document.Objects.Count;
     }
 }

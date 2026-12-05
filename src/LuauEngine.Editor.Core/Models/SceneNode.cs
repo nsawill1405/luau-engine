@@ -1,12 +1,14 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Core.Models;
 
 public partial class SceneNode : ObservableObject
 {
-    [ObservableProperty]
-    private string name;
+    public const string SceneRootName = "Main Scene";
+
+    private readonly SceneObject? sceneObject;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(OwnerText))]
@@ -14,22 +16,66 @@ public partial class SceneNode : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasOwner))]
     private int? ownerPeerId;
 
-    public SceneNode(string name, SceneNodeKind kind)
+    public SceneNode(SceneObject sceneObject)
     {
-        Id = Guid.NewGuid();
-        this.name = name;
-        Kind = kind;
-        Transform = new TransformState();
+        ArgumentNullException.ThrowIfNull(sceneObject);
+
+        TransformComponent transform = sceneObject.GetComponent<TransformComponent>()
+            ?? throw new InvalidOperationException(
+                $"Scene object '{sceneObject.Name}' needs a TransformComponent to be shown in the editor.");
+
+        this.sceneObject = sceneObject;
+        Transform = new TransformState(transform);
+        Transform.Edited += OnTransformEdited;
+        Children = new ObservableCollection<SceneNode>();
+        Components = new ObservableCollection<SceneComponent>();
+        foreach (EngineComponent component in sceneObject.Components)
+        {
+            Components.Add(SceneComponent.Describe(component));
+        }
+    }
+
+    private SceneNode()
+    {
+        TransformComponent detachedTransform = new();
+        Transform = new TransformState(detachedTransform);
         Children = new ObservableCollection<SceneNode>();
         Components = new ObservableCollection<SceneComponent>
         {
-            new SceneComponent("Transform", "Core")
+            SceneComponent.Describe(detachedTransform)
         };
     }
 
-    public Guid Id { get; }
+    public event EventHandler? Edited;
 
-    public SceneNodeKind Kind { get; }
+    public SceneObject? SceneObject => sceneObject;
+
+    public string Name
+    {
+        get
+        {
+            if (sceneObject is null)
+            {
+                return SceneRootName;
+            }
+
+            return sceneObject.Name;
+        }
+        set => Rename(value);
+    }
+
+    public SceneNodeKind Kind
+    {
+        get
+        {
+            if (sceneObject is null)
+            {
+                return SceneNodeKind.SceneRoot;
+            }
+
+            return SceneNodeKinds.FromObject(sceneObject);
+        }
+    }
 
     public TransformState Transform { get; }
 
@@ -37,7 +83,7 @@ public partial class SceneNode : ObservableObject
 
     public ObservableCollection<SceneComponent> Components { get; }
 
-    public bool IsSceneRoot => Kind == SceneNodeKind.SceneRoot;
+    public bool IsSceneRoot => sceneObject is null;
 
     public string OwnerText => OwnerPeerId.HasValue ? $"Player {OwnerPeerId.Value}" : "Unassigned";
 
@@ -45,54 +91,69 @@ public partial class SceneNode : ObservableObject
 
     public bool HasOwner => OwnerPeerId.HasValue;
 
-    public string KindText => Kind switch
-    {
-        SceneNodeKind.SceneRoot => "Scene",
-        SceneNodeKind.Empty => "Empty",
-        SceneNodeKind.Camera => "Camera",
-        SceneNodeKind.DirectionalLight => "Light",
-        SceneNodeKind.Sprite => "Sprite",
-        SceneNodeKind.Mesh => "Mesh",
-        SceneNodeKind.Script => "Script",
-        _ => "Unknown"
-    };
+    public string KindText => SceneNodeKinds.DisplayText(Kind);
 
-    public void AddKindComponent()
+    public static SceneNode CreateSceneRoot()
     {
-        if (Kind == SceneNodeKind.SceneRoot || Kind == SceneNodeKind.Empty)
+        return new SceneNode();
+    }
+
+    public SceneObject RequireSceneObject()
+    {
+        if (sceneObject is null)
+        {
+            throw new InvalidOperationException("The scene root node has no scene object.");
+        }
+
+        return sceneObject;
+    }
+
+    public bool HasComponent<T>() where T : EngineComponent
+    {
+        if (sceneObject is null)
+        {
+            return false;
+        }
+
+        return sceneObject.GetComponent<T>() is not null;
+    }
+
+    public void AddComponent(EngineComponent component)
+    {
+        SceneObject target = RequireSceneObject();
+        target.AddComponent(component);
+        Components.Add(SceneComponent.Describe(component));
+        OnPropertyChanged(nameof(Kind));
+        OnPropertyChanged(nameof(KindText));
+    }
+
+    private void Rename(string newName)
+    {
+        if (sceneObject is null)
+        {
+            throw new InvalidOperationException("The scene root node cannot be renamed.");
+        }
+
+        bool isBlank = string.IsNullOrWhiteSpace(newName);
+        if (isBlank)
+        {
+            // raising without a change makes a two-way TextBox read the old name back
+            OnPropertyChanged(nameof(Name));
+            return;
+        }
+
+        if (sceneObject.Name == newName)
         {
             return;
         }
 
-        Components.Add(new SceneComponent(KindText, "Object"));
+        sceneObject.Name = newName;
+        OnPropertyChanged(nameof(Name));
+        Edited?.Invoke(this, EventArgs.Empty);
     }
 
-    public SceneNode Clone(string cloneName)
+    private void OnTransformEdited(object? sender, EventArgs e)
     {
-        var clone = new SceneNode(cloneName, Kind);
-        clone.Transform.PositionX = Transform.PositionX;
-        clone.Transform.PositionY = Transform.PositionY;
-        clone.Transform.PositionZ = Transform.PositionZ;
-        clone.Transform.RotationX = Transform.RotationX;
-        clone.Transform.RotationY = Transform.RotationY;
-        clone.Transform.RotationZ = Transform.RotationZ;
-        clone.Transform.ScaleX = Transform.ScaleX;
-        clone.Transform.ScaleY = Transform.ScaleY;
-        clone.Transform.ScaleZ = Transform.ScaleZ;
-
-        foreach (var component in Components)
-        {
-            if (component.Name != "Transform")
-            {
-                clone.Components.Add(new SceneComponent(component.Name, component.Category));
-            }
-        }
-
-        foreach (var child in Children)
-        {
-            clone.Children.Add(child.Clone(child.Name));
-        }
-
-        return clone;
+        Edited?.Invoke(this, EventArgs.Empty);
     }
 }

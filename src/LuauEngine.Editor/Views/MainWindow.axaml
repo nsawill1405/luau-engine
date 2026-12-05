@@ -8,7 +8,7 @@
         Height="900"
         MinWidth="1120"
         MinHeight="700"
-        Title="Luau Engine Editor">
+        Title="{Binding WindowTitle}">
   <Grid RowDefinitions="Auto,*,Auto">
     <views:EditorMenuBar Grid.Row="0" />
 
@@ -41,7 +41,7 @@
 
     <Border Grid.Row="0"
             Grid.RowSpan="3"
-            IsVisible="{Binding IsNewSceneConfirmationVisible}"
+            IsVisible="{Binding IsDiscardConfirmationVisible}"
             Background="#B3000000">
       <Border Width="420"
               HorizontalAlignment="Center"
@@ -52,13 +52,13 @@
               CornerRadius="4"
               Padding="16">
         <StackPanel Spacing="13">
-          <TextBlock Text="Start a new scene?" FontSize="16" FontWeight="SemiBold" />
+          <TextBlock Text="Discard unsaved changes?" FontSize="16" FontWeight="SemiBold" />
           <TextBlock Classes="muted"
-                     Text="The current scene will be discarded. Scene saving is not implemented yet, so this cannot be undone."
+                     Text="The current scene has unsaved changes. They will be lost."
                      TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
-            <Button Content="Cancel" Command="{Binding CancelNewSceneCommand}" />
-            <Button Classes="danger" Content="Discard and create" Command="{Binding ConfirmNewSceneCommand}" />
+            <Button Content="Cancel" Command="{Binding CancelDiscardCommand}" />
+            <Button Classes="danger" Content="Discard" Command="{Binding ConfirmDiscardCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>

@@ -24,7 +24,6 @@ public static class KindPalette
             SceneNodeKind.DirectionalLight => LightBrush,
             SceneNodeKind.Mesh => MeshBrush,
             SceneNodeKind.Sprite => SpriteBrush,
-            SceneNodeKind.Script => ScriptBrush,
             _ => EmptyBrush
         };
     }

@@ -1,49 +1,111 @@
+using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
+using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Core.Models;
 
-public partial class TransformState : ObservableObject
+public sealed class TransformState : ObservableObject
 {
-    [ObservableProperty]
-    private double positionX;
+    private readonly TransformComponent component;
 
-    [ObservableProperty]
-    private double positionY;
-
-    [ObservableProperty]
-    private double positionZ;
-
-    [ObservableProperty]
-    private double rotationX;
-
-    [ObservableProperty]
-    private double rotationY;
-
-    [ObservableProperty]
-    private double rotationZ;
-
-    [ObservableProperty]
-    private double scaleX = 1.0;
-
-    [ObservableProperty]
-    private double scaleY = 1.0;
-
-    [ObservableProperty]
-    private double scaleZ = 1.0;
-
-    public TransformState Clone()
+    public TransformState(TransformComponent component)
     {
-        return new TransformState
+        ArgumentNullException.ThrowIfNull(component);
+        this.component = component;
+    }
+
+    public event EventHandler? Edited;
+
+    public double PositionX
+    {
+        get => component.Position.X;
+        set => SetPosition(component.Position with { X = value });
+    }
+
+    public double PositionY
+    {
+        get => component.Position.Y;
+        set => SetPosition(component.Position with { Y = value });
+    }
+
+    public double PositionZ
+    {
+        get => component.Position.Z;
+        set => SetPosition(component.Position with { Z = value });
+    }
+
+    public double RotationX
+    {
+        get => component.RotationDegrees.X;
+        set => SetRotation(component.RotationDegrees with { X = value });
+    }
+
+    public double RotationY
+    {
+        get => component.RotationDegrees.Y;
+        set => SetRotation(component.RotationDegrees with { Y = value });
+    }
+
+    public double RotationZ
+    {
+        get => component.RotationDegrees.Z;
+        set => SetRotation(component.RotationDegrees with { Z = value });
+    }
+
+    public double ScaleX
+    {
+        get => component.Scale.X;
+        set => SetScale(component.Scale with { X = value });
+    }
+
+    public double ScaleY
+    {
+        get => component.Scale.Y;
+        set => SetScale(component.Scale with { Y = value });
+    }
+
+    public double ScaleZ
+    {
+        get => component.Scale.Z;
+        set => SetScale(component.Scale with { Z = value });
+    }
+
+    private void SetPosition(Vector3 position, [CallerMemberName] string propertyName = "")
+    {
+        if (component.Position == position)
         {
-            PositionX = PositionX,
-            PositionY = PositionY,
-            PositionZ = PositionZ,
-            RotationX = RotationX,
-            RotationY = RotationY,
-            RotationZ = RotationZ,
-            ScaleX = ScaleX,
-            ScaleY = ScaleY,
-            ScaleZ = ScaleZ
-        };
+            return;
+        }
+
+        component.Position = position;
+        RaiseEdited(propertyName);
+    }
+
+    private void SetRotation(Vector3 rotationDegrees, [CallerMemberName] string propertyName = "")
+    {
+        if (component.RotationDegrees == rotationDegrees)
+        {
+            return;
+        }
+
+        component.RotationDegrees = rotationDegrees;
+        RaiseEdited(propertyName);
+    }
+
+    private void SetScale(Vector3 scale, [CallerMemberName] string propertyName = "")
+    {
+        if (component.Scale == scale)
+        {
+            return;
+        }
+
+        component.Scale = scale;
+        RaiseEdited(propertyName);
+    }
+
+    private void RaiseEdited(string propertyName)
+    {
+        OnPropertyChanged(propertyName);
+        Edited?.Invoke(this, EventArgs.Empty);
     }
 }

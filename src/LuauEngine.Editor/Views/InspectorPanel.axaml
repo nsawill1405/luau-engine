@@ -42,7 +42,8 @@
                 </Border>
                 <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
                   <TextBox IsUndoEnabled="False"
-                           Text="{Binding SelectedNode.Name, Mode=TwoWay}"
+                           IsEnabled="{Binding !SelectedNode.IsSceneRoot}"
+                           Text="{Binding SelectedNode.Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                            FontWeight="SemiBold" />
                   <TextBlock Classes="muted"
                              Text="{Binding EntityCountText}"
@@ -59,7 +60,9 @@
                   <TextBlock Classes="muted" Grid.Column="1" Text="local" FontSize="11" VerticalAlignment="Center" />
                 </Grid>
 
-                <Grid ColumnDefinitions="58,16,*,16,*,16,*" RowDefinitions="Auto,5,Auto,5,Auto">
+                <Grid ColumnDefinitions="58,16,*,16,*,16,*"
+                      RowDefinitions="Auto,5,Auto,5,Auto"
+                      IsEnabled="{Binding !SelectedNode.IsSceneRoot}">
                   <TextBlock Classes="muted" Text="Position" VerticalAlignment="Center" FontSize="11" />
                   <TextBlock Grid.Column="1" Classes="muted" Text="X" VerticalAlignment="Center" FontSize="11" />
                   <TextBox Grid.Column="2" IsUndoEnabled="False" Text="{Binding SelectedNode.Transform.PositionX, Mode=TwoWay}" />
