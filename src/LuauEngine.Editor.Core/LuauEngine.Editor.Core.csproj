@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LuauEngine.Assets\LuauEngine.Assets.csproj" />
+    <ProjectReference Include="..\LuauEngine.Gameplay\LuauEngine.Gameplay.csproj" />
     <ProjectReference Include="..\LuauEngine.Rendering\LuauEngine.Rendering.csproj" />
     <ProjectReference Include="..\LuauEngine.Scene\LuauEngine.Scene.csproj" />
   </ItemGroup>

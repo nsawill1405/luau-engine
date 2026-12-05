@@ -92,7 +92,7 @@ public partial class MainWindowViewModel
         PendingSceneAction = PendingSceneAction.None;
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditScene))]
     private async Task SaveSceneAsync()
     {
         if (scenePath is null)
@@ -104,7 +104,7 @@ public partial class MainWindowViewModel
         WriteScene(scenePath);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditScene))]
     private async Task SaveSceneAsAsync()
     {
         string suggestedName = SceneFileName;
@@ -124,6 +124,7 @@ public partial class MainWindowViewModel
 
     private void StartNewScene()
     {
+        StopPlay();
         Document = StarterSceneFactory.Create();
         RebuildSceneNodes();
         SetScenePath(null);
@@ -144,6 +145,8 @@ public partial class MainWindowViewModel
         {
             return;
         }
+
+        StopPlay();
 
         string loadedJson = SceneSerializer.Serialize(loadedDocument);
         int addedTransformCount = AddMissingTransforms(loadedDocument);

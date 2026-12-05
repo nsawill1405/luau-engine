@@ -1,15 +1,24 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Threading;
 using LuauEngine.Editor.Core.ViewModels;
 using LuauEngine.Editor.Input;
+using EngineKey = LuauEngine.Runtime.Key;
 
 namespace LuauEngine.Editor.Views;
 
 public partial class MainWindow : Window
 {
+    private const double PlayTimerMilliseconds = 16.0;
+    private const double MaximumPlayFrameSeconds = 0.1;
+
     private readonly EditorShortcutRouter shortcutRouter;
+    private readonly DispatcherTimer playTimer;
+    private readonly Stopwatch playStopwatch = new();
     private MainWindowViewModel? viewModel;
 
     public MainWindow()
@@ -18,6 +27,10 @@ public partial class MainWindow : Window
         EditorShortcuts shortcuts = EditorShortcuts.ForCurrentPlatform();
         shortcutRouter = new EditorShortcutRouter(shortcuts);
         Closing += OnClosing;
+        Deactivated += OnDeactivated;
+
+        playTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PlayTimerMilliseconds) };
+        playTimer.Tick += OnPlayTimerTick;
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -33,7 +46,50 @@ public partial class MainWindow : Window
         if (viewModel is not null)
         {
             viewModel.CloseConfirmed += OnCloseConfirmed;
+            viewModel.PropertyChanged += OnViewModelPropertyChanged;
         }
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainWindowViewModel.IsPlaying))
+        {
+            return;
+        }
+
+        bool playing = viewModel?.IsPlaying == true;
+        if (playing)
+        {
+            playStopwatch.Restart();
+            playTimer.Start();
+            return;
+        }
+
+        playTimer.Stop();
+        playStopwatch.Reset();
+    }
+
+    private void OnPlayTimerTick(object? sender, EventArgs e)
+    {
+        if (viewModel is null || !viewModel.IsPlaying)
+        {
+            return;
+        }
+
+        double elapsedSeconds = playStopwatch.Elapsed.TotalSeconds;
+        playStopwatch.Restart();
+        double clampedSeconds = Math.Min(elapsedSeconds, MaximumPlayFrameSeconds);
+        if (clampedSeconds <= 0.0)
+        {
+            return;
+        }
+
+        viewModel.AdvancePlay(clampedSeconds);
+    }
+
+    private void OnDeactivated(object? sender, EventArgs e)
+    {
+        viewModel?.ReleasePlayInput();
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -42,6 +98,18 @@ public partial class MainWindow : Window
 
         if (e.Handled || viewModel is null || viewModel.IsDiscardConfirmationVisible)
         {
+            return;
+        }
+
+        if (viewModel.IsPlaying)
+        {
+            EngineKey engineKey = AvaloniaInputMapper.MapKey(e.Key);
+            if (engineKey != EngineKey.Unknown)
+            {
+                viewModel.PlayKeyDown(engineKey);
+                e.Handled = true;
+            }
+
             return;
         }
 
@@ -62,6 +130,23 @@ public partial class MainWindow : Window
         if (command.CanExecute(null))
         {
             command.Execute(null);
+        }
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        base.OnKeyUp(e);
+
+        if (viewModel is null || !viewModel.IsPlaying)
+        {
+            return;
+        }
+
+        EngineKey engineKey = AvaloniaInputMapper.MapKey(e.Key);
+        if (engineKey != EngineKey.Unknown)
+        {
+            viewModel.PlayKeyUp(engineKey);
+            e.Handled = true;
         }
     }
 

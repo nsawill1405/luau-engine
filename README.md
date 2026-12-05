@@ -49,6 +49,10 @@ Validate the native scripting, rendering, networking, physics, audio, and simula
 ./tools/validate-stack.sh
 ```
 
+## Play a scene in the editor
+
+Press Play in the editor workspace to run the open scene live in the viewport: scripts, physics, audio and keyboard input all run. Pause freezes the simulation and Stop discards it, returning to the exact scene being edited — play mode never mutates the document. Editing, undo and save are disabled while the scene is playing.
+
 ## Render a scene to a PNG
 
 `tools/LuauEngine.RenderScene` renders a `.scene` file offscreen and writes a PNG without opening a window. Assets resolve from `--project`, or from the nearest folder above the scene that has an `assets/` directory. Objects with missing assets draw as placeholders and are listed as warnings. The scene's first camera is used unless you pass `--editor-camera`, which draws the editor viewport's default view instead.

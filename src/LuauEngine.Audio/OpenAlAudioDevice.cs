@@ -9,6 +9,10 @@ internal sealed unsafe class OpenAlAudioDevice : IAudioDevice
     private readonly ALContext alc;
     private readonly AL al;
     private readonly Device* device;
+    // OpenAL Soft context switching is thread-local and the backends do not all tolerate concurrent
+    // cross-device calls, so every native call in the process runs under one lock; audio calls are
+    // cheap and infrequent, so the serialization never shows up in practice
+    private static readonly object NativeLock = new();
     private readonly Context* context;
     private bool disposed;
 
@@ -23,7 +27,11 @@ internal sealed unsafe class OpenAlAudioDevice : IAudioDevice
         var nativeContext = new OpenAlSoftNativeContext(libraryPath);
         alc = new ALContext(nativeContext);
         al = new AL(nativeContext);
-        device = alc.OpenDevice(output == AudioOutput.Silent ? "No Output" : "");
+        lock (NativeLock)
+        {
+            device = alc.OpenDevice(output == AudioOutput.Silent ? "No Output" : "");
+        }
+
         if (device == null)
         {
             throw new InvalidOperationException("OpenAL did not open the requested audio device.");
@@ -36,112 +44,171 @@ internal sealed unsafe class OpenAlAudioDevice : IAudioDevice
             throw new InvalidOperationException("OpenAL did not create an audio context.");
         }
 
-        if (!alc.MakeContextCurrent(context))
+        lock (NativeLock)
         {
-            alc.DestroyContext(context);
-            alc.CloseDevice(device);
-            throw new InvalidOperationException("OpenAL did not make its audio context current.");
-        }
+            if (!alc.MakeContextCurrent(context))
+            {
+                alc.DestroyContext(context);
+                alc.CloseDevice(device);
+                throw new InvalidOperationException("OpenAL did not make its audio context current.");
+            }
 
-        al.DistanceModel(DistanceModel.InverseDistanceClamped);
-        RequireNoError("initialize OpenAL");
+            al.DistanceModel(DistanceModel.InverseDistanceClamped);
+            RequireNoError("initialize OpenAL");
+        }
     }
 
     public int CreateBuffer(short[] samples, int channels, int sampleRate)
     {
-        uint buffer = al.GenBuffer();
-        BufferFormat format = channels == 1 ? BufferFormat.Mono16 : BufferFormat.Stereo16;
-        al.BufferData(buffer, format, samples, sampleRate);
-        RequireNoError("create an audio buffer");
-        return checked((int)buffer);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            uint buffer = al.GenBuffer();
+            BufferFormat format = channels == 1 ? BufferFormat.Mono16 : BufferFormat.Stereo16;
+            al.BufferData(buffer, format, samples, sampleRate);
+            RequireNoError("create an audio buffer");
+            return checked((int)buffer);
+        }
     }
 
     public void DeleteBuffer(int buffer)
     {
-        al.DeleteBuffer((uint)buffer);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.DeleteBuffer((uint)buffer);
+        }
     }
 
     public int CreateVoice()
     {
-        uint source = al.GenSource();
-        RequireNoError("create an audio voice");
-        return checked((int)source);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            uint source = al.GenSource();
+            RequireNoError("create an audio voice");
+            return checked((int)source);
+        }
     }
 
     public void DeleteVoice(int voice)
     {
-        al.DeleteSource((uint)voice);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.DeleteSource((uint)voice);
+        }
     }
 
     public void AttachBuffer(int voice, int buffer)
     {
-        al.SetSourceProperty((uint)voice, SourceInteger.Buffer, (uint)buffer);
-        RequireNoError("attach an audio buffer");
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.SetSourceProperty((uint)voice, SourceInteger.Buffer, (uint)buffer);
+            RequireNoError("attach an audio buffer");
+        }
     }
 
     public void SetVoicePosition(int voice, Vector3 position)
     {
-        al.SetSourceProperty((uint)voice, SourceVector3.Position, ToNumerics(OpenAlSpace.ToOpenAl(position)));
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.SetSourceProperty((uint)voice, SourceVector3.Position, ToNumerics(OpenAlSpace.ToOpenAl(position)));
+        }
     }
 
     public void SetVoiceGain(int voice, double gain)
     {
-        al.SetSourceProperty((uint)voice, SourceFloat.Gain, (float)gain);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.SetSourceProperty((uint)voice, SourceFloat.Gain, (float)gain);
+        }
     }
 
     public void SetVoicePitch(int voice, double pitch)
     {
-        al.SetSourceProperty((uint)voice, SourceFloat.Pitch, (float)pitch);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.SetSourceProperty((uint)voice, SourceFloat.Pitch, (float)pitch);
+        }
     }
 
     public void SetVoiceLooping(int voice, bool looping)
     {
-        al.SetSourceProperty((uint)voice, SourceBoolean.Looping, looping);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.SetSourceProperty((uint)voice, SourceBoolean.Looping, looping);
+        }
     }
 
     public void SetVoiceSpatial(int voice, bool spatial, double minDistance, double maxDistance)
     {
-        al.SetSourceProperty((uint)voice, SourceBoolean.SourceRelative, !spatial);
-        al.SetSourceProperty((uint)voice, SourceFloat.ReferenceDistance, (float)minDistance);
-        al.SetSourceProperty((uint)voice, SourceFloat.MaxDistance, (float)maxDistance);
-        al.SetSourceProperty((uint)voice, SourceFloat.RolloffFactor, 1.0f);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.SetSourceProperty((uint)voice, SourceBoolean.SourceRelative, !spatial);
+            al.SetSourceProperty((uint)voice, SourceFloat.ReferenceDistance, (float)minDistance);
+            al.SetSourceProperty((uint)voice, SourceFloat.MaxDistance, (float)maxDistance);
+            al.SetSourceProperty((uint)voice, SourceFloat.RolloffFactor, 1.0f);
+        }
     }
 
     public void PlayVoice(int voice)
     {
-        al.SourcePlay((uint)voice);
-        RequireNoError("play an audio voice");
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.SourcePlay((uint)voice);
+            RequireNoError("play an audio voice");
+        }
     }
 
     public void StopVoice(int voice)
     {
-        al.SourceStop((uint)voice);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.SourceStop((uint)voice);
+        }
     }
 
     public bool IsVoicePlaying(int voice)
     {
-        al.GetSourceProperty((uint)voice, GetSourceInteger.SourceState, out int state);
-        return (SourceState)state == SourceState.Playing;
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent(context);
+            al.GetSourceProperty((uint)voice, GetSourceInteger.SourceState, out int state);
+            return (SourceState)state == SourceState.Playing;
+        }
     }
 
     public void SetListenerPose(Vector3 position, Vector3 forward, Vector3 up)
     {
-        Vector3 openAlPosition = OpenAlSpace.ToOpenAl(position);
-        Vector3 openAlForward = OpenAlSpace.ToOpenAl(forward);
-        Vector3 openAlUp = OpenAlSpace.ToOpenAl(up);
-        al.SetListenerProperty(ListenerVector3.Position, ToNumerics(openAlPosition));
-        float[] orientation =
+        lock (NativeLock)
         {
-            (float)openAlForward.X,
-            (float)openAlForward.Y,
-            (float)openAlForward.Z,
-            (float)openAlUp.X,
-            (float)openAlUp.Y,
-            (float)openAlUp.Z
-        };
-        fixed (float* orientationPointer = orientation)
-        {
-            al.SetListenerProperty(ListenerFloatArray.Orientation, orientationPointer);
+            alc.MakeContextCurrent(context);
+            Vector3 openAlPosition = OpenAlSpace.ToOpenAl(position);
+            Vector3 openAlForward = OpenAlSpace.ToOpenAl(forward);
+            Vector3 openAlUp = OpenAlSpace.ToOpenAl(up);
+            al.SetListenerProperty(ListenerVector3.Position, ToNumerics(openAlPosition));
+            float[] orientation =
+            {
+                (float)openAlForward.X,
+                (float)openAlForward.Y,
+                (float)openAlForward.Z,
+                (float)openAlUp.X,
+                (float)openAlUp.Y,
+                (float)openAlUp.Z
+            };
+            fixed (float* orientationPointer = orientation)
+            {
+                al.SetListenerProperty(ListenerFloatArray.Orientation, orientationPointer);
+            }
         }
     }
 
@@ -152,9 +219,13 @@ internal sealed unsafe class OpenAlAudioDevice : IAudioDevice
             return;
         }
 
-        alc.MakeContextCurrent((Context*)null);
-        alc.DestroyContext(context);
-        alc.CloseDevice(device);
+        lock (NativeLock)
+        {
+            alc.MakeContextCurrent((Context*)null);
+            alc.DestroyContext(context);
+            alc.CloseDevice(device);
+        }
+
         disposed = true;
     }
 
