@@ -9,13 +9,22 @@ tags:
 
 # Luau Scripting
 
-`LuauEngine.Scripting` owns the managed boundary around the pinned native Luau bridge. `LuauVirtualMachine` creates and destroys a Luau state, sets numeric globals, executes source once, prepares numeric scripts once, and calls prepared scripts repeatedly without recompiling them. Results use explicit `LuauExecutionResult` and `LuauOperationResult` values rather than exceptions for normal script failures.
+`LuauEngine.Scripting` owns the managed boundary around the pinned Luau 0.749 native bridge. `LuauRuntime` owns one VM. Host functions are registered in namespaces, `Seal()` freezes the base libraries and globals with `luaL_sandbox`, and only then can modules load. `LoadModule` compiles a chunk with its asset-style path as the chunk name, runs it in a new sandboxed thread, and requires a returned table. `CreateInstance` makes a per-entity table whose metatable indexes that module, so `self` holds instance state while methods stay shared.
 
-The bridge stores prepared chunks in the Luau registry under a `__luau_bridge_script_` prefix. This is enough for the first scripting spike, but it is not a module system. User-facing script loading, sandboxing, engine objects, coroutines, hot reload, and debugger support still need a designed API.
+The native C ABI is deliberately narrow. It creates and destroys VMs, registers host functions, seals the VM, reads call arguments, pushes return values, loads modules, creates and seeds instances, calls methods, releases references, and sets the call budget. Managed code never sees `lua_State` except as an opaque call handle.
 
-The editor no longer runs a Luau probe in the viewport. Stack validation still checks prepared scripts through the native bridge.
+Host calls cross the boundary once. A native trampoline reads the arguments, invokes the rooted C# callback, and only raises a Lua error after that callback has returned. C# type errors and unexpected host exceptions become Lua errors through the same path. Managed exceptions never propagate into native code.
+
+Scripts cannot use file or process APIs. Luau does not expose `io`, `require`, `loadstring`, or `os.execute` here. Each module thread receives a sandboxed global table, so global writes in one module do not leak into another. `print` is a host function and raises the runtime's `Printed` event instead of writing to stdout.
+
+Every module or method call runs under the configured instruction-time budget. The VM interrupt aborts runaway scripts with `script exceeded its time budget (N ms)`, and the VM remains usable. Method errors include the asset path, line, and a `stack:` traceback.
+
+The scripting project builds `libluau_bridge.dylib` with CMake when the native output is missing or stale. The library is copied as project output and travels through project references, so tests and stack validation can load it from their own output directories. The resolver also accepts `LUAU_BRIDGE_PATH` and the repository's `artifacts/luau-bridge-build` copy as fallbacks.
+
+Engine namespaces such as transform, input, physics, and the ECS script system are not part of this layer yet. They build on `LuauRuntime.Register`, instance field seeding, and lifecycle method calls.
 
 ## Links
 
 - Builds on the pinned native bridge validated in [[Architecture Validation]].
-- Was the first consumer of the [[Runtime Rendering Spike]], which [[Rendering]] has replaced.
+- Will attach scripts to entities in the [[Scene ECS Model]].
+- Loads scripts produced by the [[Asset Pipeline]].

@@ -1,2 +1,29 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <LuauBridgeRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))</LuauBridgeRepoRoot>
+    <LuauBridgeSourceDir>$(LuauBridgeRepoRoot)/native/luau-bridge</LuauBridgeSourceDir>
+    <LuauBridgeBuildDir>$(LuauBridgeRepoRoot)/artifacts/luau-bridge-build</LuauBridgeBuildDir>
+    <LuauBridgeLibrary>$(LuauBridgeBuildDir)/libluau_bridge.dylib</LuauBridgeLibrary>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <LuauBridgeSources Include="$(LuauBridgeSourceDir)/CMakeLists.txt" />
+    <LuauBridgeSources Include="$(LuauBridgeSourceDir)/src/*.cpp" />
+    <LuauBridgeSources Include="$(LuauBridgeSourceDir)/src/*.hpp" />
+    <None Include="$(LuauBridgeLibrary)">
+      <Link>libluau_bridge.dylib</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <Visible>false</Visible>
+    </None>
+  </ItemGroup>
+
+  <Target
+      Name="BuildLuauBridge"
+      BeforeTargets="BeforeBuild"
+      Inputs="@(LuauBridgeSources)"
+      Outputs="$(LuauBridgeLibrary)">
+    <Exec Command="cmake -S &quot;$(LuauBridgeSourceDir)&quot; -B &quot;$(LuauBridgeBuildDir)&quot; -DCMAKE_BUILD_TYPE=$(Configuration)" />
+    <Exec Command="cmake --build &quot;$(LuauBridgeBuildDir)&quot; --config $(Configuration) --parallel --target luau_bridge" />
+  </Target>
 </Project>

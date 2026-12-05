@@ -8,45 +8,46 @@ internal static class LuauBridgeValidation
     {
         try
         {
-            using var vm = new LuauVirtualMachine();
-            var result = vm.ExecuteNumber("return 6 * 7");
-            if (!result.Success || result.Number == null || Math.Abs(result.Number.Value - 42.0) > 0.000001)
+            double recorded = 0.0;
+            using var runtime = new LuauRuntime();
+            runtime.Register("validation", "record", call =>
             {
-                return ValidationResult.Fail(
-                    "Luau VM bridge",
-                    $"Expected 42, got value {result.Number}, error '{result.Error}'.");
+                recorded = call.GetNumber(1);
+                return 0;
+            });
+            runtime.Seal();
+
+            const string source = """
+                local Validation = {}
+
+                function Validation:start()
+                    self.total = 0
+                end
+
+                function Validation:add(value)
+                    self.total = self.total + value
+                    validation.record(self.total)
+                end
+
+                return Validation
+                """;
+            using LuauModule module = runtime.LoadModule("assets/scripts/validation.luau", source);
+            using LuauInstance instance = runtime.CreateInstance(module);
+            if (!runtime.CallMethod(instance, "start") ||
+                !runtime.CallMethod(instance, "add", 20.0) ||
+                !runtime.CallMethod(instance, "add", 22.0))
+            {
+                return ValidationResult.Fail("Luau VM bridge", "A validation method was missing.");
             }
 
-            var errorResult = vm.ExecuteNumber("local =");
-            if (errorResult.Success || string.IsNullOrWhiteSpace(errorResult.Error))
+            if (Math.Abs(recorded - 42.0) > 0.000001)
             {
-                return ValidationResult.Fail(
-                    "Luau VM bridge",
-                    "Invalid Luau source did not report a compile error.");
-            }
-
-            var preparation = vm.PrepareNumberScript(
-                "validation_counter",
-                "count = (count or 0) + (dt or 0)\nreturn count");
-            if (!preparation.Success)
-            {
-                return ValidationResult.Fail("Luau VM bridge", preparation.Error ?? "Script preparation failed.");
-            }
-
-            vm.SetNumber("dt", 0.5);
-            vm.CallNumberScript("validation_counter");
-            var preparedResult = vm.CallNumberScript("validation_counter");
-            var valueMatches = preparedResult.Number != null && Math.Abs(preparedResult.Number.Value - 1.0) < 0.000001;
-            if (!preparedResult.Success || !valueMatches)
-            {
-                return ValidationResult.Fail(
-                    "Luau VM bridge",
-                    $"Prepared script expected 1, got value {preparedResult.Number}, error '{preparedResult.Error}'.");
+                return ValidationResult.Fail("Luau VM bridge", $"Expected host value 42, got {recorded}.");
             }
 
             return ValidationResult.Pass(
                 "Luau VM bridge",
-                $"executed numeric result {result.Number.Value:0.#}; prepared script kept state across calls");
+                "loaded a module, kept instance state across calls, and sent 42 to a host function");
         }
         catch (Exception exception)
         {
