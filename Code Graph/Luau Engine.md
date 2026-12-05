@@ -16,3 +16,4 @@ System map for the engine repository.
 - [[Editor Shell]]
 - [[Scene Document Model]]
 - [[Editor Styling]]
+- [[Architecture Validation]]

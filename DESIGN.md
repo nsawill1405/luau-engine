@@ -90,13 +90,13 @@ The runtime owns the simulation. The editor is a control surface over project fi
 | Editor | Avalonia | Native-style desktop UI, strong C# integration, cross-platform potential |
 | Scene model | Custom ECS | Tight control over replication, serialization, stable IDs, and editor commands |
 | 3D physics | Proven C# physics library, likely BepuPhysics | Performance and correctness without writing a solver from scratch |
-| Networking transport | Reliable UDP library, likely LiteNetLib or ENet-style transport | Fits small real-time co-op sessions |
+| Networking transport | LiteNetLib | Fits small real-time co-op sessions and passed loopback validation |
 | Mesh format | glTF | Standard format with existing tooling |
 | Scene format | Human-readable structured text | Reviewable, mergeable, and debuggable |
 | First platform | macOS | Primary development target |
-| Graphics backend | Metal-compatible abstraction | Required for a healthy macOS renderer |
+| Graphics backend | Veldrid behind an engine-owned renderer abstraction | Metal support, cross-platform backends, C# integration, and successful offscreen validation |
 
-The graphics library is deliberately not final. The first architecture spike must compare realistic options and prove them on macOS before the engine commits.
+Veldrid is provisional because its public maintenance status is uncertain. The renderer abstraction must keep replacement practical if Metal validation or later platform work exposes a blocker.
 
 ## Runtime design
 

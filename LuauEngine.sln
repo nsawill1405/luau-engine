@@ -13,6 +13,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{B0B91813
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LuauEngine.Editor.Tests", "tests\LuauEngine.Editor.Tests\LuauEngine.Editor.Tests.csproj", "{2D425578-2FA1-48F5-9283-7071C22F090F}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{D3B3D7A4-634A-43A0-B910-84F6FD85BFA5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LuauEngine.StackValidation", "tools\LuauEngine.StackValidation\LuauEngine.StackValidation.csproj", "{E5D386DF-C42F-4D30-BEB9-BF652A7F620E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -34,10 +38,15 @@ Global
 		{2D425578-2FA1-48F5-9283-7071C22F090F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2D425578-2FA1-48F5-9283-7071C22F090F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2D425578-2FA1-48F5-9283-7071C22F090F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5D386DF-C42F-4D30-BEB9-BF652A7F620E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5D386DF-C42F-4D30-BEB9-BF652A7F620E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5D386DF-C42F-4D30-BEB9-BF652A7F620E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5D386DF-C42F-4D30-BEB9-BF652A7F620E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{CAA0B498-16E8-4146-AF46-13B8CB1F5150} = {F9313B74-1A02-45FD-8B4F-58EEEE74EB3F}
 		{A20B8DB5-B41C-4960-9478-C3C41B9AC5BE} = {F9313B74-1A02-45FD-8B4F-58EEEE74EB3F}
 		{2D425578-2FA1-48F5-9283-7071C22F090F} = {B0B91813-1092-4C87-B5CB-DEBA050F36E0}
+		{E5D386DF-C42F-4D30-BEB9-BF652A7F620E} = {D3B3D7A4-634A-43A0-B910-84F6FD85BFA5}
 	EndGlobalSection
 EndGlobal
