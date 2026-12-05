@@ -7,6 +7,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using LuauEngine.Rendering;
 using LuauEngine.Runtime;
+using LuauEngine.Scripting;
 
 namespace LuauEngine.Editor.Views;
 
@@ -14,14 +15,22 @@ public partial class ViewportPanel : UserControl
 {
     private const int RenderWidth = 320;
     private const int RenderHeight = 180;
+    private const string ProbeScriptId = "viewport_probe";
+    private const string ProbeScript = """
+phase = (phase or 0) + (dt or 0) * 0.18
+phase = phase % 1
+return 0.5 - (math.cos(phase * math.pi * 2) * 0.5)
+""";
 
     private readonly FixedTimestepLoop _timestepLoop = new(1.0 / 60.0);
-    private readonly ProbeSimulation _simulation = new();
     private readonly Stopwatch _frameStopwatch = new();
     private VeldridOffscreenRenderer? _renderer;
+    private LuauVirtualMachine? _luau;
+    private double _intensity;
     private byte[]? _bgraPixels;
     private DispatcherTimer? _timer;
     private bool _rendererFailed;
+    private bool _scriptFailed;
 
     public ViewportPanel()
     {
@@ -40,6 +49,8 @@ public partial class ViewportPanel : UserControl
         _timer = null;
         _renderer?.Dispose();
         _renderer = null;
+        _luau?.Dispose();
+        _luau = null;
         _bgraPixels = null;
         base.OnDetachedFromVisualTree(e);
     }
@@ -54,6 +65,13 @@ public partial class ViewportPanel : UserControl
         try
         {
             _renderer = new VeldridOffscreenRenderer(RenderWidth, RenderHeight);
+            _luau = new LuauVirtualMachine();
+            var preparation = _luau.PrepareNumberScript(ProbeScriptId, ProbeScript);
+            if (!preparation.Success)
+            {
+                throw new InvalidOperationException(preparation.Error);
+            }
+
             _frameStopwatch.Restart();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
             _timer.Tick += RenderTick;
@@ -75,9 +93,27 @@ public partial class ViewportPanel : UserControl
 
         var frameSeconds = Math.Min(_frameStopwatch.Elapsed.TotalSeconds, 0.25);
         _frameStopwatch.Restart();
-        _timestepLoop.Advance(frameSeconds, _simulation.FixedUpdate);
-        var frame = _renderer.Render(_simulation.Intensity);
+        _timestepLoop.Advance(frameSeconds, AdvanceProbeScript);
+        var frame = _renderer.Render(_intensity);
         CopyFrame(frame);
+    }
+
+    private void AdvanceProbeScript(double fixedDeltaSeconds)
+    {
+        if (_luau == null || _scriptFailed)
+        {
+            return;
+        }
+
+        _luau.SetNumber("dt", fixedDeltaSeconds);
+        var result = _luau.CallNumberScript(ProbeScriptId);
+        if (!result.Success || result.Number == null)
+        {
+            _scriptFailed = true;
+            return;
+        }
+
+        _intensity = result.Number.Value;
     }
 
     private void CopyFrame(RenderedFrame frame)

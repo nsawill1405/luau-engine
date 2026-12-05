@@ -20,7 +20,7 @@ Veldrid is provisional rather than final. It works and supports the required bac
 | --- | --- | --- |
 | Editor shell | The Avalonia editor launches and the merged Workbench UI supports selection, node editing, play state, and tool state | Accepted |
 | Renderer | Veldrid created a headless Vulkan device on the NVIDIA Tesla T4 and a Metal device on macOS CI, cleared an offscreen target, copied it to staging memory, and produced the expected red and alpha channels | Provisionally accepted |
-| Luau | Official Luau 0.749 compiled into `luau_bridge`; C# executed `return 6 * 7` through P/Invoke and received `42`; invalid source returned a compile error | Accepted |
+| Luau | Official Luau 0.749 compiled into `luau_bridge`; C# executed `return 6 * 7` through P/Invoke and received `42`; invalid source returned a compile error; a prepared script kept Luau state across repeated calls | Accepted |
 | Networking | LiteNetLib completed a reliable ordered loopback ping round trip | Accepted |
 | Simulation loop | The fixed-timestep validation ran exactly 60 steps across variable frame times and reached the expected position | Accepted |
 
@@ -34,7 +34,7 @@ The script builds the pinned native Luau bridge, builds the validator, and runs 
 
 ## Rendering integration decision
 
-The first editor viewport should render offscreen through the renderer abstraction, copy the frame to CPU memory, and display it through an Avalonia bitmap. This avoids fragile native child-window embedding and keeps the editor viewport portable. The runtime/rendering spike now proves this path end to end in the editor: a fixed-timestep probe simulation drives an offscreen Veldrid frame, the frame is copied to CPU memory, and Avalonia displays it behind the viewport overlays.
+The first editor viewport should render offscreen through the renderer abstraction, copy the frame to CPU memory, and display it through an Avalonia bitmap. This avoids fragile native child-window embedding and keeps the editor viewport portable. The runtime/rendering spike now proves this path end to end in the editor: a prepared Luau probe script driven by the fixed timestep controls an offscreen Veldrid frame, the frame is copied to CPU memory, and Avalonia displays it behind the viewport overlays.
 
 Use direct native surface embedding only if readback bandwidth or frame latency becomes a real measured problem.
 
@@ -51,7 +51,7 @@ Use direct native surface embedding only if readback bandwidth or frame latency 
 
 - The engine should keep the narrow C ABI instead of binding the whole Lua C API directly from C#. That gives one place to control compilation options, error strings, memory ownership, sandbox policy, and later engine API registration.
 - Luau is pinned by commit for tag `0.749` and downloaded by hash. Do not track floating `master` builds.
-- The current bridge validates execution and compile errors only. Script modules, sandboxing, engine objects, coroutines, hot reload, and debugger support remain unimplemented.
+- The current bridge validates one-shot execution, compile errors, numeric globals, prepared scripts, and repeated numeric calls. Script modules, sandboxing, engine objects, coroutines, hot reload, and debugger support remain unimplemented.
 
 ### LiteNetLib
 
