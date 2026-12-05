@@ -46,7 +46,7 @@ dotnet test LuauEngine.sln --configuration Release --no-build
 python3 ~/repos/agent-vault/tools/style_lint.py <changed-cs-files>
 ```
 
-Current test count before the next section: about 170 passing tests.
+Current test count before the next section: 158 passing tests once #21 and #22 are both merged.
 
 Never verify UI by clicking, typing, or opening visible windows on William's machine; he works in the background. Use the headless UI tests (`[AvaloniaFact]` in the test project), the MCP `render_editor` tool, or `EditorSnapshotRenderer`.
 
