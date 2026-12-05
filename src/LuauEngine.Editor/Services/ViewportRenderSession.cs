@@ -47,7 +47,8 @@ public sealed class ViewportRenderSession : IDisposable
         RenderCamera? overrideCamera,
         int width,
         int height,
-        bool drawGrid)
+        bool drawGrid,
+        LuauEngine.Gameplay.HudFrame? hud = null)
     {
         ArgumentNullException.ThrowIfNull(world);
         Stopwatch stopwatch = Stopwatch.StartNew();
@@ -59,6 +60,11 @@ public sealed class ViewportRenderSession : IDisposable
             width,
             height,
             drawGrid);
+        if (hud is not null)
+        {
+            request = request with { Overlay = LuauEngine.Gameplay.HudLayout.Resolve(hud, width, height) };
+        }
+
         RenderedFrame frame = renderer.Render(request);
         stopwatch.Stop();
         return new ViewportFrame(frame, stopwatch.Elapsed.TotalMilliseconds, request.Warnings);

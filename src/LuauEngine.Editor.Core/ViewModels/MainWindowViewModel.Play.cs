@@ -22,6 +22,9 @@ public partial class MainWindowViewModel
 
     public EcsWorld? PlayWorld => playSession?.World;
 
+    // what scripts drew in the last play update; null outside play mode so edit mode never draws a hud
+    public LuauEngine.Gameplay.HudFrame? PlayHud => IsPlaying ? playSession?.Hud : null;
+
     public InputState? PlayInput => playSession?.Input;
 
     public void AdvancePlay(double frameSeconds)

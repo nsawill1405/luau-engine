@@ -1,4 +1,5 @@
 # Sky Hop
+The camera script also draws the HUD with the `ui` API: a `Gems n/6` counter at the top-left and a centred `Level complete!` banner once the run is won.
 
 A small 2D platformer built on the engine: hop a blue box up a staircase of grassy platforms, collect all six gems and reach the flag at the top right. The world plays in the XY plane through the 2D physics system, drawn with unlit sprites under an orthographic camera. Touching the flag before every gem is collected logs `collect all gems first`.
 

@@ -245,6 +245,7 @@ public sealed partial class ScriptGameSystem
         }
 
         currentInstance = instance;
+        uiColor = LuauEngine.Rendering.Vector4Color.White;
         try
         {
             runtime.CallMethod(instance.Handle, method, argument);

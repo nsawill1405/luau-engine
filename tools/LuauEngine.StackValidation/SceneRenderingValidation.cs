@@ -25,8 +25,9 @@ internal static class SceneRenderingValidation
         {
             string cubeDetails = RenderRedCube(out bool cubePassed);
             string starterDetails = RenderStarterScene(out bool starterPassed);
-            string details = cubeDetails + "; " + starterDetails;
-            if (cubePassed && starterPassed)
+            string hudDetails = RenderHudText(out bool hudPassed);
+            string details = cubeDetails + "; " + starterDetails + "; " + hudDetails;
+            if (cubePassed && starterPassed && hudPassed)
             {
                 return ValidationResult.Pass(Name, details);
             }
@@ -84,6 +85,48 @@ internal static class SceneRenderingValidation
         return renderer.BackendName + ", center " + Describe(center) + ", corner " + Describe(corner) +
             " (clear " + Describe(expectedClear) + "), green cube at column " + greenColumn + " " +
             Describe(greenPixel);
+    }
+
+    // white "HUD 123" at the top-left of a 64x64 frame; enough glyph pixels must land in the box
+    private static string RenderHudText(out bool passed)
+    {
+        SceneDocument document = new();
+        SceneObject camera = document.CreateObject("Camera");
+        camera.AddComponent(new TransformComponent { Position = new SceneVector3(0.0, 0.0, -4.0) });
+        camera.AddComponent(new CameraComponent());
+        RenderFrameRequest extracted = SceneRenderExtractor.Extract(
+            document,
+            assets: null,
+            overrideCamera: null,
+            FrameSize,
+            FrameSize,
+            drawGrid: false);
+        RenderOverlay overlay = new(new OverlayElement[]
+        {
+            new OverlayText("HUD 123", 2f, 2f, 12, new Vector4Color(1f, 1f, 1f, 1f)),
+        });
+        RenderFrameRequest request = extracted with { Overlay = overlay };
+
+        using SceneRenderer renderer = new(FrameSize, FrameSize);
+        RenderedFrame frame = renderer.Render(request);
+        byte[] expectedClear = ToBytes(request.ClearColor);
+        int litPixels = 0;
+        for (int y = 2; y < 18; y++)
+        {
+            for (int x = 2; x < 60; x++)
+            {
+                byte[] pixel = PixelAt(frame, x, y);
+                bool isClear = pixel.AsSpan().SequenceEqual(expectedClear);
+                if (!isClear)
+                {
+                    litPixels++;
+                }
+            }
+        }
+
+        const int minimumLitPixels = 40;
+        passed = litPixels >= minimumLitPixels;
+        return "hud text lit " + litPixels + " of the expected box pixels (need " + minimumLitPixels + ")";
     }
 
     private static string RenderStarterScene(out bool passed)
