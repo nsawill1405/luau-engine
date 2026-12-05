@@ -1,14 +1,39 @@
+using LuauEngine.Scene;
+
 namespace LuauEngine.Editor.Core.Models;
 
 public sealed class SceneComponent
 {
-    public SceneComponent(string name, string category)
+    public SceneComponent(string name, string category, EngineComponent component)
     {
+        ArgumentNullException.ThrowIfNull(component);
         Name = name;
         Category = category;
+        Component = component;
     }
 
     public string Name { get; }
 
     public string Category { get; }
+
+    public EngineComponent Component { get; }
+
+    public static SceneComponent Describe(EngineComponent component)
+    {
+        ArgumentNullException.ThrowIfNull(component);
+
+        return component switch
+        {
+            TransformComponent => new SceneComponent("Transform", "Core", component),
+            CameraComponent => new SceneComponent("Camera", "Object", component),
+            LightComponent => new SceneComponent("Light", "Object", component),
+            MeshRendererComponent => new SceneComponent("Mesh", "Object", component),
+            SpriteRendererComponent => new SceneComponent("Sprite", "Object", component),
+            ScriptComponent => new SceneComponent("Luau Script", "Scripting", component),
+            NetworkReplicationComponent => new SceneComponent("Network Replication", "Network", component),
+            _ => throw new ArgumentException(
+                $"Component type {component.GetType().Name} cannot be shown in the editor.",
+                nameof(component))
+        };
+    }
 }

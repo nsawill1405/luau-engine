@@ -43,8 +43,61 @@ public sealed class SceneDocument
         SceneValidator.Validate(this);
     }
 
+    public int RemoveObject(SceneObjectId objectId)
+    {
+        if (FindObject(objectId) == null)
+        {
+            throw new InvalidOperationException("Scene object was not found.");
+        }
+
+        HashSet<SceneObjectId> removedIds = CollectSubtreeIds(objectId);
+        int removedCount = _objects.RemoveAll(sceneObject => removedIds.Contains(sceneObject.Id));
+        return removedCount;
+    }
+
+    public void MoveAfter(SceneObjectId objectId, SceneObjectId anchorId)
+    {
+        if (objectId == anchorId)
+        {
+            throw new InvalidOperationException("A scene object cannot be moved after itself.");
+        }
+
+        SceneObject sceneObject = FindObject(objectId)
+            ?? throw new InvalidOperationException("Scene object was not found.");
+        SceneObject anchor = FindObject(anchorId)
+            ?? throw new InvalidOperationException("Anchor scene object was not found.");
+        if (sceneObject.ParentId != anchor.ParentId)
+        {
+            throw new InvalidOperationException("A scene object can only be moved after a sibling.");
+        }
+
+        _objects.Remove(sceneObject);
+        int anchorIndex = _objects.IndexOf(anchor);
+        _objects.Insert(anchorIndex + 1, sceneObject);
+    }
+
     internal void AddDeserializedObject(SceneObject sceneObject)
     {
         _objects.Add(sceneObject);
+    }
+
+    private HashSet<SceneObjectId> CollectSubtreeIds(SceneObjectId rootId)
+    {
+        HashSet<SceneObjectId> subtreeIds = new() { rootId };
+        Queue<SceneObjectId> pending = new();
+        pending.Enqueue(rootId);
+        while (pending.Count > 0)
+        {
+            SceneObjectId parentId = pending.Dequeue();
+            foreach (SceneObject child in GetChildren(parentId))
+            {
+                if (subtreeIds.Add(child.Id))
+                {
+                    pending.Enqueue(child.Id);
+                }
+            }
+        }
+
+        return subtreeIds;
     }
 }

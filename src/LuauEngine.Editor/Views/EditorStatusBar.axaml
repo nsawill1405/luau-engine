@@ -12,7 +12,7 @@
       <TextBlock Grid.Column="1"
                  Classes="muted"
                  Margin="16,0,0,0"
-                 Text="main.scene"
+                 Text="{Binding SceneFileStatusText}"
                  FontSize="11"
                  VerticalAlignment="Center" />
       <TextBlock Grid.Column="2"

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using LuauEngine.Editor.Core.ViewModels;
+using LuauEngine.Editor.Services;
 using LuauEngine.Editor.Views;
 
 namespace LuauEngine.Editor;
@@ -17,10 +18,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainWindowViewModel()
-            };
+            MainWindow mainWindow = new();
+            AvaloniaSceneFileDialog sceneFileDialog = new(mainWindow);
+            mainWindow.DataContext = new MainWindowViewModel(sceneFileDialog);
+            desktop.MainWindow = mainWindow;
         }
 
         base.OnFrameworkInitializationCompleted();

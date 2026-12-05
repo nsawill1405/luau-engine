@@ -7,6 +7,5 @@ public enum SceneNodeKind
     Camera,
     DirectionalLight,
     Sprite,
-    Mesh,
-    Script
+    Mesh
 }

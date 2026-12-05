@@ -13,6 +13,7 @@
           <MenuItem Header="New Scene" Command="{Binding NewSceneCommand}" />
           <MenuItem Header="Open Scene" Command="{Binding OpenSceneCommand}" />
           <MenuItem Header="Save Scene" Command="{Binding SaveSceneCommand}" />
+          <MenuItem Header="Save Scene As" Command="{Binding SaveSceneAsCommand}" />
           <Separator />
           <MenuItem Header="Import Asset" Command="{Binding ImportAssetCommand}" />
         </MenuItem>
