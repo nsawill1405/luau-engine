@@ -8,7 +8,7 @@ This is the handoff for the next implementation agent. Work one section at a tim
 
 - Editor UI shell: Avalonia Workbench layout with cool grey surfaces and a Luau blue accent that only marks selection and the active tool. It has a floating viewport toolbar, outliner, inspector, viewport, assets, console, play-state UI, one colour per object type (`KindPalette`), and a status-bar network chip bound to `MainWindowViewModel.NetworkMode`.
 - Runtime/rendering spike: `LuauEngine.Runtime` fixed timestep and `LuauEngine.Rendering` offscreen Veldrid renderer. The editor viewport displays live rendered frames through Avalonia bitmaps.
-- Luau scripting spike: `LuauEngine.Scripting` wraps the pinned native Luau bridge. Scripts can be prepared once and called repeatedly. The viewport probe is driven by a prepared Luau script.
+- Luau scripting spike: `LuauEngine.Scripting` wraps the pinned native Luau bridge. Scripts can be prepared once and called repeatedly. The editor viewport no longer runs a Luau probe; it draws the open scene through `SceneRenderer`.
 - ECS scene foundation: `LuauEngine.Scene` has scene documents, stable scene object IDs, typed components, strict JSON serialization, runtime ECS entities, hierarchy mapping, and scene instantiation.
 - Networking transport: `LuauEngine.Networking` wraps LiteNetLib host/client setup behind engine-owned types with explicit polling.
 - Transform replication spike: replication is opt-in through `NetworkReplicationComponent`. Host-assigned network entity IDs are bound to scene object IDs, and transform snapshots replicate to clients.

@@ -31,3 +31,11 @@ jobs:
 
       - name: Validate engine stack
         run: ./tools/validate-stack.sh
+
+      - name: Upload starter scene render
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: starter-render-${{ matrix.os }}
+          path: artifacts/render/starter.png
+          if-no-files-found: warn

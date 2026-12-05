@@ -91,6 +91,7 @@ public partial class MainWindowViewModel
     {
         string currentJson = SceneSerializer.Serialize(Document);
         IsDirty = currentJson != savedSceneJson;
+        AdvanceSceneVersion();
     }
 
     private void OnHistoryChanged(object? sender, EventArgs e)

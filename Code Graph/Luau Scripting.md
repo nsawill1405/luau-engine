@@ -13,9 +13,9 @@ tags:
 
 The bridge stores prepared chunks in the Luau registry under a `__luau_bridge_script_` prefix. This is enough for the first scripting spike, but it is not a module system. User-facing script loading, sandboxing, engine objects, coroutines, hot reload, and debugger support still need a designed API.
 
-The editor viewport uses a prepared Luau probe script as its simulation state. The fixed timestep writes `dt` into the VM, calls the prepared script, and sends the returned intensity to the offscreen renderer.
+The editor no longer runs a Luau probe in the viewport. Stack validation still checks prepared scripts through the native bridge.
 
 ## Links
 
 - Builds on the pinned native bridge validated in [[Architecture Validation]].
-- Drives the live viewport pulse in [[Runtime Rendering Spike]].
+- Was the first consumer of the [[Runtime Rendering Spike]], which [[Rendering]] has replaced.

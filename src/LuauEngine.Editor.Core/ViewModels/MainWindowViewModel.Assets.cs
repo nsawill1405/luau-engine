@@ -15,6 +15,9 @@ public partial class MainWindowViewModel
 
     public string AssetEmptyStateText => EmptyAssetsText;
 
+    // null until the scene is saved or opened inside a folder with an assets/ directory
+    public AssetDatabase? ProjectAssets => assetDatabase;
+
     [RelayCommand]
     private void RefreshAssets()
     {
@@ -97,6 +100,7 @@ public partial class MainWindowViewModel
 
         IsAssetEmptyStateVisible = records.Count == 0;
         UpdateFilteredAssets();
+        AdvanceSceneVersion();
     }
 
     private void UpdateFilteredAssets()
