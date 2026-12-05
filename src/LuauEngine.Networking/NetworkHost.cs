@@ -5,6 +5,8 @@ namespace LuauEngine.Networking;
 
 public sealed class NetworkHost : IDisposable
 {
+    private const int LengthPrefixBytes = 2;
+
     private readonly EventBasedNetListener _listener = new();
     private readonly Dictionary<int, NetPeer> _peers = new();
     private NetManager? _manager;
@@ -97,6 +99,22 @@ public sealed class NetworkHost : IDisposable
             writer.PutBytesWithLength(payload);
             peer.Send(writer, DeliveryMethod.Sequenced);
         }
+    }
+
+    public int GetMaxSequencedPayloadSize()
+    {
+        if (_peers.Count == 0)
+        {
+            throw new InvalidOperationException("No network peers are connected.");
+        }
+
+        var maxPacketBytes = int.MaxValue;
+        foreach (var peer in _peers.Values)
+        {
+            maxPacketBytes = Math.Min(maxPacketBytes, peer.GetMaxSinglePacketSize(DeliveryMethod.Sequenced));
+        }
+
+        return maxPacketBytes - LengthPrefixBytes;
     }
 
     public void Stop()

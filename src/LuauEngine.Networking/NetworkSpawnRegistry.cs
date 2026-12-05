@@ -15,10 +15,10 @@ public sealed class NetworkSpawnRegistry
         }
 
         var keyByteCount = Encoding.UTF8.GetByteCount(spawnKey);
-        if (keyByteCount > TransformReplicationMessages.MaxSpawnKeyBytes)
+        if (keyByteCount > EntityManifestMessages.MaxSpawnKeyBytes)
         {
             throw new ArgumentException(
-                $"Spawn key cannot exceed {TransformReplicationMessages.MaxSpawnKeyBytes} UTF-8 bytes.",
+                $"Spawn key cannot exceed {EntityManifestMessages.MaxSpawnKeyBytes} UTF-8 bytes.",
                 nameof(spawnKey));
         }
 

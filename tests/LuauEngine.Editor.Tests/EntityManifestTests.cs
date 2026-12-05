@@ -40,8 +40,8 @@ public sealed class EntityManifestTests
             spawnedEntities,
             new[] { destroyedSceneObject });
 
-        var payload = TransformReplicationMessages.WriteEntityManifest(manifest);
-        var roundTripped = TransformReplicationMessages.ReadEntityManifest(payload);
+        var payload = EntityManifestMessages.WriteEntityManifest(manifest);
+        var roundTripped = EntityManifestMessages.ReadEntityManifest(payload);
 
         Assert.Equal(2, roundTripped.SceneBindings.Count);
         Assert.Equal(3, roundTripped.SceneBindings[0].OwnerPeerId);
@@ -69,13 +69,13 @@ public sealed class EntityManifestTests
         };
 
         Assert.Throws<NetworkReplicationException>(
-            () => TransformReplicationMessages.ReadEntityManifest(truncatedPayload));
+            () => EntityManifestMessages.ReadEntityManifest(truncatedPayload));
     }
 
     [Fact]
     public void EntityManifestWriterRejectsOverLengthSpawnKeys()
     {
-        var spawnKey = new string('a', TransformReplicationMessages.MaxSpawnKeyBytes + 1);
+        var spawnKey = new string('a', EntityManifestMessages.MaxSpawnKeyBytes + 1);
         var manifest = new NetworkEntityManifest(
             Array.Empty<NetworkEntityBinding>(),
             new[]
@@ -84,17 +84,17 @@ public sealed class EntityManifestTests
             },
             Array.Empty<SceneObjectId>());
 
-        Assert.Throws<ArgumentException>(() => TransformReplicationMessages.WriteEntityManifest(manifest));
+        Assert.Throws<ArgumentException>(() => EntityManifestMessages.WriteEntityManifest(manifest));
     }
 
     [Fact]
     public void EntityManifestReaderRejectsOverLengthSpawnKeys()
     {
         var payload = WriteManifestWithRawSpawnKeyLength(
-            TransformReplicationMessages.MaxSpawnKeyBytes + 1);
+            EntityManifestMessages.MaxSpawnKeyBytes + 1);
 
         Assert.Throws<NetworkReplicationException>(
-            () => TransformReplicationMessages.ReadEntityManifest(payload));
+            () => EntityManifestMessages.ReadEntityManifest(payload));
     }
 
     private static byte[] WriteManifestWithRawSpawnKeyLength(int spawnKeyLength)

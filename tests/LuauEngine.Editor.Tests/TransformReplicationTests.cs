@@ -15,8 +15,8 @@ public sealed class TransformReplicationTests
             bindings,
             Array.Empty<NetworkSpawnEntry>(),
             Array.Empty<SceneObjectId>());
-        var manifestPayload = TransformReplicationMessages.WriteEntityManifest(manifest);
-        var roundTrippedManifest = TransformReplicationMessages.ReadEntityManifest(manifestPayload);
+        var manifestPayload = EntityManifestMessages.WriteEntityManifest(manifest);
+        var roundTrippedManifest = EntityManifestMessages.ReadEntityManifest(manifestPayload);
         var binding = Assert.Single(roundTrippedManifest.SceneBindings);
         Assert.Equal((uint)7, binding.NetworkId);
         Assert.Equal(objectId, binding.SceneObjectId);
@@ -29,8 +29,8 @@ public sealed class TransformReplicationTests
                 new Vector3(10.0, 20.0, 30.0),
                 Vector3.One)
         };
-        var snapshotPayload = TransformReplicationMessages.WriteSnapshot(42, entries);
-        var (tick, roundTrippedEntries) = TransformReplicationMessages.ReadSnapshot(snapshotPayload);
+        var snapshotPayload = TransformSnapshotMessages.WriteSnapshot(42, entries);
+        var (tick, roundTrippedEntries) = TransformSnapshotMessages.ReadSnapshot(snapshotPayload);
         var entry = Assert.Single(roundTrippedEntries);
         Assert.Equal((uint)42, tick);
         Assert.Equal(3.0, entry.Position.Z, precision: 5);

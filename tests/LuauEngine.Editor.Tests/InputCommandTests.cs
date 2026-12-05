@@ -21,8 +21,8 @@ public sealed class InputCommandTests
             bindings,
             Array.Empty<NetworkSpawnEntry>(),
             Array.Empty<SceneObjectId>());
-        var bindingPayload = TransformReplicationMessages.WriteEntityManifest(manifest);
-        var roundTrippedBindings = TransformReplicationMessages.ReadEntityManifest(bindingPayload).SceneBindings;
+        var bindingPayload = EntityManifestMessages.WriteEntityManifest(manifest);
+        var roundTrippedBindings = EntityManifestMessages.ReadEntityManifest(bindingPayload).SceneBindings;
 
         Assert.Equal(2, roundTrippedBindings.Count);
         Assert.Equal(13, roundTrippedBindings[0].OwnerPeerId);

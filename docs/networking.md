@@ -17,7 +17,7 @@ Peer IDs are session-local transport IDs. They are not scene object IDs or repli
 
 `TransformReplicationHost` scans instantiated scene entities that opt in with `NetworkReplicationComponent`, assigns distinct network entity IDs, sends a binding from network entity ID to scene object ID, and broadcasts float-based transform snapshots. `TransformReplicationClient` uses the binding to attach network identities to its local scene entities and applies later snapshots to their transforms.
 
-This proves the authority and ID-mapping path for static scenes. Snapshot delivery uses the sequenced unreliable transport channel, while scene bindings and control messages remain reliable ordered. Hosts still need input commands, ownership, interpolation, prediction, dynamic spawn/destruction replication, bandwidth control, and snapshot rates.
+This proves the authority and ID-mapping path for static scenes. Snapshot delivery uses the sequenced unreliable transport channel, while scene bindings and control messages remain reliable ordered. Snapshots are split to fit one unreliable packet each, sent at a configurable tick rate, and contain only changed transforms between periodic keyframes. Hosts still need interpolation, prediction, and server reconciliation.
 
 ## Not implemented yet
 

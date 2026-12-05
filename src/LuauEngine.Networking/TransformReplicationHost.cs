@@ -7,26 +7,39 @@ public sealed class TransformReplicationHost
     private readonly NetworkHost _host;
     private readonly InputCommandQueue _inputQueue = new();
     private readonly NetworkSpawnRegistry _spawnRegistry;
+    private readonly SnapshotChangeTracker _snapshotTracker;
     private readonly List<SceneObjectId> _destroyedSceneObjects = new();
     private uint _nextNetworkId = 1;
     private EcsWorld? _world;
 
     public TransformReplicationHost(NetworkHost host)
-        : this(host, new NetworkSpawnRegistry())
+        : this(host, new NetworkSpawnRegistry(), new SnapshotSettings())
     {
     }
 
     public TransformReplicationHost(NetworkHost host, NetworkSpawnRegistry spawnRegistry)
+        : this(host, spawnRegistry, new SnapshotSettings())
+    {
+    }
+
+    public TransformReplicationHost(
+        NetworkHost host,
+        NetworkSpawnRegistry spawnRegistry,
+        SnapshotSettings settings)
     {
         ArgumentNullException.ThrowIfNull(spawnRegistry);
+        ArgumentNullException.ThrowIfNull(settings);
         _host = host;
         _spawnRegistry = spawnRegistry;
+        _snapshotTracker = new SnapshotChangeTracker(settings);
         _host.PeerConnected += HandlePeerConnected;
         _host.PeerDisconnected += HandlePeerDisconnected;
         _host.MessageReceived += HandleMessageReceived;
     }
 
     public int RejectedInputCount { get; private set; }
+
+    public SnapshotStats LastSnapshotStats { get; private set; } = new(0, true, 0, 0, 0);
 
     public void BindScene(EcsWorld world)
     {
@@ -101,6 +114,47 @@ public sealed class TransformReplicationHost
 
     public void SendSnapshot(EcsWorld world, uint tick)
     {
+        var currentEntries = CollectSnapshotEntries(world);
+        var (isKeyframe, entries) = _snapshotTracker.SelectEntries(tick, currentEntries);
+        var packets = new List<byte[]>();
+        if (_host.PeerIds.Count > 0)
+        {
+            var maxPayloadBytes = _host.GetMaxSequencedPayloadSize();
+            packets.AddRange(TransformSnapshotMessages.WriteSnapshotPackets(tick, entries, maxPayloadBytes));
+            foreach (var packet in packets)
+            {
+                _host.BroadcastSequenced(packet);
+            }
+        }
+
+        var byteCount = 0;
+        foreach (var packet in packets)
+        {
+            byteCount += packet.Length;
+        }
+
+        LastSnapshotStats = new SnapshotStats(
+            tick,
+            isKeyframe,
+            entries.Count,
+            packets.Count,
+            byteCount);
+    }
+
+    public bool SendSnapshotIfDue(EcsWorld world, uint tick)
+    {
+        if (!_snapshotTracker.IsDue(tick))
+        {
+            return false;
+        }
+
+        var hasPeers = _host.PeerIds.Count > 0;
+        SendSnapshot(world, tick);
+        return hasPeers;
+    }
+
+    private static List<TransformSnapshotEntry> CollectSnapshotEntries(EcsWorld world)
+    {
         var entries = new List<TransformSnapshotEntry>();
         foreach (var (entity, identity) in world.Query<NetworkIdentityComponent>())
         {
@@ -118,7 +172,7 @@ public sealed class TransformReplicationHost
                 transform.Scale));
         }
 
-        _host.BroadcastSequenced(TransformReplicationMessages.WriteSnapshot(tick, entries));
+        return entries.OrderBy(entry => entry.NetworkId).ToList();
     }
 
     public void ApplyQueuedInputs(EcsWorld world, Action<Entity, ClientInputCommand> applyInput)
@@ -144,6 +198,7 @@ public sealed class TransformReplicationHost
 
     private void HandlePeerConnected(int peerId)
     {
+        _snapshotTracker.RequireKeyframe();
         _host.Send(peerId, TransformReplicationMessages.WriteWelcome(peerId));
         if (_world == null)
         {
@@ -211,7 +266,7 @@ public sealed class TransformReplicationHost
     private void BroadcastManifest(EcsWorld world)
     {
         var manifest = NetworkEntityManifestBuilder.Build(world, _destroyedSceneObjects);
-        _host.Broadcast(TransformReplicationMessages.WriteEntityManifest(manifest));
+        _host.Broadcast(EntityManifestMessages.WriteEntityManifest(manifest));
     }
 
     private static bool IsReplicated(EcsWorld world, Entity entity)
