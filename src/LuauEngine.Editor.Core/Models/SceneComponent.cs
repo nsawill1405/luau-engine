@@ -41,6 +41,7 @@ public sealed class SceneComponent
             CircleCollider2DComponent => new SceneComponent("Circle Collider 2D", "Physics 2D", component),
             AudioSourceComponent => new SceneComponent("Audio Source", "Audio", component),
             AudioListenerComponent => new SceneComponent("Audio Listener", "Audio", component),
+            PostProcessingComponent => new SceneComponent("Post Processing", "Object", component),
             _ => throw new ArgumentException(
                 $"Component type {component.GetType().Name} cannot be shown in the editor.",
                 nameof(component))

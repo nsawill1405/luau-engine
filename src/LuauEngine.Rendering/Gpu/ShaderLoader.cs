@@ -19,6 +19,17 @@ internal static class ShaderLoader
         return factory.CreateFromSpirv(vertex, fragment);
     }
 
+    // compiles vertex and fragment glsl from memory, cross-compiled for the device backend;
+    // used for author shaders and the assembled built-ins rather than embedded resources
+    public static Shader[] Compile(ResourceFactory factory, string vertexSource, string fragmentSource)
+    {
+        byte[] vertex = System.Text.Encoding.UTF8.GetBytes(vertexSource);
+        byte[] fragment = System.Text.Encoding.UTF8.GetBytes(fragmentSource);
+        ShaderDescription vertexDescription = new(ShaderStages.Vertex, vertex, EntryPoint);
+        ShaderDescription fragmentDescription = new(ShaderStages.Fragment, fragment, EntryPoint);
+        return factory.CreateFromSpirv(vertexDescription, fragmentDescription);
+    }
+
     private static byte[] ReadSource(string fileName)
     {
         Assembly assembly = typeof(ShaderLoader).Assembly;

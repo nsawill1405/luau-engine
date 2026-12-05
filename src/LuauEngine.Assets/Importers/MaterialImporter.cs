@@ -13,6 +13,11 @@ internal static class MaterialImporter
         "metallic"
     };
 
+    private static readonly string[] OptionalFields =
+    {
+        "shader"
+    };
+
     internal static MaterialData Import(string path)
     {
         JsonDocument document;
@@ -44,7 +49,7 @@ internal static class MaterialImporter
 
             foreach (string name in names)
             {
-                if (!RequiredFields.Contains(name))
+                if (!RequiredFields.Contains(name) && !OptionalFields.Contains(name))
                 {
                     throw Error(path, "has unknown field '" + name + "'.");
                 }
@@ -84,8 +89,27 @@ internal static class MaterialImporter
 
             double roughness = ReadUnitInterval(root, "roughness", path);
             double metallic = ReadUnitInterval(root, "metallic", path);
-            return new MaterialData(baseColor!, baseTexture, roughness, metallic);
+            AssetId? shader = ReadOptionalAssetId(root, "shader", path);
+            return new MaterialData(baseColor!, baseTexture, roughness, metallic, shader);
         }
+    }
+
+    private static AssetId? ReadOptionalAssetId(JsonElement root, string propertyName, string path)
+    {
+        if (!root.TryGetProperty(propertyName, out JsonElement element) || element.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        string? text = element.ValueKind == JsonValueKind.String ? element.GetString() : null;
+        if (string.IsNullOrWhiteSpace(text) ||
+            !Guid.TryParseExact(text, "D", out Guid guid) ||
+            guid == Guid.Empty)
+        {
+            throw Error(path, propertyName + " must be null or a non-empty GUID in D format.");
+        }
+
+        return new AssetId(guid);
     }
 
     private static double ReadUnitInterval(JsonElement root, string propertyName, string path)

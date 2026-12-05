@@ -10,4 +10,10 @@ public sealed record RenderItem(
     Matrix4x4 World,
     Vector4 BaseColor,
     object? TextureKey,
-    TextureData? Texture);
+    TextureData? Texture)
+{
+    // author shader from the material, compiled into its own pipeline; null draws the engine lit pass
+    public object? ShaderKey { get; init; }
+
+    public ShaderData? Shader { get; init; }
+}

@@ -61,7 +61,52 @@ public static partial class SceneRenderExtractor
         List<RenderItem> items = ExtractItems(context);
         List<RenderSprite> sprites = ExtractSprites(context);
         RenderLights lights = ExtractLights(context);
-        return new RenderFrameRequest(camera, DefaultClearColor, items, sprites, lights, drawGrid, context.Warnings);
+        RenderPost? post = ExtractPost(context);
+        return new RenderFrameRequest(camera, DefaultClearColor, items, sprites, lights, drawGrid, context.Warnings)
+        {
+            Post = post
+        };
+    }
+
+    // post effects live on the camera entity; a broken custom effect warns and drops out of the chain
+    private static RenderPost? ExtractPost(ExtractionContext context)
+    {
+        foreach (Entity entity in context.Entities)
+        {
+            if (!context.World.TryGetComponent(entity, out CameraComponent? _) ||
+                !context.World.TryGetComponent(entity, out PostProcessingComponent? component))
+            {
+                continue;
+            }
+
+            RenderPost post = new(
+                (float)component.BloomThreshold,
+                (float)component.BloomIntensity,
+                (float)component.VignetteStrength,
+                (float)component.Brightness,
+                (float)component.Contrast,
+                (float)component.Saturation);
+            if (string.IsNullOrWhiteSpace(component.PostEffectAssetId))
+            {
+                return post.AnythingEnabled ? post : null;
+            }
+
+            bool loaded = context.Assets.TryLoad(
+                "posteffect",
+                component.PostEffectAssetId,
+                out AssetId effectId,
+                out PostEffectData effect,
+                out string problem);
+            if (loaded)
+            {
+                return post with { EffectKey = effectId, Effect = effect };
+            }
+
+            context.Warn(context.NameOf(entity), problem, "running without the custom post effect");
+            return post.AnythingEnabled ? post : null;
+        }
+
+        return null;
     }
 
     private static RenderCamera ExtractCamera(ExtractionContext context, float aspectRatio)

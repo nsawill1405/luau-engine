@@ -79,6 +79,8 @@ public partial class MainWindowViewModel : IComponentFieldHost
     {
         RebuildComponentEditors();
         RemoveComponentCommand.NotifyCanExecuteChanged();
+        AddScriptComponentCommand.NotifyCanExecuteChanged();
+        AddPostProcessingComponentCommand.NotifyCanExecuteChanged();
         NotifyHierarchyCommands();
     }
 

@@ -9,7 +9,9 @@ internal static class AssetTypes
         [".png"] = AssetType.Texture,
         [".obj"] = AssetType.Mesh,
         [".wav"] = AssetType.Audio,
-        [".material"] = AssetType.Material
+        [".material"] = AssetType.Material,
+        [".shader"] = AssetType.Shader,
+        [".post"] = AssetType.PostEffect
     };
 
     internal static bool TryFromPath(string path, out AssetType type)

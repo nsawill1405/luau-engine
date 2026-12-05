@@ -21,6 +21,7 @@ public static partial class SceneRenderExtractor
     private const string MaterialKind = "material";
     private const string TextureKind = "texture";
     private const string SpriteKind = "sprite";
+    private const string ShaderKind = "shader";
 
     private static List<RenderItem> ExtractItems(ExtractionContext context)
     {
@@ -80,12 +81,16 @@ public static partial class SceneRenderExtractor
         }
 
         WorldPose pose = context.Poses[entity];
-        return new RenderItem(meshKey, mesh, pose.World, baseColor, material.TextureKey, material.Texture);
+        return new RenderItem(meshKey, mesh, pose.World, baseColor, material.TextureKey, material.Texture)
+        {
+            ShaderKey = material.ShaderKey,
+            Shader = material.Shader
+        };
     }
 
     private static MaterialChoice ResolveMaterial(ExtractionContext context, string objectName, string materialIdText)
     {
-        MaterialChoice fallback = new(DefaultBaseColor, null, null);
+        MaterialChoice fallback = new(DefaultBaseColor, null, null, null, null);
         if (string.IsNullOrWhiteSpace(materialIdText))
         {
             return fallback;
@@ -114,9 +119,29 @@ public static partial class SceneRenderExtractor
             context.Warn(objectName, problem, "using the default grey");
         }
 
+        object? shaderKey = null;
+        ShaderData? shader = null;
+        if (material.Shader is AssetId shaderAssetId)
+        {
+            bool shaderLoaded = context.Assets.TryLoad(
+                ShaderKind,
+                shaderAssetId,
+                out ShaderData loadedShader,
+                out string shaderProblem);
+            if (shaderLoaded)
+            {
+                shaderKey = shaderAssetId;
+                shader = loadedShader;
+            }
+            else
+            {
+                context.Warn(objectName, shaderProblem, "drawing with the engine lit pass");
+            }
+        }
+
         if (material.BaseTexture is not AssetId textureId)
         {
-            return new MaterialChoice(baseColor, null, null);
+            return new MaterialChoice(baseColor, null, null, shaderKey, shader);
         }
 
         bool textureLoaded = context.Assets.TryLoad(
@@ -127,10 +152,10 @@ public static partial class SceneRenderExtractor
         if (!textureLoaded)
         {
             context.Warn(objectName, textureProblem, "drawing without a texture");
-            return new MaterialChoice(baseColor, null, null);
+            return new MaterialChoice(baseColor, null, null, shaderKey, shader);
         }
 
-        return new MaterialChoice(baseColor, textureId, texture);
+        return new MaterialChoice(baseColor, textureId, texture, shaderKey, shader);
     }
 
     private static List<RenderSprite> ExtractSprites(ExtractionContext context)
@@ -187,5 +212,5 @@ public static partial class SceneRenderExtractor
         return isInvertible;
     }
 
-    private sealed record MaterialChoice(Vector4 BaseColor, object? TextureKey, TextureData? Texture);
+    private sealed record MaterialChoice(Vector4 BaseColor, object? TextureKey, TextureData? Texture, object? ShaderKey, ShaderData? Shader);
 }

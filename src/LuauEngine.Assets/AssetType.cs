@@ -7,5 +7,7 @@ public enum AssetType
     Texture,
     Mesh,
     Audio,
-    Material
+    Material,
+    Shader,
+    PostEffect
 }
