@@ -47,6 +47,8 @@ public static class SceneValidator
             }
 
             PhysicsComponentValidator.Validate(sceneObject);
+            Physics2DComponentValidator.Validate(sceneObject);
+            CameraComponentValidator.Validate(sceneObject);
         }
 
         foreach (var sceneObject in scene.Objects)

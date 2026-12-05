@@ -132,6 +132,55 @@ public sealed class McpComponentToolTests
     }
 
     [Fact]
+    public void AddComponentAdds2DColliderThenRigidbody()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "empty");
+
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "box_collider_2d");
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "rigidbody_2d");
+        string coinId = SceneObjectTools.AddObject(workspace.Root, ScenePath, "Coin", "empty").Id;
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, coinId, "circle_collider_2d");
+
+        SceneView saved = SceneQueryTools.ReadScene(workspace.Root, ScenePath);
+        BoxCollider2DView box = Assert.IsType<BoxCollider2DView>(saved.Objects[0].Components[1]);
+        Rigidbody2DView rigidbody = Assert.IsType<Rigidbody2DView>(saved.Objects[0].Components[2]);
+        CircleCollider2DView circle = Assert.IsType<CircleCollider2DView>(saved.Objects[1].Components[1]);
+        Assert.Equal(new[] { 1.0, 1.0 }, box.Size);
+        Assert.Equal(new[] { 0.0, 0.0 }, box.Offset);
+        Assert.Equal(0.4, box.Friction);
+        Assert.Equal("Dynamic", rigidbody.BodyType);
+        Assert.Equal(1.0, rigidbody.GravityScale);
+        Assert.Equal(0.5, circle.Radius);
+    }
+
+    [Fact]
+    public void AddComponentRejectsMixed2DAnd3DPhysics()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "empty");
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "box_collider");
+
+        McpException mixed = Assert.Throws<McpException>(
+            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "circle_collider_2d"));
+
+        Assert.Contains("mixes 2D and 3D physics", mixed.Message);
+    }
+
+    [Fact]
+    public void CameraViewShowsProjection()
+    {
+        using TempWorkspace workspace = new();
+        CreateSceneWithObject(workspace, "camera");
+
+        SceneObjectView saved = SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0];
+
+        CameraView camera = Assert.IsType<CameraView>(saved.Components[1]);
+        Assert.Equal("Perspective", camera.Projection);
+        Assert.Equal(5.0, camera.OrthographicSize);
+    }
+
+    [Fact]
     public void AddComponentRejectsInvalidPhysicsSetups()
     {
         using TempWorkspace workspace = new();

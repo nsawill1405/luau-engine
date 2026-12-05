@@ -36,7 +36,12 @@ public static class SceneViewBuilder
                 ToArray(transform.Position),
                 ToArray(transform.RotationDegrees),
                 ToArray(transform.Scale)),
-            CameraComponent camera => new CameraView(camera.FieldOfViewDegrees, camera.NearClip, camera.FarClip),
+            CameraComponent camera => new CameraView(
+                camera.FieldOfViewDegrees,
+                camera.NearClip,
+                camera.FarClip,
+                camera.Projection.ToString(),
+                camera.OrthographicSize),
             LightComponent light => new LightView(light.Kind.ToString(), light.Color, light.Intensity),
             MeshRendererComponent mesh => new MeshRendererView(mesh.MeshAssetId, mesh.MaterialAssetId),
             SpriteRendererComponent sprite => new SpriteRendererView(sprite.SpriteAssetId, sprite.SortingOrder),
@@ -46,6 +51,8 @@ public static class SceneViewBuilder
                 replication.AssignToJoiningPeer),
             RigidbodyComponent rigidbody => PhysicsViewBuilder.BuildRigidbody(rigidbody),
             ColliderComponent collider => PhysicsViewBuilder.BuildCollider(collider),
+            Rigidbody2DComponent rigidbody2D => Physics2DViewBuilder.BuildRigidbody(rigidbody2D),
+            Collider2DComponent collider2D => Physics2DViewBuilder.BuildCollider(collider2D),
             AudioSourceComponent audioSource => AudioViewBuilder.BuildSource(audioSource),
             AudioListenerComponent => new AudioListenerView(),
             _ => throw new InvalidOperationException(

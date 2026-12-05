@@ -156,6 +156,19 @@ public sealed class SceneNodeEditingTests
     }
 
     [Fact]
+    public void ComponentsDescribePhysics2DComponents()
+    {
+        SceneComponent rigidbody = SceneComponent.Describe(new Rigidbody2DComponent());
+        SceneComponent box = SceneComponent.Describe(new BoxCollider2DComponent());
+        SceneComponent circle = SceneComponent.Describe(new CircleCollider2DComponent());
+
+        Assert.Equal("Rigidbody 2D", rigidbody.Name);
+        Assert.Equal("Box Collider 2D", box.Name);
+        Assert.Equal("Circle Collider 2D", circle.Name);
+        Assert.All(new[] { rigidbody, box, circle }, component => Assert.Equal("Physics 2D", component.Category));
+    }
+
+    [Fact]
     public void ComponentsDescribeAudioComponents()
     {
         SceneComponent audioSource = SceneComponent.Describe(new AudioSourceComponent());

@@ -110,6 +110,9 @@ public static class SceneSerializer
             BoxColliderComponent boxCollider => WriteComponent("boxCollider", boxCollider),
             SphereColliderComponent sphereCollider => WriteComponent("sphereCollider", sphereCollider),
             CapsuleColliderComponent capsuleCollider => WriteComponent("capsuleCollider", capsuleCollider),
+            Rigidbody2DComponent rigidbody2D => WriteComponent("rigidbody2d", rigidbody2D),
+            BoxCollider2DComponent boxCollider2D => WriteComponent("boxCollider2d", boxCollider2D),
+            CircleCollider2DComponent circleCollider2D => WriteComponent("circleCollider2d", circleCollider2D),
             AudioSourceComponent audioSource => WriteComponent("audioSource", audioSource),
             AudioListenerComponent audioListener => WriteComponent("audioListener", audioListener),
             _ => throw new SceneSerializationException(
@@ -159,6 +162,9 @@ public static class SceneSerializer
             "boxCollider" => ReadComponent<BoxColliderComponent>(componentData),
             "sphereCollider" => ReadComponent<SphereColliderComponent>(componentData),
             "capsuleCollider" => ReadComponent<CapsuleColliderComponent>(componentData),
+            "rigidbody2d" => ReadComponent<Rigidbody2DComponent>(componentData),
+            "boxCollider2d" => ReadComponent<BoxCollider2DComponent>(componentData),
+            "circleCollider2d" => ReadComponent<CircleCollider2DComponent>(componentData),
             "audioSource" => ReadComponent<AudioSourceComponent>(componentData),
             "audioListener" => ReadComponent<AudioListenerComponent>(componentData),
             _ => throw new SceneSerializationException(

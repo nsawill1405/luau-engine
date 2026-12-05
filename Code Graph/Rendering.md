@@ -27,7 +27,7 @@ Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, t
 
 - Entities are read in id order, which is document order for a world built from a document. Names come from `NameComponent`, or `Entity <id>` for unnamed runtime entities.
 - World matrix = scale, then rotation (`Rotation.FromEulerDegrees`), then translation, then the `HierarchyComponent` parent chain. Parent cycles and missing parents throw `InvalidOperationException`. Zero-scale objects are skipped with a warning.
-- Camera: the override, else the first object with `CameraComponent`, else a default at (0, 4, -8) looking at the origin.
+- Camera: the override, else the first object with `CameraComponent`, else a default at (0, 4, -8) looking at the origin. A camera with `Projection = Orthographic` uses `RenderCamera.Orthographic` with a view height of `2 * OrthographicSize`, which is what 2D scenes use.
 - Meshes: a valid mesh asset id loads `MeshData`; empty, invalid or missing ids draw the built-in cube with a warning. Materials give base colour and texture; no material means #B8BEC6 grey.
 - Sprites: texture pixels / 100 = world size. A missing sprite draws a 1x1 magenta placeholder with a warning.
 - Lights: the first directional light, travelling along its world forward; extras warn. Point lights use world position and radius sqrt(intensity / 0.01), so falloff ends where intensity / distance² drops to 0.01. Ambient is a fixed 0.25 grey.

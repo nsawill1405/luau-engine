@@ -24,7 +24,7 @@ Early implementation. The Avalonia editor shell now has the main Studio-like lay
 
 The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. `LuauEngine.Rendering` now draws scenes offscreen: lit meshes, alpha-blended sprites, and an optional ground grid, shown in the editor viewport. `LuauEngine.Runtime` has keyboard and mouse input, named input actions, and a fixed-step game loop that drives physics and audio. Gameplay scripting and networked gameplay aren't wired up yet.
 
-`LuauEngine.Physics` adds 3D physics on BepuPhysics. Scenes can hold rigidbody, box, sphere, and capsule collider components. `PhysicsWorld` steps them against an ECS world, with collision layers, triggers, raycasts, and contact events. 2D physics is not started.
+`LuauEngine.Physics` adds 3D physics on BepuPhysics. Scenes can hold rigidbody, box, sphere, and capsule collider components. `PhysicsWorld` steps them against an ECS world, with collision layers, triggers, raycasts, and contact events. `PhysicsWorld2D` is a simpler deterministic engine for the world XY plane, with axis-aligned box and circle colliders, friction, bounciness, kinematic platforms, overlap queries, and the same layers and events. Cameras can be orthographic for 2D scenes.
 
 `LuauEngine.Audio` adds positional and non-positional playback through OpenAL Soft, with volume, pitch, looping, voice limiting, and scene audio source and listener components. Tests and validation use OpenAL Soft's silent null backend. Read [DESIGN.md](DESIGN.md) for the engine plan and [docs/validation/architecture-stack.md](docs/validation/architecture-stack.md) for validation evidence.
 
@@ -85,7 +85,7 @@ dotnet run --project tools/LuauEngine.RunScene -c Release -- \
 | `remove_object` | Removes an object and its descendants. |
 | `rename_object` | Renames an object. |
 | `set_transform` | Sets position, rotation in degrees, or scale. |
-| `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script`, `network_replication`, `rigidbody`, `box_collider`, `sphere_collider`, `capsule_collider`, `audio_source` or `audio_listener` component. |
+| `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script`, `network_replication`, `rigidbody`, `box_collider`, `sphere_collider`, `capsule_collider`, `rigidbody_2d`, `box_collider_2d`, `circle_collider_2d`, `audio_source` or `audio_listener` component. |
 | `render_editor` | Renders the editor to a PNG, optionally with a scene open, and returns the image. |
 | `render_scene` | Renders a scene through the engine renderer to a PNG and returns the image, backend, render time and placeholder warnings. |
 | `run_scene` | Runs a scene headlessly for a number of frames with physics, silent audio and an optional input script, then returns frame counts, object positions, failed systems and warnings, plus the final frame as a PNG when `outputPath` is given. |

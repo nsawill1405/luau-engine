@@ -8,7 +8,8 @@ public static class ComponentTypeNames
 {
     public const string Allowed =
         "camera, light, mesh, sprite, script, network_replication, " +
-        "rigidbody, box_collider, sphere_collider, capsule_collider, audio_source, audio_listener";
+        "rigidbody, box_collider, sphere_collider, capsule_collider, " +
+        "rigidbody_2d, box_collider_2d, circle_collider_2d, audio_source, audio_listener";
 
     public static EngineComponent Create(string typeName)
     {
@@ -24,6 +25,9 @@ public static class ComponentTypeNames
             "box_collider" => new BoxColliderComponent(),
             "sphere_collider" => new SphereColliderComponent(),
             "capsule_collider" => new CapsuleColliderComponent(),
+            "rigidbody_2d" => new Rigidbody2DComponent(),
+            "box_collider_2d" => new BoxCollider2DComponent(),
+            "circle_collider_2d" => new CircleCollider2DComponent(),
             "audio_source" => new AudioSourceComponent(),
             "audio_listener" => new AudioListenerComponent(),
             _ => throw new McpException("Unknown component type '" + typeName + "'. Use one of: " + Allowed + ".")
