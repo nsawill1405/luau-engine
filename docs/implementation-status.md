@@ -23,9 +23,17 @@ Target platform: macOS only for now. CI runs on `macos-latest`. Leave existing c
 - Sessions: `NetworkDisconnectReason` reports why a session ended (timeout, rejection, protocol mismatch, kick, host shutdown, local stop). The protocol version is checked in the connection request. Clients expose `State`, `LastDisconnectReason` and `RoundTripTimeMs`, `NetworkSettings` configures timeouts, and `TransformReplicationClient.IsSessionReady` turns true after the welcome and first manifest.
 - Editor scene model: the outliner and inspector edit a real `SceneDocument` through thin observable adapters (`SceneNode`, `TransformState`, `SceneComponent`). Save, Save As and Open go through `SceneSerializer`, with unsaved-changes tracking and a discard confirmation. Undo and redo restore serialized scene states (`SceneHistory`, 100 steps, edits to one field collapse into one step). The editor has platform shortcuts and asks before closing a window with unsaved changes.
 - Assets: `src/LuauEngine.Assets` gives every file under `assets/` a stable ID in a strict `.meta` sidecar. `AssetDatabase.Refresh` reports moves, orphans and ID conflicts, and `Load<T>` imports PNG textures, OBJ meshes, WAV audio, Luau scripts, materials and scenes, cached until the source changes. The editor's Assets panel and the MCP `list_assets` tool read the real project. `samples/starter` is a small example project.
-- Physics: `src/LuauEngine.Physics` wraps BepuPhysics 2.4.0 single-threaded behind `PhysicsWorld`. It covers rigidbody and box, sphere and capsule collider components, raycasts with layer masks, triggers, and contact events. 2D physics isn't started.
+- Physics: `src/LuauEngine.Physics` wraps BepuPhysics 2.4.0 single-threaded behind `PhysicsWorld`. It covers rigidbody and box, sphere and capsule collider components, raycasts with layer masks, triggers, contact events, and `FreezeRotation` for dynamic bodies. A separate deterministic 2D engine (`PhysicsWorld2D`) handles boxes, circles, raycasts, overlaps and triggers on the XY plane.
 - Audio: `src/LuauEngine.Audio` plays clips through OpenAL Soft with priority-based voice stealing, spatial sources and a listener. `AudioOutput.Silent` uses the null backend and fails closed. Tests and validation never play audible sound.
-- Rendering: `SceneRenderer` draws lit meshes, sprites and a grid offscreen on Metal. `SceneRenderExtractor` builds frames from a `SceneDocument` and its assets. The editor viewport shows the real scene, and `tools/LuauEngine.RenderScene` and the MCP `render_scene` tool write PNGs without a window.
+- Rendering: `SceneRenderer` draws lit meshes, sprites, a grid and a screen-space overlay (rectangles and text from the bundled Inter font) offscreen on Metal. Orthographic cameras cover 2D scenes. `SceneRenderExtractor` builds frames from a `SceneDocument` and its assets. The editor viewport shows the real scene, and `tools/LuauEngine.RenderScene` and the MCP `render_scene` tool write PNGs without a window.
+- Gameplay scripting: `ScriptComponent` scripts run `start`, `update`, `fixed_update`, `destroy` and contact/trigger callbacks against the sandboxed engine API (`transform`, `input` including mouse, `time`, `physics`, `physics2d`, `audio`, `scene`, `state`, `render`, `ui`, `net`, `log`). A failing script disables only its own instance. The call budget is measured in thread CPU time. Logs carry frame and fixed-step numbers.
+- HUD: scripts draw text and rectangles each `update` through `ui.color`, `ui.text` and `ui.rect` on a 1280x720 reference with nine anchors. Editor play mode, RunScene PNGs and the MCP `run_scene` summary all show it.
+- Play mode: `PlaySession` runs a throwaway copy of the scene with scripts, physics, audio, keyboard and mouse input. The editor document is never mutated, and editing is locked while playing.
+- Inspector: every component's fields are editable, validated against the whole scene before they land, and undoable. Components other than Transform can be removed, and objects can be reparented by dragging in the outliner.
+- Encrypted sessions (protocol 5): `NetworkSettings.JoinCode` turns on an ECDH P-256 handshake and AES-256-GCM per direction, with replay protection. A wrong code ends as `AuthenticationFailed`. `NatIntroducer` and `tools/LuauEngine.Introducer` provide NAT punch-through; real NATs are untested and there is no relay.
+- Host migration (protocol 6): eligible clients advertise a migration port. The host broadcasts a `MigrationPlan`, and `HostMigrator` hands the session to the next reachable member after `LeaveWithMigration` or a host timeout, keeping network ids, spawned entities and ownership.
+- Networked play (protocol 7): the editor's Host and Join start encrypted play sessions with a status chip. A `NetworkPlayerComponent` template spawns one player per peer. Input commands carry buttons, script shared state replicates, and `ScriptComponent.RunOn` picks scripts that also run on clients. Play sessions survive host migration in place.
+- Samples: Coin Run (`samples/coin-run`, 3D, with two-player co-op) and Sky Hop (`samples/sky-hop`, 2D), each with a headless playtest.
 - World convention: left-handed, Y up, +Z forward, +X right. Euler rotation applies Z, then X, then Y.
 - Engine MCP server: `tools/LuauEngine.Mcp`, registered in `.devin/mcp_config.json`. It reads and edits `.scene` files and renders the real editor window to PNG headlessly through `src/LuauEngine.Editor.Headless`.
 
@@ -37,7 +45,10 @@ Target platform: macOS only for now. CI runs on `macos-latest`. Leave existing c
 - `src/LuauEngine.Rendering` — narrow offscreen renderer abstraction and Veldrid implementation.
 - `src/LuauEngine.Scripting` — managed Luau VM wrapper around the native bridge.
 - `src/LuauEngine.Scene` — ECS world, scene document, components, validation, and JSON serialization.
-- `src/LuauEngine.Networking` — LiteNetLib transport and transform replication.
+- `src/LuauEngine.Networking` — LiteNetLib transport, encryption, replication and host migration.
+- `src/LuauEngine.Gameplay` — `PlaySession`, the script system and game-system adapters for physics, audio and networking.
+- `src/LuauEngine.Physics`, `src/LuauEngine.Audio`, `src/LuauEngine.Assets` — 3D/2D physics, audio and the asset database.
+- `tools/LuauEngine.RunScene`, `tools/LuauEngine.RenderScene`, `tools/LuauEngine.Mcp`, `tools/LuauEngine.Introducer` — headless runner, renderer, MCP server and NAT introducer.
 - `native/luau-bridge` — pinned Luau 0.749 native bridge.
 - `tools/LuauEngine.StackValidation` — executable architecture smoke tests.
 - `Code Graph` — current system map; keep it updated.
@@ -54,7 +65,7 @@ dotnet test LuauEngine.sln --configuration Release --no-build
 python3 ~/repos/agent-vault/tools/style_lint.py <changed-cs-files>
 ```
 
-Current test count before the next section: 385 passing tests.
+Current test count: 802 passing tests.
 
 Never verify UI by clicking, typing, or opening visible windows on William's machine; he works in the background. Use the headless UI tests (`[AvaloniaFact]` in the test project), the MCP `render_editor` tool, or `EditorSnapshotRenderer`.
 
@@ -67,21 +78,20 @@ If the machine only has a newer .NET runtime than net8.0, run the test and valid
 3. ✅ Integrate Luau scripting VM.
 4. ✅ Build Avalonia editor UI shell.
 5. ✅ Implement ECS scene model and serialization.
-6. ✅ Implement small co-op networking (encryption, NAT traversal and host migration deferred).
+6. ✅ Implement small co-op networking, including encryption, NAT punch-through and host migration.
 7. ✅ Implement assets, physics, audio, and scene rendering foundations.
-8. 🔨 Create playable 2D and 3D vertical slices — next.
+8. ✅ Create playable 2D and 3D vertical slices.
 9. ✅ Migrate the editor’s temporary `SceneNode` document onto `LuauEngine.Scene`.
 
-## Immediate next section: playable vertical slices
+## What's left
 
-Scripting, input, 2D physics and editor play mode are merged. What remains is the slices themselves:
+The roadmap is done. Open edges, in rough priority order:
 
-1. ✅ Gameplay scripting: `ScriptComponent` scripts run `start`, `update(dt)`, `fixed_update(dt)` and physics callbacks against the sandboxed engine API (`transform`, `input`, `time`, `physics`, `physics2d`, `audio`, `scene`, `state`, `render`, `log`).
-2. ✅ Input: keyboard and mouse state with named actions and axes, tunneled into play mode from the editor window.
-3. ✅ Play mode: the editor runs a copy of the scene through `PlaySession` (fixed-step scripts and physics, rendering, audio) and throws it away on stop; the document is never mutated.
-4. ✅ Coin Run 3D sample in `samples/coin-run` and Sky Hop 2D platformer in `samples/sky-hop`, each with a headless playtest.
-
-Known follow-ups: OBJ files exported from right-handed tools may need an X flip on import, as Unity does. The starter scene's camera and sun have zero rotation, so the render looks flat. The editor camera has no orbit controls yet. The network chip has no live session behind it.
+- NAT traversal is only tested on loopback. Symmetric NATs will often fail to punch, and there is no relay fallback.
+- Host migration needs the successor to be directly reachable, so sessions that joined through the introducer can't migrate. Script instance variables restart on the new host; only shared state, transforms, ownership and spawned entities carry over. The member token travels unencrypted in the connection request.
+- Clients only run `RunOn = Everyone` scripts and have no physics, so their own player moves at round-trip latency (no prediction for script-driven movement).
+- Loopback network tests use fixed ports, so running two full suites at once on one machine can make them flaky.
+- `CollidesWith` is edited as a plain number. Reparenting only appends as the last child.
 
 ## Important invariants
 
@@ -96,7 +106,7 @@ Known follow-ups: OBJ files exported from right-handed tools may need an X flip 
 
 ## Editor notes
 
-The editor is backed by `SceneDocument`. The "Main Scene" root node is display-only and never saved. Object kinds come from components (`SceneNodeKinds`). Still missing: component removal, drag-and-drop reparenting, and editing component fields other than the transform.
+The editor is backed by `SceneDocument`. The "Main Scene" root node is display-only and never saved. Object kinds come from components (`SceneNodeKinds`). Component fields, component removal and drag-and-drop reparenting are editable from the inspector and outliner; see Code Graph/Editor Shell.md.
 
 ## Validation notes
 
