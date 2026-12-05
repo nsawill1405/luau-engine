@@ -99,13 +99,13 @@ public sealed partial class SceneRenderer : IDisposable
 
     // fits an orthographic camera looking along the sun around everything the frame draws, so the
     // depth pass covers the whole scene; the extent never collapses for tiny or empty scenes
-    private static RenderCamera? FitShadowCamera(IReadOnlyList<RenderItem> items, DirectionalLight? sun, out float shadowTexelSize)
+    private static RenderCamera? FitShadowCamera(
+        IReadOnlyList<RenderItem> items,
+        DirectionalLight? sun,
+        out float shadowTexelSize)
     {
         shadowTexelSize = 0f;
-        // shadows are off until the metal multi-texture binding in the lit shader is resolved:
-        // the depth pass renders correctly but sampling it alongside the base texture misbehaves
-        const bool shadowsEnabled = false;
-        if (!shadowsEnabled || sun is null || items.Count == 0)
+        if (sun is null || items.Count == 0)
         {
             return null;
         }
@@ -143,9 +143,15 @@ public sealed partial class SceneRenderer : IDisposable
         ArgumentNullException.ThrowIfNull(request);
 
         RenderCamera? shadowCamera = FitShadowCamera(request.Items, request.Lights.Sun, out float shadowTexelSize);
-        DrawUniforms frame = DrawUniformsBuilder.BuildFrame(request.Camera, request.Lights, _clipCorrection, shadowCamera, shadowTexelSize);
+        DrawUniforms frame = DrawUniformsBuilder.BuildFrame(
+            request.Camera,
+            request.Lights,
+            _clipCorrection,
+            shadowCamera,
+            shadowTexelSize);
         List<RenderSprite> sortedSprites = SpriteOrder.BackToFront(request.Sprites, request.Camera.Position);
         List<DrawUniforms> draws = BuildDrawUniforms(frame, request.Items, sortedSprites);
+        int gridDrawIndex = draws.Count - 1;
         OverlayPackResult overlayPack = OverlayPacker.Pack(request.Overlay);
         Matrix4x4 pixelProjection = Matrix4x4.CreateOrthographicOffCenter(
             0f,
@@ -164,6 +170,7 @@ public sealed partial class SceneRenderer : IDisposable
             draws.Add(slot);
         }
 
+        int firstOverlaySlot = draws.Count - overlayPack.Spans.Count;
         int shadowSlotBase = draws.Count;
         if (shadowCamera is not null)
         {
@@ -181,7 +188,6 @@ public sealed partial class SceneRenderer : IDisposable
         List<PreparedDraw> prepared = PrepareDraws(request.Items, sortedSprites);
         PrepareOverlayTextures(overlayPack);
         int itemCount = request.Items.Count;
-        int firstOverlaySlot = draws.Count - overlayPack.Spans.Count;
 
         // the depth pass submits on its own: switching framebuffers mid-list interacts badly
         // with deferred clears on metal, and the extra submit costs next to nothing
@@ -190,7 +196,14 @@ public sealed partial class SceneRenderer : IDisposable
             _commands.Begin();
             _commands.SetFramebuffer(_shadowMap.Framebuffer);
             _commands.ClearDepthStencil(1f);
-            RecordDraws(prepared, 0, request.Items.Count, _pipelines.Shadow, null, uniformSlotBase: shadowSlotBase, bindTexture: false);
+            RecordDraws(
+                prepared,
+                0,
+                request.Items.Count,
+                _pipelines.Shadow,
+                null,
+                uniformSlotBase: shadowSlotBase,
+                bindTexture: false);
             _commands.End();
             _device.SubmitCommands(_commands);
         }
@@ -200,12 +213,12 @@ public sealed partial class SceneRenderer : IDisposable
         RgbaFloat clearColor = new(request.ClearColor);
         _commands.ClearColorTarget(0, clearColor);
         _commands.ClearDepthStencil(1f);
-        RecordSky(gridDrawIndex: draws.Count - 1);
+        RecordSky(gridDrawIndex);
         // veldrid requires every layout in the pipeline bound even when the shader never samples it
         RecordDraws(prepared, 0, itemCount, _pipelines.Lit, _shadowMap.TextureSet);
         if (request.DrawGrid)
         {
-            RecordGrid(gridDrawIndex: draws.Count - 1);
+            RecordGrid(gridDrawIndex);
         }
 
         RecordDraws(prepared, itemCount, sortedSprites.Count, _pipelines.Sprite, null);

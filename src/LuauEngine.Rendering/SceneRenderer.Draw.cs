@@ -118,7 +118,14 @@ public sealed partial class SceneRenderer
         _overlayVertexCapacity = capacity;
     }
 
-    private void RecordDraws(IReadOnlyList<PreparedDraw> draws, int firstDrawIndex, int drawCount, Pipeline pipeline, ResourceSet? shadowSet, int uniformSlotBase = -1, bool bindTexture = true)
+    private void RecordDraws(
+        IReadOnlyList<PreparedDraw> draws,
+        int firstDrawIndex,
+        int drawCount,
+        Pipeline pipeline,
+        ResourceSet? shadowSet,
+        int uniformSlotBase = -1,
+        bool bindTexture = true)
     {
         if (drawCount == 0)
         {

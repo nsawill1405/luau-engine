@@ -38,39 +38,10 @@ const float MinimumDistanceSquared = 0.01;
 const float SpecularShininess = 32.0;
 const float SpecularStrength = 0.35;
 
-// the shadow map holds fragment depth in its red channel, written by the sun's depth pass;
-// pcf averages a 3x3 neighbourhood so edges come out soft instead of stair-stepped
-float ShadowAmount(vec3 worldPosition, vec3 normal, vec3 sunDirection)
-{
-    vec4 lightClip = LightProjection * LightView * vec4(worldPosition, 1.0);
-    if (lightClip.w <= 0.0)
-    {
-        return 1.0;
-    }
-
-    vec3 ndc = lightClip.xyz / lightClip.w;
-    if (abs(ndc.x) > 1.0 || abs(ndc.y) > 1.0 || ndc.z < 0.0 || ndc.z > 1.0)
-    {
-        return 1.0;
-    }
-
-    vec2 uv = vec2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
-    float facing = max(dot(normal, -sunDirection), 0.0);
-    float bias = max(0.0015 * (1.0 - facing), 0.0004);
-    float texel = 1.0 / 2048.0;
-    float lit = 0.0;
-    for (int x = -1; x <= 1; x++)
-    {
-        for (int y = -1; y <= 1; y++)
-        {
-            vec2 offset = vec2(float(x), float(y)) * texel;
-            float stored = texture(sampler2D(ShadowTexture, ShadowSampler), uv + offset).r;
-            lit += (ndc.z - bias <= stored) ? 1.0 : 0.0;
-        }
-    }
-
-    return lit / 9.0;
-}
+// metal numbers textures by where they first appear in the spirv module, and function
+// bodies sit ahead of main there, so ShadowAmount is defined after main on purpose:
+// the base texture stays texture(0), matching the order veldrid binds the sets in
+float ShadowAmount(vec3 worldPosition, vec3 normal, vec3 sunDirection);
 
 void main()
 {
@@ -113,4 +84,38 @@ void main()
 
     vec3 litSurface = surface.rgb * light + specular * surface.rgb;
     OutColor = vec4(min(litSurface, vec3(1.0)), surface.a);
+}
+
+// the shadow map holds fragment depth in its red channel, written by the sun's depth pass;
+// pcf averages a 3x3 neighbourhood so edges come out soft instead of stair-stepped
+float ShadowAmount(vec3 worldPosition, vec3 normal, vec3 sunDirection)
+{
+    vec4 lightClip = LightProjection * LightView * vec4(worldPosition, 1.0);
+    if (lightClip.w <= 0.0)
+    {
+        return 1.0;
+    }
+
+    vec3 ndc = lightClip.xyz / lightClip.w;
+    if (abs(ndc.x) > 1.0 || abs(ndc.y) > 1.0 || ndc.z < 0.0 || ndc.z > 1.0)
+    {
+        return 1.0;
+    }
+
+    vec2 uv = vec2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
+    float facing = max(dot(normal, -sunDirection), 0.0);
+    float bias = max(0.0015 * (1.0 - facing), 0.0004);
+    float texel = 1.0 / 2048.0;
+    float lit = 0.0;
+    for (int x = -1; x <= 1; x++)
+    {
+        for (int y = -1; y <= 1; y++)
+        {
+            vec2 offset = vec2(float(x), float(y)) * texel;
+            float stored = texture(sampler2D(ShadowTexture, ShadowSampler), uv + offset).r;
+            lit += (ndc.z - bias <= stored) ? 1.0 : 0.0;
+        }
+    }
+
+    return lit / 9.0;
 }

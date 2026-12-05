@@ -73,9 +73,7 @@ internal sealed class PipelineSet : IDisposable
             DepthStencilStateDescription.Disabled,
             RasterizerStateDescription.CullNone,
             PrimitiveTopology.TriangleList);
-        OutputDescription shadowOutput = new(
-            new OutputAttachmentDescription(DepthFormat),
-            new OutputAttachmentDescription(ColorFormat));
+        OutputDescription shadowOutput = new(new OutputAttachmentDescription(DepthFormat));
         Shadow = CreatePipeline(
             factory,
             "shadow",

@@ -1,8 +1,6 @@
 #version 450
 
-layout(location = 0) out vec4 OutColor;
-
+// depth-only pass: no color output, the depth attachment is the whole point
 void main()
 {
-    OutColor = vec4(gl_FragCoord.z, 0.0, 0.0, 1.0);
 }
