@@ -256,6 +256,92 @@
       <Setter Property="MinHeight" Value="22" />
       <Setter Property="Padding" Value="4,0" />
     </Style>
+    <Style Selector="ToggleButton.layerMask">
+      <Setter Property="MinHeight" Value="22" />
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{StaticResource EditorInputBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource EditorBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource EditorTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.layerMask:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource EditorInputBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ButtonBorderHoverBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource EditorTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.layerMask:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource EditorAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource EditorAccentBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource EditorTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.layerMask Path.layerMaskChevron">
+      <Setter Property="Stroke" Value="{StaticResource EditorTextMutedBrush}" />
+      <Setter Property="StrokeThickness" Value="1.3" />
+    </Style>
+    <Style Selector="ToggleButton.layerMask:checked Path.layerMaskChevron">
+      <Setter Property="Stroke" Value="{StaticResource EditorAccentBrush}" />
+      <Setter Property="RenderTransform" Value="rotate(180deg)" />
+    </Style>
+    <Style Selector="Border.layerMaskPanel">
+      <Setter Property="Margin" Value="0,3,0,2" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{StaticResource EditorPanelBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource EditorBorderSoftBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.layerMaskAction">
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="Padding" Value="7,0" />
+      <Setter Property="Margin" Value="3,0,0,0" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <!-- a compact check box for the 32-layer grid; the Fluent one reserves a 32px row and 120px width -->
+    <Style Selector="CheckBox.layer">
+      <Setter Property="MinHeight" Value="18" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{StaticResource EditorTextMutedBrush}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+            <Border x:Name="LayerBox"
+                    Width="12"
+                    Height="12"
+                    CornerRadius="3"
+                    BorderThickness="1"
+                    BorderBrush="{StaticResource EditorBorderBrush}"
+                    Background="{StaticResource EditorInputBrush}"
+                    VerticalAlignment="Center">
+              <Path x:Name="LayerGlyph"
+                    Data="M 2 5.5 L 4.5 8 L 9 3"
+                    Stroke="#061018"
+                    StrokeThickness="1.6"
+                    IsVisible="False" />
+            </Border>
+            <ContentPresenter Grid.Column="1"
+                              Content="{TemplateBinding Content}"
+                              Margin="5,0,0,0"
+                              VerticalAlignment="Center" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="CheckBox.layer:pointerover /template/ Border#LayerBox">
+      <Setter Property="BorderBrush" Value="{StaticResource ButtonBorderHoverBrush}" />
+    </Style>
+    <Style Selector="CheckBox.layer:checked">
+      <Setter Property="Foreground" Value="{StaticResource EditorTextBrush}" />
+    </Style>
+    <Style Selector="CheckBox.layer:checked /template/ Border#LayerBox">
+      <Setter Property="Background" Value="{StaticResource EditorAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource EditorAccentBrush}" />
+    </Style>
+    <Style Selector="CheckBox.layer:checked /template/ Path#LayerGlyph">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
     <Style Selector="Button.removeComponent">
       <Setter Property="MinHeight" Value="20" />
       <Setter Property="Padding" Value="6,0" />

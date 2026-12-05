@@ -2,9 +2,35 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:converters="using:LuauEngine.Editor.Converters"
                     xmlns:models="using:LuauEngine.Editor.Core.Models"
+                    xmlns:sys="using:System"
                     xmlns:views="using:LuauEngine.Editor.Views"
                     xmlns:vm="using:LuauEngine.Editor.Core.ViewModels">
   <converters:HexColorBrushConverter x:Key="HexColorBrushConverter" />
+
+  <!-- shown under a layer mask row, across both columns, while its summary button is toggled open -->
+  <DataTemplate x:Key="LayerMaskPanel" DataType="vm:LayerMaskEditorViewModel">
+    <Border Classes="layerMaskPanel">
+      <StackPanel Spacing="2">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBlock Classes="muted" Text="Layers" FontSize="11" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="layerMaskAction" Content="All" Command="{Binding SelectAllCommand}" />
+          <Button Grid.Column="2" Classes="layerMaskAction" Content="None" Command="{Binding SelectNoneCommand}" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Layers}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:LayerToggleViewModel">
+              <CheckBox Classes="layer" Content="{Binding Label}" IsChecked="{Binding IsChecked, Mode=TwoWay}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </DataTemplate>
 
   <views:ComponentFieldTemplateSelector x:Key="ComponentFieldEditor">
     <DataTemplate x:Key="Number" DataType="vm:ComponentFieldViewModel">
@@ -34,6 +60,39 @@
                 HorizontalAlignment="Stretch"
                 ItemsSource="{Binding Options}"
                 SelectedItem="{Binding SelectedOption, Mode=TwoWay}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="Layer" DataType="vm:ComponentFieldViewModel">
+      <ComboBox Classes="field"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{Binding Options}"
+                SelectedItem="{Binding SelectedOption, Mode=TwoWay}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate DataType="sys:Int32">
+            <TextBlock Text="{Binding StringFormat='Layer {0}'}" FontSize="11" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </DataTemplate>
+
+    <DataTemplate x:Key="LayerMask" DataType="vm:ComponentFieldViewModel">
+      <ToggleButton Classes="layerMask"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    IsChecked="{Binding MaskEditor.IsExpanded, Mode=TwoWay}"
+                    ToolTip.Tip="{Binding MaskEditor.Summary}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding MaskEditor.Summary}"
+                     FontSize="11"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <Path Grid.Column="1"
+                Classes="layerMaskChevron"
+                Data="M 0 0 L 4 4 L 8 0"
+                Margin="6,0,0,0"
+                VerticalAlignment="Center" />
+        </Grid>
+      </ToggleButton>
     </DataTemplate>
 
     <DataTemplate x:Key="Vector2" DataType="vm:ComponentFieldViewModel">

@@ -56,6 +56,23 @@ public sealed class EditorShortcutRouterTests
         Assert.Same(viewModel.UndoCommand, undoInside);
     }
 
+    [Fact]
+    public void AltArrowsMoveTheSelectionOnlyOutsideTextInput()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        EditorShortcutRouter router = new(new EditorShortcuts(KeyModifiers.Meta));
+
+        KeyEventArgs altUp = CreateKeyEvent(Key.Up, KeyModifiers.Alt);
+        KeyEventArgs altDown = CreateKeyEvent(Key.Down, KeyModifiers.Alt);
+        KeyEventArgs plainUp = CreateKeyEvent(Key.Up, KeyModifiers.None);
+
+        Assert.Same(viewModel.MoveSelectionUpCommand, router.ResolveBeforeFocusedControl(altUp, viewModel, false));
+        Assert.Same(viewModel.MoveSelectionDownCommand, router.ResolveBeforeFocusedControl(altDown, viewModel, false));
+        Assert.Null(router.ResolveBeforeFocusedControl(altUp, viewModel, true));
+        Assert.Null(router.ResolveBeforeFocusedControl(plainUp, viewModel, false));
+        Assert.Null(router.Resolve(altUp, viewModel, false));
+    }
+
     private static ICommand? Resolve(
         EditorShortcutRouter router,
         MainWindowViewModel viewModel,

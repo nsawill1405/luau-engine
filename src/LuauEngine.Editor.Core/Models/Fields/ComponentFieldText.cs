@@ -21,8 +21,36 @@ public static class ComponentFieldText
             ComponentFieldKind.Text => (string)value,
             ComponentFieldKind.Color => (string)value,
             ComponentFieldKind.AssetReference => (string)value,
+            ComponentFieldKind.Layer => ((int)value).ToString(CultureInfo.InvariantCulture),
+            ComponentFieldKind.LayerMask => FormatLayerMask((uint)value),
             _ => string.Empty
         };
+    }
+
+    // "Everything", "Nothing", or the included layer numbers such as "0, 1, 4"
+    public static string FormatLayerMask(uint mask)
+    {
+        if (mask == uint.MaxValue)
+        {
+            return "Everything";
+        }
+
+        if (mask == 0)
+        {
+            return "Nothing";
+        }
+
+        List<string> layers = new();
+        for (int layer = 0; layer <= ColliderComponent.MaximumLayer; layer += 1)
+        {
+            uint bit = 1u << layer;
+            if ((mask & bit) != 0)
+            {
+                layers.Add(layer.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+
+        return string.Join(", ", layers);
     }
 
     public static string FormatAxis(object value, int axis)

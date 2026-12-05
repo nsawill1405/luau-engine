@@ -25,6 +25,10 @@ public sealed class ComponentFieldViewModel : ObservableObject
         Field = field;
         this.host = host;
         AssetOptions = LoadAssetOptions();
+        if (field.Kind == ComponentFieldKind.LayerMask)
+        {
+            MaskEditor = new LayerMaskEditorViewModel(this);
+        }
     }
 
     public SceneNode Node { get; }
@@ -43,6 +47,9 @@ public sealed class ComponentFieldViewModel : ObservableObject
 
     public bool HasAssetOptions => AssetOptions.Count > 0;
 
+    // only set for layer mask fields
+    public LayerMaskEditorViewModel? MaskEditor { get; }
+
     public string Text
     {
         get => ComponentFieldText.Format(Field.Kind, Field.Read());
@@ -57,7 +64,11 @@ public sealed class ComponentFieldViewModel : ObservableObject
 
     public object? SelectedOption
     {
-        get => Field.Kind == ComponentFieldKind.Enum ? Field.Read() : null;
+        get
+        {
+            bool hasOptions = Field.Kind == ComponentFieldKind.Enum || Field.Kind == ComponentFieldKind.Layer;
+            return hasOptions ? Field.Read() : null;
+        }
         set
         {
             if (value is null)
@@ -127,6 +138,12 @@ public sealed class ComponentFieldViewModel : ObservableObject
         OnPropertyChanged(nameof(XText));
         OnPropertyChanged(nameof(YText));
         OnPropertyChanged(nameof(ZText));
+        MaskEditor?.Refresh();
+    }
+
+    internal void SubmitValue(object value)
+    {
+        Submit(value);
     }
 
     private void SubmitText(string? text)

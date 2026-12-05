@@ -8,7 +8,8 @@ using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Views;
 
-// dragging an outliner row onto another row reparents it; dropping onto "Main Scene" makes it top level
+// dragging an outliner row onto the top or bottom quarter of another row inserts it before or after that row,
+// onto the middle of a row reparents it as the last child, and onto "Main Scene" makes it top level
 public partial class HierarchyPanel : UserControl
 {
     // the payload is the dragged object's id, resolved back to its node on drop
@@ -27,6 +28,7 @@ public partial class HierarchyPanel : UserControl
         OutlinerTree.AddHandler(PointerMovedEvent, OnTreePointerMoved, RoutingStrategies.Tunnel);
         OutlinerTree.AddHandler(PointerReleasedEvent, OnTreePointerReleased, RoutingStrategies.Tunnel);
         OutlinerTree.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
+        OutlinerTree.AddHandler(DragDrop.DragLeaveEvent, OnTreeDragLeave);
         OutlinerTree.AddHandler(DragDrop.DropEvent, OnTreeDrop);
     }
 
@@ -78,28 +80,41 @@ public partial class HierarchyPanel : UserControl
 
     private void OnTreeDragOver(object? sender, DragEventArgs e)
     {
-        SceneNode? draggedNode = FindDraggedNode(e);
-        SceneNode? targetNode = FindNode(e.Source);
-        bool canDrop = draggedNode is not null && targetNode is not null && !ReferenceEquals(draggedNode, targetNode);
-        e.DragEffects = canDrop ? DragDropEffects.Move : DragDropEffects.None;
+        OutlinerDropTarget? target = FindDropTarget(e);
+        if (target is null)
+        {
+            HideDropIndicator();
+            e.DragEffects = DragDropEffects.None;
+        }
+        else
+        {
+            ShowDropIndicator(target);
+            e.DragEffects = DragDropEffects.Move;
+        }
+
         e.Handled = true;
+    }
+
+    private void OnTreeDragLeave(object? sender, DragEventArgs e)
+    {
+        HideDropIndicator();
     }
 
     private void OnTreeDrop(object? sender, DragEventArgs e)
     {
+        HideDropIndicator();
         if (DataContext is not MainWindowViewModel viewModel)
         {
             return;
         }
 
-        SceneNode? draggedNode = FindDraggedNode(e);
-        SceneNode? targetNode = FindNode(e.Source);
-        if (draggedNode is null || targetNode is null)
+        OutlinerDropTarget? target = FindDropTarget(e);
+        if (target is null)
         {
             return;
         }
 
-        viewModel.ReparentNode(draggedNode, targetNode);
+        viewModel.DropNode(target.DraggedNode, target.TargetNode, target.Zone);
         e.Handled = true;
     }
 
