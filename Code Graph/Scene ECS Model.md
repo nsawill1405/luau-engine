@@ -1,0 +1,22 @@
+---
+title: Scene ECS Model
+type: code-node
+project: Luau Engine
+tags:
+  - code-graph
+  - luau-engine
+---
+
+# Scene ECS Model
+
+`LuauEngine.Scene` is the engine-owned scene and ECS foundation. `SceneDocument` stores ordered scene objects with stable `SceneObjectId` values, parent references, names, and typed component data. `SceneSerializer` writes human-readable JSON and rejects unknown component types, unsupported component versions, unknown fields, duplicate IDs, missing parents, and parent cycles.
+
+`EcsWorld` creates integer runtime `Entity` values and stores typed `EngineComponent` instances by component type. `SceneWorldFactory` instantiates a document into a world, generates `NameComponent` and `HierarchyComponent`, and clones serialized components so runtime mutation does not edit the scene document.
+
+The current model is deliberately small. It supports transform, camera, light, mesh renderer, sprite renderer, and script asset reference components. Systems, prefab instances, editor-only nodes, network IDs, rigid bodies, colliders, and serialized script fields are still follow-up work.
+
+## Links
+
+- Replaces the temporary document role currently held by [[Scene Document Model]] once the editor is migrated.
+- Will provide component state to [[Luau Scripting]].
+- Will instantiate entities rendered through [[Runtime Rendering Spike]].

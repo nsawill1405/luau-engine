@@ -1,0 +1,67 @@
+namespace LuauEngine.Scene;
+
+public static class SceneValidator
+{
+    public static void Validate(SceneDocument scene)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+
+        var ids = new HashSet<SceneObjectId>();
+        foreach (var sceneObject in scene.Objects)
+        {
+            if (!ids.Add(sceneObject.Id))
+            {
+                throw new SceneSerializationException($"Duplicate scene object ID '{sceneObject.Id.Value}'.");
+            }
+
+            if (string.IsNullOrWhiteSpace(sceneObject.Name))
+            {
+                throw new SceneSerializationException("Scene object names cannot be empty.");
+            }
+
+            if (sceneObject.ParentId == sceneObject.Id)
+            {
+                throw new SceneSerializationException($"Scene object '{sceneObject.Name}' cannot parent itself.");
+            }
+
+            var componentTypes = new HashSet<Type>();
+            foreach (var component in sceneObject.Components)
+            {
+                if (!componentTypes.Add(component.GetType()))
+                {
+                    throw new SceneSerializationException(
+                        $"Scene object '{sceneObject.Name}' has duplicate component {component.GetType().Name}.");
+                }
+
+                if (component is NameComponent || component is HierarchyComponent)
+                {
+                    throw new SceneSerializationException(
+                        $"{component.GetType().Name} is runtime-generated and cannot be serialized in scene objects.");
+                }
+            }
+        }
+
+        foreach (var sceneObject in scene.Objects)
+        {
+            if (sceneObject.ParentId != null && !ids.Contains(sceneObject.ParentId.Value))
+            {
+                throw new SceneSerializationException(
+                    $"Scene object '{sceneObject.Name}' references missing parent " +
+                    $"'{sceneObject.ParentId.Value.Value}'.");
+            }
+
+            var seen = new HashSet<SceneObjectId>();
+            var current = sceneObject.ParentId;
+            while (current != null)
+            {
+                if (!seen.Add(current.Value))
+                {
+                    throw new SceneSerializationException(
+                        $"Scene object '{sceneObject.Name}' has a cyclic parent hierarchy.");
+                }
+
+                current = scene.FindObject(current.Value)?.ParentId;
+            }
+        }
+    }
+}
