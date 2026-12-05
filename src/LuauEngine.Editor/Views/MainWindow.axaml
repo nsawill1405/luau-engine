@@ -58,7 +58,7 @@
                      TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
             <Button Content="Cancel" Command="{Binding CancelDiscardCommand}" />
-            <Button Classes="danger" Content="Discard" Command="{Binding ConfirmDiscardCommand}" />
+            <Button Classes="danger" Content="{Binding DiscardButtonText}" Command="{Binding ConfirmDiscardCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>

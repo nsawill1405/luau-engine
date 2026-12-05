@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using LuauEngine.Editor.Input;
 
 namespace LuauEngine.Editor.Views;
 
@@ -7,5 +8,19 @@ public partial class EditorMenuBar : UserControl
     public EditorMenuBar()
     {
         InitializeComponent();
+        ShowShortcutGestures(EditorShortcuts.ForCurrentPlatform());
+    }
+
+    // input gestures on menu items are display only, MainWindow routes the actual keys
+    private void ShowShortcutGestures(EditorShortcuts shortcuts)
+    {
+        NewSceneItem.InputGesture = shortcuts.NewScene;
+        OpenSceneItem.InputGesture = shortcuts.OpenScene;
+        SaveSceneItem.InputGesture = shortcuts.SaveScene;
+        SaveSceneAsItem.InputGesture = shortcuts.SaveSceneAs;
+        UndoItem.InputGesture = shortcuts.Undo[0];
+        RedoItem.InputGesture = shortcuts.Redo[0];
+        DuplicateItem.InputGesture = shortcuts.Duplicate;
+        DeleteItem.InputGesture = shortcuts.Delete[0];
     }
 }

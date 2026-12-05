@@ -63,6 +63,9 @@ public partial class MainWindowViewModel : ObservableObject
         FilteredAssets = new ObservableCollection<AssetItem>();
         allAssets = CreateStarterAssets();
         Document = StarterSceneFactory.Create();
+        history = new SceneHistory();
+        history.Changed += OnHistoryChanged;
+        savedSceneJson = SceneSerializer.Serialize(Document);
         RebuildSceneNodes();
         UpdateFilteredAssets();
         console.Info("Editor shell initialized.");
@@ -151,18 +154,6 @@ public partial class MainWindowViewModel : ObservableObject
     {
         ActiveTool = tool;
         StatusText = tool + " tool active";
-    }
-
-    [RelayCommand]
-    private void Undo()
-    {
-        LogWarning("Undo is not implemented yet.");
-    }
-
-    [RelayCommand]
-    private void Redo()
-    {
-        LogWarning("Redo is not implemented yet.");
     }
 
     [RelayCommand]

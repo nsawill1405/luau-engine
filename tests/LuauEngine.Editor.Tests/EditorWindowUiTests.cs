@@ -76,7 +76,7 @@ public sealed class EditorWindowUiTests
         Assert.Equal("Renamed Camera", camera.RequireSceneObject().Name);
         Assert.True(viewModel.IsDirty);
         Assert.EndsWith(" •", window.Title);
-        window.Close();
+        HeadlessEditorWindow.CloseDiscardingChanges(window);
     }
 
     private static List<string> ReadTexts(TreeViewItem item)

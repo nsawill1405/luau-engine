@@ -63,6 +63,8 @@ public static class EditorWindowCapture
         }
         finally
         {
+            // detaching the view model skips the unsaved-changes prompt for this throwaway capture
+            window.DataContext = null;
             window.Close();
         }
     }

@@ -27,6 +27,7 @@ public partial class MainWindowViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDiscardConfirmationVisible))]
+    [NotifyPropertyChangedFor(nameof(DiscardButtonText))]
     private PendingSceneAction pendingSceneAction = PendingSceneAction.None;
 
     public bool IsDiscardConfirmationVisible => PendingSceneAction != PendingSceneAction.None;
@@ -76,6 +77,12 @@ public partial class MainWindowViewModel
         if (confirmedAction == PendingSceneAction.OpenScene)
         {
             await PickAndOpenSceneAsync();
+            return;
+        }
+
+        if (confirmedAction == PendingSceneAction.CloseWindow)
+        {
+            ConfirmClose();
         }
     }
 
@@ -120,7 +127,7 @@ public partial class MainWindowViewModel
         Document = StarterSceneFactory.Create();
         RebuildSceneNodes();
         SetScenePath(null);
-        IsDirty = false;
+        ResetHistory();
         LogInfo("Started a new scene.");
     }
 
@@ -138,11 +145,12 @@ public partial class MainWindowViewModel
             return;
         }
 
+        string loadedJson = SceneSerializer.Serialize(loadedDocument);
         int addedTransformCount = AddMissingTransforms(loadedDocument);
         Document = loadedDocument;
         RebuildSceneNodes();
         SetScenePath(path);
-        IsDirty = addedTransformCount > 0;
+        ResetHistory(loadedJson);
         LogInfo("Opened scene '" + path + "'.");
         if (addedTransformCount > 0)
         {
@@ -198,7 +206,7 @@ public partial class MainWindowViewModel
         }
 
         SetScenePath(path);
-        IsDirty = false;
+        MarkSaved(json);
         LogInfo("Saved scene '" + path + "'.");
     }
 
