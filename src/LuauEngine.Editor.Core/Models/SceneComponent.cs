@@ -35,6 +35,9 @@ public sealed class SceneComponent
             BoxColliderComponent => new SceneComponent("Box Collider", "Physics", component),
             SphereColliderComponent => new SceneComponent("Sphere Collider", "Physics", component),
             CapsuleColliderComponent => new SceneComponent("Capsule Collider", "Physics", component),
+            Rigidbody2DComponent => new SceneComponent("Rigidbody 2D", "Physics 2D", component),
+            BoxCollider2DComponent => new SceneComponent("Box Collider 2D", "Physics 2D", component),
+            CircleCollider2DComponent => new SceneComponent("Circle Collider 2D", "Physics 2D", component),
             AudioSourceComponent => new SceneComponent("Audio Source", "Audio", component),
             AudioListenerComponent => new SceneComponent("Audio Listener", "Audio", component),
             _ => throw new ArgumentException(

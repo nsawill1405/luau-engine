@@ -9,7 +9,7 @@ tags:
 
 # Physics
 
-`LuauEngine.Physics` runs 3D physics on BepuPhysics 2.4.0. Bepu types stay inside the project. The public surface is `PhysicsWorld`, `PhysicsSettings`, and `RaycastHit`, and they use engine `Entity` and `Vector3` values. 2D physics is not started.
+`LuauEngine.Physics` runs 3D physics on BepuPhysics 2.4.0. Bepu types stay inside the project. The public surface is `PhysicsWorld`, `PhysicsSettings`, and `RaycastHit`, and they use engine `Entity` and `Vector3` values. The same project holds a separate 2D engine with no Bepu types in it, described in the 2D physics section below.
 
 `PhysicsWorld` owns one Bepu `Simulation` and its `BufferPool`, and `Dispose` releases both. It steps without a thread dispatcher, so the same inputs give the same results on every run.
 
@@ -48,6 +48,26 @@ Bepu does not run the narrow phase for sleeping bodies. A touching pair whose bo
 ## Authority
 
 Physics runs wherever game code calls `Step`, which is the host in a co-op session. It only writes `TransformComponent`. Replication then publishes those transforms like any other change. Physics has no link to networking.
+
+## 2D physics
+
+`LuauEngine.Physics.TwoD` (folder `src/LuauEngine.Physics/TwoD`) is a small engine of our own for platformer-style scenes. `PhysicsWorld2D` has the same shape as `PhysicsWorld`: `Sync`, `Step`, `Get/SetLinearVelocity` and `ApplyImpulse` (as scene `Vector2`), `Raycast` returning `RaycastHit2D`, plus `OverlapBox` and `OverlapCircle`, which return entities in id order and skip triggers unless `includeTriggers` is set. It raises the same four events with the same pair rules, because it reuses the internal `ContactPair` and `ContactEventTracker`. Nothing sleeps in 2D, so no touching pair is carried over between steps. `PhysicsSettings2D` holds gravity (default (0, -9.81)), velocity iterations (8), and substep count (1). It needs no `Dispose`.
+
+The plane is world XY. Physics writes only X and Y back to the transform and leaves Z alone. Colliders are axis-aligned boxes and circles. Transform rotation is ignored, and bodies have no angular motion. Sizes are scaled by `|scale.x|` and `|scale.y|`, and a circle uses the larger of the two. `Body2DSynchronizer` keeps one `Body2D` per entity with a transform and a 2D collider, stored by entity id in `Body2DStore`. A changed definition updates the body in place, so velocity survives a friction tweak. That differs from 3D, which recreates the body.
+
+Each substep (`Substep2D`) runs these phases in order:
+
+1. Semi-implicit Euler. Velocity gains `gravity * gravityScale * h` and is multiplied by `(1 - damping)^h`, which is the 3D damping rule.
+2. `BroadPhase2D` sweep and prune along X, with pairs sorted by entity id. `PairFilter2D` applies the 3D layer rule: both masks must accept the other's layer, and a pair needs a dynamic body or a trigger.
+3. `Collision2D` box-box, circle-circle, and circle-box tests, each giving one normal, depth, and point. On an exact tie, box-box picks the vertical axis.
+4. `ContactSolver2D` warm starts from `ContactImpulseCache`, then runs sequential impulses with Coulomb friction for the configured iterations. Restitution only applies to approach speeds above 1 m/s, so resting contacts do not jitter.
+5. Position integration, then Baumgarte-style correction with slop 0.01 and percent 0.8.
+
+Friction combines as `sqrt(a * b)`, and bounciness as `max(a, b)`. Kinematic bodies get the velocity that reaches their new transform in one step, which pushes and carries dynamic bodies. Their position snaps to the target afterwards. Statics only move when game code moves them. A dynamic body whose transform changed is teleported and keeps its velocity. Every pass runs in entity id order, and impulses live in plain objects with no hash-order dependence, so two worlds given the same input stay identical.
+
+Limits in v1: there is no continuous collision. Keep `maxSpeed * stepSeconds` below half the thinnest collider, or fast bodies can pass through. Rotated boxes are drawn rotated but collide unrotated.
+
+`PhysicsGameSystem2D` in Gameplay wraps `PhysicsWorld2D` the same way `PhysicsGameSystem` wraps `PhysicsWorld`. `ScenePhysicsKinds.Has2D` and `Has3D` let `SceneSimulation` add only the physics systems a world needs.
 
 ## Links
 

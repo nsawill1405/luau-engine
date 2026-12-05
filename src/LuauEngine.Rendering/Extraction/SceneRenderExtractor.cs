@@ -75,6 +75,18 @@ public static partial class SceneRenderExtractor
 
             WorldPose pose = context.Poses[entity];
             Quaternion rotation = Quaternion.Normalize(pose.Rotation);
+            if (camera.Projection == CameraProjection.Orthographic)
+            {
+                float viewHeight = (float)(camera.OrthographicSize * 2.0);
+                return RenderCamera.Orthographic(
+                    pose.Position,
+                    rotation,
+                    viewHeight,
+                    aspectRatio,
+                    (float)camera.NearClip,
+                    (float)camera.FarClip);
+            }
+
             return RenderCamera.Perspective(
                 pose.Position,
                 rotation,

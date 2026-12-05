@@ -2,12 +2,14 @@ using LuauEngine.Assets;
 using LuauEngine.Audio;
 using LuauEngine.Gameplay;
 using LuauEngine.Physics;
+using LuauEngine.Physics.TwoD;
 using LuauEngine.Runtime;
 using LuauEngine.Scene;
 
 namespace LuauEngine.RunScene;
 
-// drives a world through a game loop at a fixed frame time; audio always goes to the silent device
+// drives a world through a game loop at a fixed frame time; audio always goes to the silent device.
+// a physics system is added for each kind of physics component the world has
 public static class SceneSimulation
 {
     public static SimulationResult Run(
@@ -21,13 +23,20 @@ public static class SceneSimulation
         ArgumentNullException.ThrowIfNull(inputScript);
         inputScript.RequireWithin(frames);
 
-        using PhysicsWorld physics = new();
         using AudioSystem audio = new(new AudioSettings(Output: AudioOutput.Silent));
-        List<IGameSystem> systems = new()
+        using PhysicsWorld? physics = CreatePhysics3D(world);
+        List<IGameSystem> systems = new();
+        if (physics is not null)
         {
-            new PhysicsGameSystem(physics),
-            new AudioGameSystem(audio, AudioClipResolvers.For(assets))
-        };
+            systems.Add(new PhysicsGameSystem(physics));
+        }
+
+        if (ScenePhysicsKinds.Has2D(world))
+        {
+            systems.Add(new PhysicsGameSystem2D(new PhysicsWorld2D()));
+        }
+
+        systems.Add(new AudioGameSystem(audio, AudioClipResolvers.For(assets)));
 
         InputState input = new();
         GameLoop loop = new(world, systems, input, InputMap.Default);
@@ -48,5 +57,15 @@ public static class SceneSimulation
 
         loop.Stop();
         return new SimulationResult(fixedSteps, loop.Context.Time.TotalSeconds, failedSystems);
+    }
+
+    private static PhysicsWorld? CreatePhysics3D(EcsWorld world)
+    {
+        if (!ScenePhysicsKinds.Has3D(world))
+        {
+            return null;
+        }
+
+        return new PhysicsWorld();
     }
 }

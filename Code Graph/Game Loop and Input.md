@@ -29,11 +29,11 @@ tags:
 
 ## Gameplay adapters
 
-`src/LuauEngine.Gameplay` references Runtime, Physics, Audio, Assets and Scene. The script system will live here. `PhysicsGameSystem` syncs on `Start` and steps `PhysicsWorld` in `FixedUpdate`. `AudioGameSystem` calls `AudioSystem.Update` each frame with a clip resolver from `AudioClipResolvers.For(assets)`. Callers own and dispose the wrapped worlds.
+`src/LuauEngine.Gameplay` references Runtime, Physics, Audio, Assets and Scene. The script system will live here. `PhysicsGameSystem` syncs on `Start` and steps `PhysicsWorld` in `FixedUpdate`. `PhysicsGameSystem2D` does the same for `PhysicsWorld2D`. `AudioGameSystem` calls `AudioSystem.Update` each frame with a clip resolver from `AudioClipResolvers.For(assets)`. Callers own and dispose the wrapped worlds.
 
 ## Headless runner
 
-`tools/LuauEngine.RunScene` loads a scene into a world, runs `PhysicsGameSystem` and `AudioGameSystem` (always on the silent device) for `--frames` frames at `1 / --fps` seconds, replays an optional strict JSON input script (`[{ "frame", "key", "down" }]`, applied before that frame's tick), and can render the last frame to a PNG through `SceneRenderExtractor.Extract(world, ...)`. It prints a JSON summary with frame and fixed-step counts, entity count, object positions, failed systems and warnings, and exits 1 if a system failed. MCP `run_scene` in [[Engine MCP Server]] calls the same `SceneRunner`.
+`tools/LuauEngine.RunScene` loads a scene into a world, runs `PhysicsGameSystem` if the world has 3D physics components, `PhysicsGameSystem2D` if it has 2D ones (decided by `ScenePhysicsKinds`), and `AudioGameSystem` (always on the silent device) for `--frames` frames at `1 / --fps` seconds, replays an optional strict JSON input script (`[{ "frame", "key", "down" }]`, applied before that frame's tick), and can render the last frame to a PNG through `SceneRenderExtractor.Extract(world, ...)`. It prints a JSON summary with frame and fixed-step counts, entity count, object positions, failed systems and warnings, and exits 1 if a system failed. MCP `run_scene` in [[Engine MCP Server]] calls the same `SceneRunner`.
 
 ## Links
 
