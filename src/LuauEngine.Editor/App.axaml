@@ -21,6 +21,7 @@
     <SolidColorBrush x:Key="EditorFocusBrush" Color="#007ACC" />
     <SolidColorBrush x:Key="EditorVioletBrush" Color="#B48CFF" />
     <SolidColorBrush x:Key="EditorWarningBrush" Color="#F2C94C" />
+    <SolidColorBrush x:Key="StatusBarBrush" Color="#007ACC" />
     <SolidColorBrush x:Key="AccentButtonBrush" Color="#0E639C" />
     <SolidColorBrush x:Key="AccentButtonHoverBrush" Color="#1177BB" />
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#2D2D30" />
@@ -64,9 +65,9 @@
       <Setter Property="FontSize" Value="11" />
     </Style>
     <Style Selector="TextBlock.panelTitle">
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{StaticResource EditorTextBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource EditorTextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock.workspaceTab">
       <Setter Property="Foreground" Value="{StaticResource EditorTextMutedBrush}" />

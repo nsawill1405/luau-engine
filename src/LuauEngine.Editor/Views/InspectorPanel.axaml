@@ -18,7 +18,7 @@
     <Grid>
       <DockPanel>
         <Border Classes="panelHeader" DockPanel.Dock="Top">
-          <TextBlock Classes="panelTitle" Text="Properties" VerticalAlignment="Center" />
+          <TextBlock Classes="panelTitle" Text="PROPERTIES" VerticalAlignment="Center" />
         </Border>
 
         <ScrollViewer>

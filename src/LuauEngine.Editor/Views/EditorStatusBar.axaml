@@ -3,30 +3,25 @@
              xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
              x:Class="LuauEngine.Editor.Views.EditorStatusBar"
              x:DataType="vm:MainWindowViewModel">
-  <Border Background="{StaticResource EditorBackgroundBrush}"
-          BorderBrush="{StaticResource EditorBorderSoftBrush}"
-          BorderThickness="0,1,0,0"
-          Padding="8,3">
+  <Border Background="{StaticResource StatusBarBrush}"
+          Padding="10,2">
     <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-      <TextBlock Text="{Binding StatusText}" FontSize="11" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="#FFFFFF" VerticalAlignment="Center" />
       <TextBlock Grid.Column="1"
-                 Classes="muted"
+                 Foreground="#CCDCEE"
                  Margin="16,0,0,0"
                  Text="{Binding SceneFileStatusText}"
                  FontSize="11"
                  VerticalAlignment="Center" />
       <TextBlock Grid.Column="2"
-                 Classes="muted"
+                 Foreground="#CCDCEE"
                  Margin="16,0,0,0"
                  Text="{Binding EntityCountText}"
                  FontSize="11"
                  VerticalAlignment="Center" />
       <Border Grid.Column="3"
               Margin="16,0,0,0"
-              BorderBrush="{StaticResource EditorBorderSoftBrush}"
-              BorderThickness="1"
-              CornerRadius="10"
-              Padding="8,2"
+              Padding="4,0"
               VerticalAlignment="Center">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <Ellipse Classes="networkDot"
@@ -34,7 +29,7 @@
                    Width="8"
                    Height="8"
                    VerticalAlignment="Center" />
-          <TextBlock Classes="muted"
+          <TextBlock Foreground="#FFFFFF"
                      Text="{Binding NetworkStatusText}"
                      FontSize="11"
                      VerticalAlignment="Center" />
