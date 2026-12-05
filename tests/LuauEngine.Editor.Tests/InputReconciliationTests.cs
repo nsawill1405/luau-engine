@@ -19,8 +19,15 @@ public sealed class InputReconciliationTests
         var replicationHost = new TransformReplicationHost(host);
         var replicationClient = new TransformReplicationClient(client);
         replicationHost.BindScene(world);
-        host.Start(LastProcessedPort, "last-processed-input-test");
-        client.Connect("127.0.0.1", LastProcessedPort, "last-processed-input-test");
+        host.Start(
+            LastProcessedPort,
+            "last-processed-input-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            LastProcessedPort,
+            "last-processed-input-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
         var peerId = host.PeerIds.Single();
 
@@ -55,8 +62,15 @@ public sealed class InputReconciliationTests
         var replicationHost = new TransformReplicationHost(host);
         var replicationClient = new TransformReplicationClient(client);
         replicationHost.BindScene(world);
-        host.Start(DroppedInputPort, "dropped-input-test");
-        client.Connect("127.0.0.1", DroppedInputPort, "dropped-input-test");
+        host.Start(
+            DroppedInputPort,
+            "dropped-input-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            DroppedInputPort,
+            "dropped-input-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
 
         for (var index = 0; index < 9; index++)
@@ -85,9 +99,20 @@ public sealed class InputReconciliationTests
         firstReplicationClient.AttachWorld(SceneWorldFactory.CreateWorld(new SceneDocument()));
         secondReplicationClient.AttachWorld(SceneWorldFactory.CreateWorld(new SceneDocument()));
         replicationHost.BindScene(world);
-        host.Start(PerPeerAckPort, "per-peer-ack-test");
-        firstClient.Connect("127.0.0.1", PerPeerAckPort, "per-peer-ack-test");
-        secondClient.Connect("127.0.0.1", PerPeerAckPort, "per-peer-ack-test");
+        host.Start(
+            PerPeerAckPort,
+            "per-peer-ack-test",
+            TransformReplicationMessages.ProtocolVersion);
+        firstClient.Connect(
+            "127.0.0.1",
+            PerPeerAckPort,
+            "per-peer-ack-test",
+            TransformReplicationMessages.ProtocolVersion);
+        secondClient.Connect(
+            "127.0.0.1",
+            PerPeerAckPort,
+            "per-peer-ack-test",
+            TransformReplicationMessages.ProtocolVersion);
         var clients = new[] { firstClient, secondClient };
         NetworkTestHelpers.PumpUntil(
             host,

@@ -6,10 +6,14 @@ Status: initial transport layer.
 
 ## Current model
 
-- `NetworkHost` listens on a UDP port, accepts peers that present the session key, assigns temporary numeric peer IDs, polls events explicitly, and sends binary payloads to connected peers.
-- `NetworkClient` connects to one host with the session key, polls events explicitly, and sends binary payloads to the host.
+- `NetworkHost` listens on a UDP port, validates the session key and protocol version during connection, assigns temporary numeric peer IDs, polls events explicitly, and sends binary payloads to connected peers.
+- `NetworkClient` connects to one host with the session key and protocol version, polls events explicitly, tracks `Idle`, `Connecting`, and `Connected` state, and sends binary payloads to the host.
 - Neither type owns a background thread. The runtime decides when to call `Poll`, which keeps networking deterministic inside the fixed or frame update loop.
 - LiteNetLib peer and reader types stay inside the networking assembly.
+
+## Session handshake and disconnects
+
+The first connection packet carries the session key and replication protocol version. A host rejects a wrong key as `Rejected` and a wrong version as `ProtocolMismatch` before replication messages are parsed. Disconnects are exposed as `NetworkDisconnectReason` values, including `ConnectionFailed`, `Timeout`, `Kicked`, `HostShutdown`, `RemoteClosed`, and `LocalStop`. `NetworkSettings` controls ping, connection retry, reconnect-delay, and disconnect-timeout timing. Clients expose the last disconnect reason, session state changes, and round-trip time; hosts expose per-peer round-trip time and `Kick`.
 
 Peer IDs are session-local transport IDs. They are not scene object IDs or replicated network entity IDs.
 
@@ -21,4 +25,4 @@ This proves the authority and ID-mapping path for static scenes. Snapshot delive
 
 ## Not implemented yet
 
-- Host migration, NAT traversal, encryption, timeouts exposed as structured session state, disconnect reasons, fragmentation policy, input commands, interpolation, prediction, dynamic spawn/destruction replication, and bandwidth control.
+- Host migration, NAT traversal, encryption, fragmentation policy, and bandwidth control. Input commands, prediction, interpolation, and dynamic spawn replication exist in the networking assembly but still need game-facing integration and hardening.

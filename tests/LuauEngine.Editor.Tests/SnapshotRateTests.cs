@@ -19,8 +19,15 @@ public sealed class SnapshotRateTests
             new NetworkSpawnRegistry(),
             new SnapshotSettings(TicksPerSnapshot: 3, SnapshotsPerKeyframe: 20));
         replicationHost.BindScene(hostWorld);
-        host.Start(SnapshotRatePort, "snapshot-rate-test");
-        client.Connect("127.0.0.1", SnapshotRatePort, "snapshot-rate-test");
+        host.Start(
+            SnapshotRatePort,
+            "snapshot-rate-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            SnapshotRatePort,
+            "snapshot-rate-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
 
         Assert.True(replicationHost.SendSnapshotIfDue(hostWorld, 10));

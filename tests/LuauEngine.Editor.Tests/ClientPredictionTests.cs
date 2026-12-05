@@ -23,8 +23,15 @@ public sealed class ClientPredictionTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(DisabledPredictionPort, "disabled-prediction-test");
-        client.Connect("127.0.0.1", DisabledPredictionPort, "disabled-prediction-test");
+        host.Start(
+            DisabledPredictionPort,
+            "disabled-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            DisabledPredictionPort,
+            "disabled-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,
@@ -48,8 +55,15 @@ public sealed class ClientPredictionTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(ImmediatePredictionPort, "immediate-prediction-test");
-        client.Connect("127.0.0.1", ImmediatePredictionPort, "immediate-prediction-test");
+        host.Start(
+            ImmediatePredictionPort,
+            "immediate-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            ImmediatePredictionPort,
+            "immediate-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,
@@ -74,8 +88,15 @@ public sealed class ClientPredictionTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(CorrectPredictionPort, "correct-prediction-test");
-        client.Connect("127.0.0.1", CorrectPredictionPort, "correct-prediction-test");
+        host.Start(
+            CorrectPredictionPort,
+            "correct-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            CorrectPredictionPort,
+            "correct-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,
@@ -120,8 +141,15 @@ public sealed class ClientPredictionTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(MispredictionPort, "misprediction-test");
-        client.Connect("127.0.0.1", MispredictionPort, "misprediction-test");
+        host.Start(
+            MispredictionPort,
+            "misprediction-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            MispredictionPort,
+            "misprediction-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,

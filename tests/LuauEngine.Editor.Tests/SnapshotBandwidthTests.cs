@@ -28,8 +28,15 @@ public sealed class SnapshotBandwidthTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(LargeSnapshotPort, "large-snapshot-test");
-        client.Connect("127.0.0.1", LargeSnapshotPort, "large-snapshot-test");
+        host.Start(
+            LargeSnapshotPort,
+            "large-snapshot-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            LargeSnapshotPort,
+            "large-snapshot-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,
@@ -62,8 +69,15 @@ public sealed class SnapshotBandwidthTests
         using var client = new NetworkClient();
         byte[]? receivedPayload = null;
         client.MessageReceived += payload => receivedPayload = payload;
-        host.Start(port, "max-sequenced-payload-test");
-        client.Connect("127.0.0.1", port, "max-sequenced-payload-test");
+        host.Start(
+            port,
+            "max-sequenced-payload-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            port,
+            "max-sequenced-payload-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
         var maxPayloadBytes = host.GetMaxSequencedPayloadSize(host.PeerIds.Single());
         var payload = new byte[maxPayloadBytes];
