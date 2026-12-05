@@ -49,7 +49,7 @@ Limits: only transforms, ownership and spawned entities move across. Game state 
 
 ## Transport seam
 
-Replication, snapshots, migration and play sessions talk to `INetworkHostTransport` and `INetworkClientTransport`. `NetworkHost` and `NetworkClient` (LiteNetLib) implement them, and so do the Steam lobby transports. Protocol version 8 marks the endpoint plan format and the sealed membership in `ClientFinished`.
+Replication, snapshots, migration and play sessions talk to `INetworkHostTransport` and `INetworkClientTransport`. `NetworkHost` and `NetworkClient` (LiteNetLib) implement them, and so do the Steam lobby transports. Protocol version 9 marks the endpoint plan format and the sealed membership in `ClientFinished`.
 
 ## Steam co-op
 
