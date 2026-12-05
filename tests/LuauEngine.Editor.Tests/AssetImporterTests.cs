@@ -70,7 +70,7 @@ public sealed class AssetImporterTests
         MeshData mesh = database.Load<MeshData>(database.Assets[0].Id);
 
         Assert.Equal(6, mesh.Indices.Length);
-        Assert.Equal(new uint[] { 0, 1, 2, 0, 2, 3 }, mesh.Indices);
+        Assert.Equal(new uint[] { 0, 2, 1, 0, 3, 2 }, mesh.Indices);
         Assert.Equal(4, mesh.Positions.Length / 3);
         for (int vertexIndex = 0; vertexIndex < 4; vertexIndex++)
         {

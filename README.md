@@ -22,7 +22,7 @@ The goal is a practical engine, not a Roblox clone. It should feel quick and app
 
 Early implementation. The Avalonia editor shell now has the main Studio-like layout: hierarchy, inspector, viewport area, asset browser, console, toolbar, menus, status bar, selection, node creation, duplication, deletion, play mode state, and transform editing.
 
-The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. `LuauEngine.Rendering` now draws scenes offscreen: lit meshes, alpha-blended sprites, and an optional ground grid, shown in the editor viewport. There is still no runtime simulation or networked gameplay.
+The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. `LuauEngine.Rendering` now draws scenes offscreen: lit meshes, alpha-blended sprites, and an optional ground grid, shown in the editor viewport. `LuauEngine.Runtime` has keyboard and mouse input, named input actions, and a fixed-step game loop that drives physics and audio. Gameplay scripting and networked gameplay aren't wired up yet.
 
 `LuauEngine.Physics` adds 3D physics on BepuPhysics. Scenes can hold rigidbody, box, sphere, and capsule collider components. `PhysicsWorld` steps them against an ECS world, with collision layers, triggers, raycasts, and contact events. 2D physics is not started.
 
@@ -59,6 +59,16 @@ dotnet run --project tools/LuauEngine.RenderScene -c Release -- \
   --out artifacts/render/starter.png [--width 1280 --height 720] [--grid]
 ```
 
+## Run a scene headlessly
+
+`tools/LuauEngine.RunScene` loads a scene, runs it through the game loop with physics and silent audio for a fixed number of frames, and prints a JSON summary with frame and fixed-step counts, object positions, failed systems and warnings. `--input` replays a JSON list of `{ "frame": 0, "key": "Space", "down": true }` events. `--out` renders the last frame to a PNG. It exits with 1 if any system failed during the run.
+
+```sh
+dotnet run --project tools/LuauEngine.RunScene -c Release -- \
+  --scene samples/starter/assets/scenes/main.scene --project samples/starter \
+  --frames 60 [--fps 60] [--input taps.json] [--out artifacts/run/starter.png] [--width 1280 --height 720]
+```
+
 ## MCP server
 
 `tools/LuauEngine.Mcp` is a stdio [MCP](https://modelcontextprotocol.io) server for inspecting and editing scenes from an MCP client, and for seeing the editor without opening a window. It renders the real editor with Avalonia's headless platform, so nothing appears on screen.
@@ -78,6 +88,7 @@ dotnet run --project tools/LuauEngine.RenderScene -c Release -- \
 | `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script`, `network_replication`, `rigidbody`, `box_collider`, `sphere_collider`, `capsule_collider`, `audio_source` or `audio_listener` component. |
 | `render_editor` | Renders the editor to a PNG, optionally with a scene open, and returns the image. |
 | `render_scene` | Renders a scene through the engine renderer to a PNG and returns the image, backend, render time and placeholder warnings. |
+| `run_scene` | Runs a scene headlessly for a number of frames with physics, silent audio and an optional input script, then returns frame counts, object positions, failed systems and warnings, plus the final frame as a PNG when `outputPath` is given. |
 | `list_assets` | Refreshes and lists assets under the workspace `assets/` folder. |
 | `refresh_assets` | Creates missing meta files and returns added, moved, orphaned, conflicting, and invalid assets. |
 

@@ -19,13 +19,14 @@ Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, t
 - `RenderCamera(View, Projection, Position)` with `Perspective`, `Orthographic` and `LookAt`. Cameras look down local +Z with +Y up and use the left-handed `CreateLookAtLeftHanded` and projection helpers, so world +X is screen right.
 - `RenderItem` (mesh key and `MeshData`, world matrix, base colour, optional texture key and `TextureData`), `RenderSprite` (texture, world matrix, sorting order, size in world units), `RenderLights` (ambient, one `DirectionalLight`, up to four `PointLight`s) and `RenderFrameRequest`, which also carries `Warnings` and `DrawGrid`.
 - `SceneRenderer(width, height)` with `Resize` and `Render(request)` returning `RenderedFrame`. A device it cannot create surfaces as `RendererUnavailableException`.
-- `BuiltInMeshes.Cube` (24 vertices, 36 indices) and `Quad`, whose triangles follow the right-hand rule around their normals like the OBJ importer's output. The left-handed view shows those as clockwise, so the `lit` pipeline treats clockwise faces as front.
-- `SceneRenderExtractor.Extract(document, assets, overrideCamera, width, height, drawGrid)` is pure CPU and covered by xUnit.
-- `SceneImageExporter.Export(SceneRenderOptions)` loads a `.scene` file and its asset project, renders, and writes a PNG through `PngFile` (StbImageWriteSharp 1.16.7).
+- `BuiltInMeshes.Cube` (24 vertices, 36 indices) and `Quad`, whose triangles follow the right-hand rule around their normals like the OBJ importer's output (the importer mirrors X and reverses winding, which keeps this). The left-handed view shows those as clockwise, so the `lit` pipeline treats clockwise faces as front.
+- `SceneRenderExtractor.Extract(world, assets, overrideCamera, width, height, drawGrid)` reads a running `EcsWorld`. The document overload builds a world with `SceneWorldFactory.CreateUnvalidatedWorld` and calls it, so documents and running games share one path. Both are pure CPU and covered by xUnit.
+- `SceneImageExporter.Export(SceneRenderOptions)` loads a `.scene` file and its asset project (through `AssetProjectLoader`), renders, and writes a PNG through `PngFile` (StbImageWriteSharp 1.16.7).
 
 ## Extraction rules
 
-- World matrix = scale, then rotation (`Rotation.FromEulerDegrees`), then translation, then the parent chain. Zero-scale objects are skipped with a warning.
+- Entities are read in id order, which is document order for a world built from a document. Names come from `NameComponent`, or `Entity <id>` for unnamed runtime entities.
+- World matrix = scale, then rotation (`Rotation.FromEulerDegrees`), then translation, then the `HierarchyComponent` parent chain. Parent cycles and missing parents throw `InvalidOperationException`. Zero-scale objects are skipped with a warning.
 - Camera: the override, else the first object with `CameraComponent`, else a default at (0, 4, -8) looking at the origin.
 - Meshes: a valid mesh asset id loads `MeshData`; empty, invalid or missing ids draw the built-in cube with a warning. Materials give base colour and texture; no material means #B8BEC6 grey.
 - Sprites: texture pixels / 100 = world size. A missing sprite draws a 1x1 magenta placeholder with a warning.
@@ -42,6 +43,7 @@ Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, t
 ## Consumers
 
 - `tools/LuauEngine.RenderScene`: `--scene <path> --out <png> [--width --height --project --grid]`.
+- `tools/LuauEngine.RunScene` and MCP `run_scene` render the last frame of a running world; see [[Game Loop and Input]].
 - MCP `render_scene` in [[Engine MCP Server]].
 - The [[Editor Shell]] viewport through `ViewportRenderSession`.
 - The "Scene rendering" check in [[Architecture Validation]].

@@ -17,9 +17,10 @@ internal static partial class ObjMeshImporter
             uint[] faceIndices = face.Select(vertex => GetVertexIndex(vertex, vertexIndices, vertices)).ToArray();
             for (int triangleIndex = 1; triangleIndex < faceIndices.Length - 1; triangleIndex++)
             {
+                // swapped second and third corners undo the winding flip that negating X caused
                 indices.Add(faceIndices[0]);
-                indices.Add(faceIndices[triangleIndex]);
                 indices.Add(faceIndices[triangleIndex + 1]);
+                indices.Add(faceIndices[triangleIndex]);
             }
         }
 

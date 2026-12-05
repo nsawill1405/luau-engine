@@ -6,7 +6,7 @@ using Vector4 = System.Numerics.Vector4;
 
 namespace LuauEngine.Rendering;
 
-// turns a scene document into a renderer-ready frame request, no GPU involved
+// turns a scene document or a running ECS world into a renderer-ready frame request, no GPU involved
 public static partial class SceneRenderExtractor
 {
     public const float DefaultFieldOfViewDegrees = 60f;
@@ -17,6 +17,7 @@ public static partial class SceneRenderExtractor
 
     public static readonly Vector4 DefaultClearColor = new(21f / 255f, 23f / 255f, 27f / 255f, 1f);
 
+    // documents go through the same world path as a running game, so both render identically
     public static RenderFrameRequest Extract(
         SceneDocument document,
         AssetDatabase? assets,
@@ -26,6 +27,19 @@ public static partial class SceneRenderExtractor
         bool drawGrid)
     {
         ArgumentNullException.ThrowIfNull(document);
+        EcsWorld world = SceneWorldFactory.CreateUnvalidatedWorld(document);
+        return Extract(world, assets, overrideCamera, width, height, drawGrid);
+    }
+
+    public static RenderFrameRequest Extract(
+        EcsWorld world,
+        AssetDatabase? assets,
+        RenderCamera? overrideCamera,
+        int width,
+        int height,
+        bool drawGrid)
+    {
+        ArgumentNullException.ThrowIfNull(world);
         if (width <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(width));
@@ -36,32 +50,30 @@ public static partial class SceneRenderExtractor
             throw new ArgumentOutOfRangeException(nameof(height));
         }
 
-        Dictionary<SceneObjectId, WorldPose> poses = SceneWorldPoses.Compute(document);
+        List<Entity> entities = new(world.Entities);
+        entities.Sort((first, second) => first.Id.CompareTo(second.Id));
+        Dictionary<Entity, WorldPose> poses = EntityWorldPoses.Compute(world, entities);
         RenderAssetResolver resolver = new(assets);
-        ExtractionContext context = new(document, poses, resolver, new List<string>());
+        ExtractionContext context = new(world, entities, poses, resolver, new List<string>());
         float aspectRatio = (float)width / height;
 
-        RenderCamera camera = overrideCamera ?? ExtractCamera(document, poses, aspectRatio);
+        RenderCamera camera = overrideCamera ?? ExtractCamera(context, aspectRatio);
         List<RenderItem> items = ExtractItems(context);
         List<RenderSprite> sprites = ExtractSprites(context);
         RenderLights lights = ExtractLights(context);
         return new RenderFrameRequest(camera, DefaultClearColor, items, sprites, lights, drawGrid, context.Warnings);
     }
 
-    private static RenderCamera ExtractCamera(
-        SceneDocument document,
-        Dictionary<SceneObjectId, WorldPose> poses,
-        float aspectRatio)
+    private static RenderCamera ExtractCamera(ExtractionContext context, float aspectRatio)
     {
-        foreach (SceneObject sceneObject in document.Objects)
+        foreach (Entity entity in context.Entities)
         {
-            CameraComponent? camera = sceneObject.GetComponent<CameraComponent>();
-            if (camera is null)
+            if (!context.World.TryGetComponent(entity, out CameraComponent? camera))
             {
                 continue;
             }
 
-            WorldPose pose = poses[sceneObject.Id];
+            WorldPose pose = context.Poses[entity];
             Quaternion rotation = Quaternion.Normalize(pose.Rotation);
             return RenderCamera.Perspective(
                 pose.Position,
