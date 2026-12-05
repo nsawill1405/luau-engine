@@ -17,7 +17,13 @@ public sealed class ViewportRenderSession : IDisposable
 
     public string BackendName => renderer.BackendName;
 
-    public ViewportFrame Render(SceneDocument document, AssetDatabase? assets, int width, int height)
+    // overrideCamera null draws through the scene's first camera
+    public ViewportFrame Render(
+        SceneDocument document,
+        AssetDatabase? assets,
+        RenderCamera? overrideCamera,
+        int width,
+        int height)
     {
         ArgumentNullException.ThrowIfNull(document);
         Stopwatch stopwatch = Stopwatch.StartNew();
@@ -25,7 +31,7 @@ public sealed class ViewportRenderSession : IDisposable
         RenderFrameRequest request = SceneRenderExtractor.Extract(
             document,
             assets,
-            overrideCamera: null,
+            overrideCamera,
             width,
             height,
             drawGrid: true);
