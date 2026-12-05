@@ -26,6 +26,8 @@ Fall off the field and you respawn at the start.
 
 Press **Host** in the editor's Network menu and share the join code from the console or the status bar chip. A second editor presses **Join…**, enters the host's address, port 7780 and the code, and both players walk the same field — each collects coins into the shared counter. Hosting offline still works exactly as before: Play alone never spawns Player 2.
 
+The session survives its host: when the hosting editor stops with players connected, one of the joined editors becomes the new host in place and the rest reconnect to it, keeping their players, the collected coins and the counter. This works because coins only count themselves once — `coin.luau` counts behind a `counted_` flag in shared state, so the authority scripts restarting on the new host never double-count.
+
 ## Run it headless
 
 From the repository root:

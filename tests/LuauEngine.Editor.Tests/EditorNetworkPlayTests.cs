@@ -45,6 +45,8 @@ public sealed class EditorNetworkPlayTests
             entry.Severity == EditorConsoleSeverity.Error
             && entry.Message.Contains("join code", StringComparison.Ordinal));
 
+        // migration is covered elsewhere; this test checks the plain disconnect path
+        client.JoinMigrationPort = null;
         client.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", Port, host.HostJoinCodeText!));
         Assert.True(client.IsPlaying);
         Assert.Equal(NetworkSessionMode.Client, client.NetworkMode);

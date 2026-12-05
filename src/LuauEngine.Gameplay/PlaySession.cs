@@ -16,11 +16,12 @@ public sealed partial class PlaySession : IDisposable
     private static readonly HudFrame EmptyHud = new();
 
     private readonly AudioSystem audio;
-    private readonly PhysicsWorld? physics;
-    private readonly PhysicsWorld2D? physics2D;
     private readonly GameLoop loop;
     private readonly ScriptGameSystem? scripts;
+    private PhysicsWorld? physics;
+    private PhysicsWorld2D? physics2D;
     private bool disposed;
+    private bool pendingHostTransition;
 
     public PlaySession(
         EcsWorld world,
@@ -99,7 +100,7 @@ public sealed partial class PlaySession : IDisposable
 
     public InputState Input { get; }
 
-    public NetworkPlayMode NetworkMode { get; }
+    public NetworkPlayMode NetworkMode { get; private set; }
 
     // client-side: the round trip to the host in milliseconds, for the editor status chip
     public int? NetworkPingMs => clientTransport?.RoundTripTimeMs;
@@ -124,7 +125,14 @@ public sealed partial class PlaySession : IDisposable
     public int Tick(double frameSeconds)
     {
         ThrowIfDisposed();
-        return loop.Tick(frameSeconds);
+        int steps = loop.Tick(frameSeconds);
+        if (pendingHostTransition)
+        {
+            pendingHostTransition = false;
+            TransitionToHost();
+        }
+
+        return steps;
     }
 
     public void Dispose()
@@ -141,6 +149,7 @@ public sealed partial class PlaySession : IDisposable
         }
 
         StopNetworking();
+        migrator?.Dispose();
         clientTransport?.Dispose();
         hostTransport?.Dispose();
         physics?.Dispose();

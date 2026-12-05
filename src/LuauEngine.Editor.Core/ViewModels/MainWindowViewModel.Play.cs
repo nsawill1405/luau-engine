@@ -141,6 +141,7 @@ public partial class MainWindowViewModel
         }
 
         ReleasePlayInput();
+        bool handedOver = playSession.TryLeaveWithMigration();
         playSession.Dispose();
         playSession = null;
         IsPlaying = false;
@@ -148,7 +149,9 @@ public partial class MainWindowViewModel
         StatusText = "Ready";
         ResetNetworkStatus();
         AdvanceSceneVersion();
-        LogInfo("Returned to edit mode.");
+        LogInfo(handedOver
+            ? "Handed the session to the next host and returned to edit mode."
+            : "Returned to edit mode.");
     }
 
     private void LogScriptEntry(ScriptLogEntry entry)

@@ -17,8 +17,8 @@ public sealed partial class ScriptGameSystem : IGameSystem
 
     private readonly LuauRuntime runtime;
     private readonly AssetDatabase? assets;
-    private readonly PhysicsWorld? physics;
-    private readonly PhysicsWorld2D? physics2D;
+    private PhysicsWorld? physics;
+    private PhysicsWorld2D? physics2D;
     private readonly AudioSystem? audio;
     private readonly Func<string, AudioClipData> resolveClip;
     private readonly Action<ScriptLogEntry> logSink;
@@ -28,7 +28,7 @@ public sealed partial class ScriptGameSystem : IGameSystem
     private readonly Dictionary<string, object?> sharedState = new(StringComparer.Ordinal);
     private readonly List<QueuedPhysicsEvent> physicsEvents = new();
     private readonly List<Entity> pendingDestroys = new();
-    private readonly ScriptRunOn? runOnFilter;
+    private ScriptRunOn? runOnFilter;
     private readonly NetworkScriptHooks? networkHooks;
     private GameContext? context;
     private ScriptPhase phase = ScriptPhase.None;
@@ -62,7 +62,15 @@ public sealed partial class ScriptGameSystem : IGameSystem
         runtime.Printed += OnPrinted;
         RegisterEngineApi();
         runtime.Seal();
+        AttachPhysics(physics, physics2D);
+    }
 
+    // client sessions start with no physics; when a migration turns the session into the host the
+    // new worlds arrive here so the physics api and contact events work for every script
+    public void AttachPhysics(PhysicsWorld? physicsWorld, PhysicsWorld2D? physicsWorld2D)
+    {
+        physics = physicsWorld;
+        physics2D = physicsWorld2D;
         if (physics is not null)
         {
             physics.ContactBegan += OnContactBegan;
@@ -77,6 +85,17 @@ public sealed partial class ScriptGameSystem : IGameSystem
             physics2D.ContactEnded += OnContactEnded;
             physics2D.TriggerEntered += OnTriggerEntered;
             physics2D.TriggerExited += OnTriggerExited;
+        }
+    }
+
+    // migration to host: everyone-instances keep running untouched, and authority instances start
+    // now because the filter no longer excludes them
+    public void LiftRunOnFilter()
+    {
+        runOnFilter = null;
+        if (context is not null && !stopped)
+        {
+            StartNewInstances();
         }
     }
 

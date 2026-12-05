@@ -13,14 +13,25 @@ public sealed class NetworkClientGameSystem : IGameSystem
 {
     private readonly NetworkClient client;
     private readonly TransformReplicationClient replication;
+    private readonly HostMigrator? migrator;
     private ScriptGameSystem? scripts;
     private double interpolationCarry;
 
-    public NetworkClientGameSystem(NetworkClient client, TransformReplicationClient replication)
+    public NetworkClientGameSystem(
+        NetworkClient client, TransformReplicationClient replication, HostMigrator? migrator = null)
     {
         this.client = client;
         this.replication = replication;
-        client.Disconnected += reason => Disconnected?.Invoke(reason);
+        this.migrator = migrator;
+        client.Disconnected += reason =>
+        {
+            // a migration tries candidate hosts one at a time, and each failed attempt surfaces as
+            // a disconnect here; only a failure outside migration ends the session
+            if (migrator?.IsMigrating != true)
+            {
+                Disconnected?.Invoke(reason);
+            }
+        };
         replication.SharedStateReceived += entries => scripts?.ApplyReplicatedState(entries);
     }
 
@@ -38,7 +49,7 @@ public sealed class NetworkClientGameSystem : IGameSystem
 
     public void FixedUpdate(GameContext context, double fixedDeltaSeconds)
     {
-        client.Poll();
+        PollTransport();
         if (!client.IsConnected)
         {
             return;
@@ -75,7 +86,7 @@ public sealed class NetworkClientGameSystem : IGameSystem
 
     public void Update(GameContext context, double deltaSeconds)
     {
-        client.Poll();
+        PollTransport();
         // interpolation runs on tick time: snapshots arrive per fixed step, so convert frame
         // seconds into ticks and carry the fraction forward
         double ticksPerSecond = 1.0 / context.Time.FixedDeltaSeconds;
@@ -86,5 +97,16 @@ public sealed class NetworkClientGameSystem : IGameSystem
 
     public void Stop()
     {
+    }
+
+    private void PollTransport()
+    {
+        if (migrator is not null)
+        {
+            migrator.Poll();
+            return;
+        }
+
+        client.Poll();
     }
 }

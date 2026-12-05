@@ -42,6 +42,85 @@ public sealed class ScriptNetApiTests
     }
 
     [Fact]
+    public void MigratedHostDrivesOnlyItsOwnEntitiesWithLocalInput()
+    {
+        NetworkInputState remoteInput = new();
+        NetworkScriptHooks hooks = new()
+        {
+            Mode = NetworkPlayMode.Host,
+            RemoteInput = remoteInput,
+            DrivenNetworkIds = new List<uint> { 7 },
+        };
+        using ScriptTestHarness harness = new(networkHooks: hooks);
+        string script = harness.AddScript("net.luau", """
+            local Script = {}
+
+            function Script:update(dt)
+                if self.done then
+                    return
+                end
+
+                self.done = true
+                local move = net.axis(self.entity, "move")
+                log.info(self.name .. " move " .. move.x)
+                log.info(self.name .. " jump " .. tostring(net.action_down(self.entity, "jump")))
+                log.info(self.name .. " pressed " .. tostring(net.action_pressed(self.entity, "jump")))
+                log.info(self.name .. " local is self " .. tostring(net.local_entity() == self.entity))
+            end
+
+            return Script
+            """);
+        Entity own = harness.AddEntity("own", script);
+        harness.World.AddComponent(own, new NetworkIdentityComponent(new NetworkEntityId(7)));
+        Entity departed = harness.AddEntity("departed", script);
+        harness.World.AddComponent(departed, new NetworkIdentityComponent(new NetworkEntityId(8)));
+        harness.Loop.Start();
+        harness.Input.KeyDown(Runtime.Key.D);
+        harness.Input.KeyDown(Runtime.Key.Space);
+
+        harness.TickFrames(1);
+
+        Assert.Contains(harness.Logs, entry => entry.Message == "own move 1");
+        Assert.Contains(harness.Logs, entry => entry.Message == "own jump true");
+        Assert.Contains(harness.Logs, entry => entry.Message == "own local is self true");
+        Assert.Contains(harness.Logs, entry => entry.Message == "departed move 0");
+        Assert.Contains(harness.Logs, entry => entry.Message == "departed jump false");
+        Assert.Contains(harness.Logs, entry => entry.Message == "departed pressed false");
+        Assert.Contains(harness.Logs, entry => entry.Message == "departed local is self false");
+    }
+
+    [Fact]
+    public void OriginalHostDrivesEveryUnownedEntityWithLocalInput()
+    {
+        NetworkInputState remoteInput = new();
+        NetworkScriptHooks hooks = new() { Mode = NetworkPlayMode.Host, RemoteInput = remoteInput };
+        using ScriptTestHarness harness = new(networkHooks: hooks);
+        string script = harness.AddScript("net.luau", """
+            local Script = {}
+
+            function Script:update(dt)
+                if self.done then
+                    return
+                end
+
+                self.done = true
+                local move = net.axis(self.entity, "move")
+                log.info("move " .. move.x .. " local nil " .. tostring(net.local_entity() == nil))
+            end
+
+            return Script
+            """);
+        Entity entity = harness.AddEntity("player", script);
+        harness.World.AddComponent(entity, new NetworkIdentityComponent(new NetworkEntityId(8)));
+        harness.Loop.Start();
+        harness.Input.KeyDown(Runtime.Key.D);
+
+        harness.TickFrames(1);
+
+        Assert.Contains(harness.Logs, entry => entry.Message == "move 1 local nil true");
+    }
+
+    [Fact]
     public void HostReadsRemotePeerAxisAndButtons()
     {
         NetworkInputState remoteInput = new();
