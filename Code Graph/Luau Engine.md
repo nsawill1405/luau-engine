@@ -18,3 +18,4 @@ System map for the engine repository.
 - [[Editor Styling]]
 - [[Architecture Validation]]
 - [[Runtime Rendering Spike]]
+- [[Luau Scripting]]

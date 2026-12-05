@@ -1,81 +1,56 @@
-using System.Runtime.InteropServices;
-using System.Text;
+using LuauEngine.Scripting;
 
 namespace LuauEngine.StackValidation;
 
 internal static class LuauBridgeValidation
 {
-    private const string LibraryName = "luau_bridge";
-
     public static ValidationResult Run()
     {
         try
         {
-            var state = luau_bridge_create();
-            if (state == IntPtr.Zero)
+            using var vm = new LuauVirtualMachine();
+            var result = vm.ExecuteNumber("return 6 * 7");
+            if (!result.Success || result.Number == null || Math.Abs(result.Number.Value - 42.0) > 0.000001)
             {
-                return ValidationResult.Fail("Luau VM bridge", "Could not create a Luau state.");
-            }
-
-            try
-            {
-                var error = new StringBuilder(512);
-                var status = luau_bridge_execute_number(
-                    state,
-                    "return 6 * 7",
-                    out var value,
-                    out var hasNumber,
-                    error,
-                    error.Capacity);
-                if (status != 0 || hasNumber == 0 || Math.Abs(value - 42.0) > 0.000001)
-                {
-                    return ValidationResult.Fail(
-                        "Luau VM bridge",
-                        $"Expected 42, got status {status}, value {value}, error '{error}'.");
-                }
-
-                error.Clear();
-                var errorStatus = luau_bridge_execute_number(
-                    state,
-                    "local =",
-                    out _,
-                    out _,
-                    error,
-                    error.Capacity);
-                if (errorStatus == 0 || error.Length == 0)
-                {
-                    return ValidationResult.Fail(
-                        "Luau VM bridge",
-                        "Invalid Luau source did not report a compile error.");
-                }
-
-                return ValidationResult.Pass(
+                return ValidationResult.Fail(
                     "Luau VM bridge",
-                    $"executed numeric result {value:0.#}; compile errors surface through the bridge");
+                    $"Expected 42, got value {result.Number}, error '{result.Error}'.");
             }
-            finally
+
+            var errorResult = vm.ExecuteNumber("local =");
+            if (errorResult.Success || string.IsNullOrWhiteSpace(errorResult.Error))
             {
-                luau_bridge_destroy(state);
+                return ValidationResult.Fail(
+                    "Luau VM bridge",
+                    "Invalid Luau source did not report a compile error.");
             }
+
+            var preparation = vm.PrepareNumberScript(
+                "validation_counter",
+                "count = (count or 0) + (dt or 0)\nreturn count");
+            if (!preparation.Success)
+            {
+                return ValidationResult.Fail("Luau VM bridge", preparation.Error ?? "Script preparation failed.");
+            }
+
+            vm.SetNumber("dt", 0.5);
+            vm.CallNumberScript("validation_counter");
+            var preparedResult = vm.CallNumberScript("validation_counter");
+            var valueMatches = preparedResult.Number != null && Math.Abs(preparedResult.Number.Value - 1.0) < 0.000001;
+            if (!preparedResult.Success || !valueMatches)
+            {
+                return ValidationResult.Fail(
+                    "Luau VM bridge",
+                    $"Prepared script expected 1, got value {preparedResult.Number}, error '{preparedResult.Error}'.");
+            }
+
+            return ValidationResult.Pass(
+                "Luau VM bridge",
+                $"executed numeric result {result.Number.Value:0.#}; prepared script kept state across calls");
         }
         catch (Exception exception)
         {
             return ValidationResult.Fail("Luau VM bridge", exception.Message);
         }
     }
-
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    private static extern IntPtr luau_bridge_create();
-
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    private static extern void luau_bridge_destroy(IntPtr state);
-
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    private static extern int luau_bridge_execute_number(
-        IntPtr state,
-        string source,
-        out double numberResult,
-        out int hasNumberResult,
-        StringBuilder errorBuffer,
-        int errorBufferLength);
 }

@@ -15,3 +15,4 @@ tags:
 
 - Validates the renderer and editor assumptions behind the [[Editor Shell]].
 - Informs the runtime and scripting boundaries planned in the [[Scene Document Model]].
+- Provides the validated bridge behind [[Luau Scripting]].

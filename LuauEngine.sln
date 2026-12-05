@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -20,6 +20,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LuauEngine.Runtime", "src\LuauEngine.Runtime\LuauEngine.Runtime.csproj", "{67D8BA97-28F2-47D1-A7EF-8E8FD0E2D348}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LuauEngine.Rendering", "src\LuauEngine.Rendering\LuauEngine.Rendering.csproj", "{938EFDBF-39A1-43E4-8C10-F669AC6AB8C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LuauEngine.Scripting", "src\LuauEngine.Scripting\LuauEngine.Scripting.csproj", "{2859EDA7-F864-4AC3-B18E-5BBB7EE0C778}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -54,6 +56,10 @@ Global
 		{938EFDBF-39A1-43E4-8C10-F669AC6AB8C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{938EFDBF-39A1-43E4-8C10-F669AC6AB8C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{938EFDBF-39A1-43E4-8C10-F669AC6AB8C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2859EDA7-F864-4AC3-B18E-5BBB7EE0C778}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2859EDA7-F864-4AC3-B18E-5BBB7EE0C778}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2859EDA7-F864-4AC3-B18E-5BBB7EE0C778}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2859EDA7-F864-4AC3-B18E-5BBB7EE0C778}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{CAA0B498-16E8-4146-AF46-13B8CB1F5150} = {F9313B74-1A02-45FD-8B4F-58EEEE74EB3F}
@@ -62,5 +68,6 @@ Global
 		{E5D386DF-C42F-4D30-BEB9-BF652A7F620E} = {D3B3D7A4-634A-43A0-B910-84F6FD85BFA5}
 		{67D8BA97-28F2-47D1-A7EF-8E8FD0E2D348} = {F9313B74-1A02-45FD-8B4F-58EEEE74EB3F}
 		{938EFDBF-39A1-43E4-8C10-F669AC6AB8C7} = {F9313B74-1A02-45FD-8B4F-58EEEE74EB3F}
+		{2859EDA7-F864-4AC3-B18E-5BBB7EE0C778} = {F9313B74-1A02-45FD-8B4F-58EEEE74EB3F}
 	EndGlobalSection
 EndGlobal
