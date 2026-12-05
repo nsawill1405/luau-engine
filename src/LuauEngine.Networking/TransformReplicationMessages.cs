@@ -6,7 +6,7 @@ public static class TransformReplicationMessages
     public const byte SnapshotType = 2;
     public const byte WelcomeType = 3;
     public const byte InputCommandType = 4;
-    public const byte ProtocolVersion = 6;
+    public const byte ProtocolVersion = 7;
 
     public static byte[] WriteWelcome(int peerId)
     {
@@ -33,6 +33,7 @@ public static class TransformReplicationMessages
         writer.Write(ProtocolVersion);
         writer.Write(command.Sequence);
         ReplicationWire.WriteVector(writer, movement);
+        writer.Write(command.Buttons);
         return stream.ToArray();
     }
 
@@ -47,7 +48,13 @@ public static class TransformReplicationMessages
                 throw new NetworkReplicationException("Input command movement must be finite.");
             }
 
-            return new ClientInputCommand(sequence, InputMovement.Clamp(movement));
+            var buttons = reader.ReadUInt32();
+            if (!NetworkButtons.IsValid(buttons))
+            {
+                throw new NetworkReplicationException("Input command carries unknown button bits.");
+            }
+
+            return new ClientInputCommand(sequence, InputMovement.Clamp(movement)) { Buttons = buttons };
         });
     }
 }

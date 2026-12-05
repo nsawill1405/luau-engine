@@ -41,6 +41,40 @@
 
     <Border Grid.Row="0"
             Grid.RowSpan="3"
+            IsVisible="{Binding JoinDialogOpen}"
+            Background="#B3000000">
+      <Border Width="420"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Background="{StaticResource EditorPanelBrush}"
+              BorderBrush="{StaticResource EditorBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="4"
+              Padding="16">
+        <StackPanel Spacing="13">
+          <TextBlock Text="Join a hosted session" FontSize="16" FontWeight="SemiBold" />
+          <StackPanel Spacing="4">
+            <TextBlock Classes="muted" Text="Address" />
+            <TextBox x:Name="JoinAddressBox" Text="{Binding JoinAddress}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="muted" Text="Port" />
+            <TextBox x:Name="JoinPortBox" Text="{Binding JoinPortText}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="muted" Text="Join code" />
+            <TextBox x:Name="JoinCodeBox" Text="{Binding JoinCodeText}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
+            <Button Content="Cancel" Command="{Binding CancelJoinCommand}" />
+            <Button Classes="run" Content="Join" Command="{Binding ConfirmJoinCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <Border Grid.Row="0"
+            Grid.RowSpan="3"
             IsVisible="{Binding IsDiscardConfirmationVisible}"
             Background="#B3000000">
       <Border Width="420"

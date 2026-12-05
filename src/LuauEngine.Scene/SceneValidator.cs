@@ -52,6 +52,29 @@ public static class SceneValidator
             CameraComponentValidator.Validate(sceneObject);
         }
 
+        int networkPlayerCount = 0;
+        foreach (var sceneObject in scene.Objects)
+        {
+            if (!sceneObject.Components.Any(component => component is NetworkPlayerComponent))
+            {
+                continue;
+            }
+
+            networkPlayerCount++;
+            if (networkPlayerCount > 1)
+            {
+                throw new SceneSerializationException(
+                    "At most one scene object can have a NetworkPlayerComponent.");
+            }
+
+            if (!sceneObject.Components.Any(component => component is NetworkReplicationComponent))
+            {
+                throw new SceneSerializationException(
+                    $"Scene object '{sceneObject.Name}' has a NetworkPlayerComponent " +
+                    "but no NetworkReplicationComponent.");
+            }
+        }
+
         foreach (var sceneObject in scene.Objects)
         {
             if (sceneObject.ParentId != null && !ids.Contains(sceneObject.ParentId.Value))

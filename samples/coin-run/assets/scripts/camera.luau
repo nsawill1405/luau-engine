@@ -16,7 +16,7 @@ local function lookRotation(from: vector, to: vector): vector
 end
 
 function followCamera:start()
-	self.target = scene.find("Player")
+	self.target = net.local_entity() or scene.find("Player")
 	if self.target == nil then
 		log.warn("camera found no Player to follow")
 		return
@@ -42,6 +42,12 @@ local function drawHud()
 end
 
 function followCamera:update(dt: number)
+	-- late joiners get their copy after the camera started, so keep preferring it
+	local owned = net.local_entity()
+	if owned ~= nil then
+		self.target = owned
+	end
+
 	if self.target == nil or not scene.exists(self.target) then
 		return
 	end

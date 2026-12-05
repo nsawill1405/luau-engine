@@ -18,6 +18,12 @@ public static class SceneWorldFactory
         var entities = new Dictionary<SceneObjectId, Entity>();
         foreach (var sceneObject in scene.Objects)
         {
+            // per-player templates are only ever spawned per peer at runtime, never instantiated directly
+            if (sceneObject.Components.Any(component => component is NetworkPlayerComponent))
+            {
+                continue;
+            }
+
             if (entities.ContainsKey(sceneObject.Id))
             {
                 throw new InvalidOperationException($"Duplicate scene object ID '{sceneObject.Id.Value}'.");
@@ -28,6 +34,12 @@ public static class SceneWorldFactory
 
         foreach (var sceneObject in scene.Objects)
         {
+            if (!entities.ContainsKey(sceneObject.Id))
+            {
+                // per-player templates have no entity; see the loop above
+                continue;
+            }
+
             var entity = entities[sceneObject.Id];
             world.AddComponent(entity, new NameComponent(sceneObject.Name));
             world.AddComponent(entity, new SceneObjectReferenceComponent(sceneObject.Id));

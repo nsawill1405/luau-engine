@@ -41,10 +41,10 @@ function player:fixed_update(dt: number)
 		return
 	end
 
-	local move: vector = input.axis("move")
+	local move: vector = net.axis(self.entity, "move")
 	local current: vector = physics.velocity(self.entity)
 	local verticalSpeed: number = current.y
-	if input.action_pressed("jump") and self:isGrounded() then
+	if net.action_pressed(self.entity, "jump") and self:isGrounded() then
 		verticalSpeed = JUMP_SPEED
 	end
 

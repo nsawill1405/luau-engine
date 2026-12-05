@@ -20,7 +20,8 @@ public partial class MainWindowViewModel
         {
             if (NetworkMode == NetworkSessionMode.Host)
             {
-                return "Hosting";
+                string players = NetworkPlayerCount == 1 ? "1 player" : NetworkPlayerCount + " players";
+                return "Hosting · " + players;
             }
 
             if (NetworkMode == NetworkSessionMode.Client)

@@ -3,6 +3,7 @@ using NumericsVector2 = System.Numerics.Vector2;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LuauEngine.Audio;
 using LuauEngine.Gameplay;
+using LuauEngine.Networking;
 using LuauEngine.Runtime;
 using LuauEngine.Scene;
 
@@ -15,6 +16,7 @@ public partial class MainWindowViewModel
 {
     private readonly AudioOutput playAudioOutput;
     private PlaySession? playSession;
+    private NetworkDisconnectReason? pendingNetworkDisconnect;
     private NumericsVector2 playViewportSize;
 
     // counts up once per simulated frame so the viewport knows to redraw the play world
@@ -39,6 +41,14 @@ public partial class MainWindowViewModel
 
         playSession.Tick(frameSeconds);
         PlayFrame += 1;
+        RefreshNetworkStatus();
+        if (pendingNetworkDisconnect is not null)
+        {
+            NetworkDisconnectReason reason = pendingNetworkDisconnect.Value;
+            pendingNetworkDisconnect = null;
+            LogError("Network session ended: " + reason + ".");
+            StopPlay();
+        }
     }
 
     public void PlayKeyDown(Key key)
@@ -97,14 +107,15 @@ public partial class MainWindowViewModel
         playSession?.Input.ReleaseMouseButtons();
     }
 
-    private void TryStartPlay()
+    private void TryStartPlay(NetworkPlayOptions? network = null)
     {
         PlaySession? session = null;
         try
         {
             EcsWorld world = SceneWorldFactory.CreateWorld(Document);
-            session = new PlaySession(world, ProjectAssets, playAudioOutput, LogScriptEntry);
+            session = new PlaySession(world, ProjectAssets, playAudioOutput, LogScriptEntry, network);
             session.SystemFailed += OnPlaySystemFailed;
+            session.NetworkDisconnected += reason => pendingNetworkDisconnect = reason;
             session.Input.SetScreenSize(playViewportSize);
             session.Start();
         }
@@ -119,7 +130,7 @@ public partial class MainWindowViewModel
         IsPlaying = true;
         IsPaused = false;
         StatusText = "Running scene";
-        LogInfo("Entered play mode.");
+        LogInfo(network is null ? "Entered play mode." : "Entered networked play mode.");
     }
 
     private void StopPlay()
@@ -135,6 +146,7 @@ public partial class MainWindowViewModel
         IsPlaying = false;
         IsPaused = false;
         StatusText = "Ready";
+        ResetNetworkStatus();
         AdvanceSceneVersion();
         LogInfo("Returned to edit mode.");
     }

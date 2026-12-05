@@ -15,10 +15,16 @@ Fall off the field and you respawn at the start.
 ## What is in it
 
 - `assets/scenes/main.scene`: ground, two platforms, three walls, a sun, the camera, the player and eight coins.
-- `assets/scripts/player.luau`: sets horizontal velocity from the `move` axis in `fixed_update`, jumps when a short downward raycast (which skips the player's layer) finds ground, and respawns below y = -10. The player rigidbody has `freezeRotation` set, so contacts never tip the box over.
+- `assets/scripts/player.luau`: sets horizontal velocity from the `move` axis in `fixed_update`, jumps when a short downward raycast (which skips the player's layer) finds ground, and respawns below y = -10. The player rigidbody has `freezeRotation` set, so contacts never tip the box over. Input goes through `net.axis(self.entity, "move")` and `net.action_pressed(self.entity, "jump")`, so the same script drives a locally owned player offline and a remote peer's player on a host.
+- `assets/scenes/main.scene` also has a `Player 2` object with a `network_player` component. That object is a per-player template: it never spawns offline, but a host spawns one owned copy for each joining peer, tinted red, and destroys it when the peer leaves.
+- `assets/scripts/camera.luau` runs with `run_on` `"everyone"`: on a client it follows `net.local_entity()`, everywhere else it follows `Player`. The HUD it draws reads the replicated shared state, so the coin counter works on clients too.
 - `assets/scripts/coin.luau`: spins, counts itself into `state` `coins_total`, and on `on_trigger_entered` from the player adds to `coins`, plays `pickup.wav`, logs the count and destroys itself.
 - `assets/scripts/camera.luau`: eases toward a fixed offset behind and above the player and turns to look at it.
 - `playtest.json`: a RunScene input script that walks the player through every coin. It logs `you win` on frame 441, about 7.4 seconds in.
+
+## Play it co-op
+
+Press **Host** in the editor's Network menu and share the join code from the console or the status bar chip. A second editor presses **Join…**, enters the host's address, port 7780 and the code, and both players walk the same field — each collects coins into the shared counter. Hosting offline still works exactly as before: Play alone never spawns Player 2.
 
 ## Run it headless
 

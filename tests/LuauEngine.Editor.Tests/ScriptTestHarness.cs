@@ -18,7 +18,9 @@ internal sealed class ScriptTestHarness : IDisposable
         bool withPhysics = false,
         bool withAudio = false,
         TimeSpan? callBudget = null,
-        PhysicsWorld2D? physics2D = null)
+        PhysicsWorld2D? physics2D = null,
+        ScriptRunOn? runOnFilter = null,
+        NetworkScriptHooks? networkHooks = null)
     {
         Assets = new AssetDatabase(project.RootPath);
         if (withPhysics)
@@ -33,7 +35,9 @@ internal sealed class ScriptTestHarness : IDisposable
         }
 
         Physics2D = physics2D;
-        System = new ScriptGameSystem(Assets, Physics, Audio, Logs.Add, callBudget, physics2D);
+        System = new ScriptGameSystem(
+            Assets, Physics, Audio, Logs.Add, callBudget, physics2D,
+            runOnFilter: runOnFilter, networkHooks: networkHooks);
         systems.Add(System);
         if (Physics is not null)
         {

@@ -1,0 +1,176 @@
+using LuauEngine.Networking;
+using LuauEngine.Runtime;
+using LuauEngine.Scene;
+
+namespace LuauEngine.Gameplay;
+
+// runs first in the host system order: pumps the transport, applies queued peer input into the
+// shared remote-input state, and spawns or destroys the per-player template as peers come and go
+public sealed class NetworkHostInputSystem : IGameSystem
+{
+    private readonly NetworkHost host;
+    private readonly TransformReplicationHost replication;
+    private readonly NetworkInputState remoteInput;
+    private readonly NetworkPlayerTemplate? playerTemplate;
+    private readonly Dictionary<int, Entity> playerEntities = new();
+    private readonly Dictionary<int, int> peerSlots = new();
+    private readonly Action<string>? log;
+    private EcsWorld? world;
+
+    public NetworkHostInputSystem(
+        NetworkHost host,
+        TransformReplicationHost replication,
+        NetworkInputState remoteInput,
+        NetworkPlayerTemplate? playerTemplate,
+        Action<string>? log = null)
+    {
+        this.host = host;
+        this.replication = replication;
+        this.remoteInput = remoteInput;
+        this.playerTemplate = playerTemplate;
+        this.log = log;
+        host.PeerConnected += OnPeerConnected;
+        host.PeerDisconnected += OnPeerDisconnected;
+    }
+
+    public void Start(GameContext context)
+    {
+        world = context.World;
+    }
+
+    public void FixedUpdate(GameContext context, double fixedDeltaSeconds)
+    {
+        host.Poll();
+        // the callback only fires for entities with an owner, so the peer id is always present;
+        // scripts then read the recorded command through the net api
+        replication.ApplyQueuedInputs(context.World, (entity, command) =>
+        {
+            if (context.World.TryGetComponent(entity, out NetworkIdentityComponent? identity) &&
+                identity.OwnerPeerId is not null)
+            {
+                remoteInput.RecordApplied(identity.OwnerPeerId.Value, command);
+            }
+        });
+    }
+
+    public void Update(GameContext context, double deltaSeconds)
+    {
+        host.Poll();
+    }
+
+    public void Stop()
+    {
+    }
+
+    public IReadOnlyDictionary<int, Entity> PlayerEntities => playerEntities;
+
+    private void OnPeerConnected(int peerId)
+    {
+        if (playerTemplate is null)
+        {
+            return;
+        }
+
+        // the lowest free slot keeps players two metres apart even after earlier peers leave
+        int slot = 0;
+        while (peerSlots.Values.Contains(slot))
+        {
+            slot++;
+        }
+
+        peerSlots[peerId] = slot;
+        double offsetX = playerTemplate.Position.X + (2.0 * slot);
+        Vector3 position = new(offsetX, playerTemplate.Position.Y, playerTemplate.Position.Z);
+        Entity entity = replication.Spawn(playerTemplate.SpawnKey, position, playerTemplate.RotationDegrees, peerId);
+        playerEntities[peerId] = entity;
+        log?.Invoke("player joined as peer " + peerId);
+    }
+
+    private void OnPeerDisconnected(int peerId, NetworkDisconnectReason reason)
+    {
+        remoteInput.RemovePeer(peerId);
+        peerSlots.Remove(peerId);
+        if (!playerEntities.Remove(peerId, out Entity entity))
+        {
+            return;
+        }
+
+        // a script may have destroyed the entity already, which is the only time it lacks an identity
+        bool stillSpawned = world is not null
+            && world.Entities.Contains(entity)
+            && world.TryGetComponent(entity, out NetworkIdentityComponent? _);
+        if (stillSpawned)
+        {
+            replication.Destroy(entity);
+        }
+
+        log?.Invoke("peer " + peerId + " left; player destroyed");
+    }
+}
+
+// runs last in the host system order, after physics: transform snapshots and shared-state diffs
+public sealed class NetworkHostReplicationSystem : IGameSystem
+{
+    private readonly TransformReplicationHost replication;
+    private readonly HashSet<string> dirtyStateKeys = new(StringComparer.Ordinal);
+    private ScriptGameSystem? scripts;
+    private uint tick;
+
+    public NetworkHostReplicationSystem(TransformReplicationHost replication)
+    {
+        this.replication = replication;
+    }
+
+    // the script system is built after the network transport in PlaySession, so it attaches late
+    public void AttachScripts(ScriptGameSystem? scriptSystem)
+    {
+        scripts = scriptSystem;
+        if (scripts is not null)
+        {
+            scripts.SharedStateChanged += key => dirtyStateKeys.Add(key);
+        }
+    }
+
+    public void Start(GameContext context)
+    {
+    }
+
+    public void FixedUpdate(GameContext context, double fixedDeltaSeconds)
+    {
+        tick++;
+        replication.SendSnapshotIfDue(context.World, tick);
+        FlushStateDiff();
+    }
+
+    public void Update(GameContext context, double deltaSeconds)
+    {
+    }
+
+    public void Stop()
+    {
+    }
+
+    // full copies for late joiners go right after the manifest, which the replication host
+    // sends in its own peer-connected handler subscribed before ours
+    public void SendFullStateTo(int peerId)
+    {
+        if (scripts is null)
+        {
+            return;
+        }
+
+        replication.SendSharedStateTo(peerId, ScriptGameSystem.ToWireDiff(scripts.SharedState));
+    }
+
+    private void FlushStateDiff()
+    {
+        if (scripts is null || dirtyStateKeys.Count == 0)
+        {
+            return;
+        }
+
+        Dictionary<string, SharedStateValue> diff = ScriptGameSystem.ToWireDiff(dirtyStateKeys, scripts.SharedState);
+        dirtyStateKeys.Clear();
+        replication.SendSharedStateToAll(diff);
+    }
+}

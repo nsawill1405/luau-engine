@@ -11,6 +11,14 @@ public partial class EditorMenuBar : UserControl
         ShowShortcutGestures(EditorShortcuts.ForCurrentPlatform());
     }
 
+    private void JoinButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    {
+        if (DataContext is LuauEngine.Editor.Core.ViewModels.MainWindowViewModel viewModel)
+        {
+            viewModel.OpenJoinDialogCommand.Execute(null);
+        }
+    }
+
     // input gestures on menu items are display only, MainWindow routes the actual keys
     private void ShowShortcutGestures(EditorShortcuts shortcuts)
     {
