@@ -1,0 +1,990 @@
+{
+  "formatVersion": 1,
+  "objects": [
+    {
+      "id": "ac1de376-5e82-5541-9b71-598b275dafa9",
+      "parentId": null,
+      "name": "Main Camera",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 6.5,
+              "z": -19
+            },
+            "rotationDegrees": {
+              "x": 30,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "camera",
+          "version": 1,
+          "data": {
+            "fieldOfViewDegrees": 60,
+            "nearClip": 0.1,
+            "farClip": 1000
+          }
+        },
+        {
+          "type": "audioListener",
+          "version": 1,
+          "data": {}
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "e3db8ec6-d25d-4543-8ffe-039a1412502e"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2edf6a93-8b32-5875-8485-5c423c0adefb",
+      "parentId": null,
+      "name": "Sun",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 10,
+              "z": 0
+            },
+            "rotationDegrees": {
+              "x": 50,
+              "y": -35,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "light",
+          "version": 1,
+          "data": {
+            "kind": "directional",
+            "color": "#FFF4E0",
+            "intensity": 1.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "c3bb2d04-8197-5f88-88ce-4f61d3bfe035",
+      "parentId": null,
+      "name": "Ground",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": -0.5,
+              "z": 0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 30,
+              "y": 1,
+              "z": 30
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "46f40664-7fc1-49aa-bf33-66a2fa524158"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": false,
+            "layer": 0,
+            "collidesWith": 4294967295
+          }
+        }
+      ]
+    },
+    {
+      "id": "728c976c-ad7c-5226-8751-af17f4dc1a81",
+      "parentId": null,
+      "name": "Jump Platform",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 9,
+              "y": 0.5,
+              "z": 2
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 4,
+              "y": 1,
+              "z": 4
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "fac0bd96-c162-4659-ae5f-6bfafea547a6"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": false,
+            "layer": 0,
+            "collidesWith": 4294967295
+          }
+        }
+      ]
+    },
+    {
+      "id": "8c9d017a-92f1-55cd-99f9-d3f0ceb8679a",
+      "parentId": null,
+      "name": "Tall Platform",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": -9,
+              "y": 1.5,
+              "z": -6
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 4,
+              "y": 3,
+              "z": 4
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "fac0bd96-c162-4659-ae5f-6bfafea547a6"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": false,
+            "layer": 0,
+            "collidesWith": 4294967295
+          }
+        }
+      ]
+    },
+    {
+      "id": "9c88b488-1a20-501a-b804-48dc3ba2af9b",
+      "parentId": null,
+      "name": "West Wall",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": -4,
+              "y": 1,
+              "z": -2
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 2,
+              "z": 6
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "c8ef3ee4-27cd-482f-9042-d8459082a6a5"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": false,
+            "layer": 0,
+            "collidesWith": 4294967295
+          }
+        }
+      ]
+    },
+    {
+      "id": "cf149228-1fad-5ddc-9ee3-6fa1d5285dcf",
+      "parentId": null,
+      "name": "North Wall",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 2,
+              "y": 1,
+              "z": 13
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 14,
+              "y": 2,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "c8ef3ee4-27cd-482f-9042-d8459082a6a5"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": false,
+            "layer": 0,
+            "collidesWith": 4294967295
+          }
+        }
+      ]
+    },
+    {
+      "id": "a868c751-32cc-55cb-98b2-ea359fa7cfb5",
+      "parentId": null,
+      "name": "East Wall",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 14,
+              "y": 1,
+              "z": 8
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 2,
+              "z": 8
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "c8ef3ee4-27cd-482f-9042-d8459082a6a5"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": false,
+            "layer": 0,
+            "collidesWith": 4294967295
+          }
+        }
+      ]
+    },
+    {
+      "id": "8f88d1a6-a84c-5ac1-b809-ae6b111cdde7",
+      "parentId": null,
+      "name": "Player",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 0.5,
+              "z": -10
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "957f2e2a-91e9-47da-813d-5e87af31c658"
+          }
+        },
+        {
+          "type": "rigidbody",
+          "version": 1,
+          "data": {
+            "bodyType": "dynamic",
+            "mass": 1,
+            "linearDamping": 0.0,
+            "angularDamping": 1.0,
+            "useGravity": true
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": false,
+            "layer": 1,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "f4e1f359-587d-44b1-813a-574d6ed9d2c9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "70786066-1f85-5477-aaf2-8d4b78ef63c2",
+      "parentId": null,
+      "name": "Coin 1",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 1,
+              "z": -6
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.2
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "0736c620-ed77-49bb-9db6-203a29532d59"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1.2,
+              "y": 1.2,
+              "z": 5
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": true,
+            "layer": 2,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "0258db21-1077-4171-a5b7-30348d124a48"
+          }
+        }
+      ]
+    },
+    {
+      "id": "7a9b2bcb-6380-52d0-bee3-2303146e61be",
+      "parentId": null,
+      "name": "Coin 2",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 1,
+              "z": -2
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.2
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "0736c620-ed77-49bb-9db6-203a29532d59"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1.2,
+              "y": 1.2,
+              "z": 5
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": true,
+            "layer": 2,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "0258db21-1077-4171-a5b7-30348d124a48"
+          }
+        }
+      ]
+    },
+    {
+      "id": "9dac0eed-2987-597c-8ee4-e3d6f5a5dbc4",
+      "parentId": null,
+      "name": "Coin 3",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 1,
+              "z": 2
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.2
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "0736c620-ed77-49bb-9db6-203a29532d59"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1.2,
+              "y": 1.2,
+              "z": 5
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": true,
+            "layer": 2,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "0258db21-1077-4171-a5b7-30348d124a48"
+          }
+        }
+      ]
+    },
+    {
+      "id": "1289bb2a-8788-507f-a175-6b89918130c7",
+      "parentId": null,
+      "name": "Coin 4",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 4,
+              "y": 1,
+              "z": 2
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.2
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "0736c620-ed77-49bb-9db6-203a29532d59"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1.2,
+              "y": 1.2,
+              "z": 5
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": true,
+            "layer": 2,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "0258db21-1077-4171-a5b7-30348d124a48"
+          }
+        }
+      ]
+    },
+    {
+      "id": "71647c10-1eb9-5a1e-9a2f-68fea5a1a765",
+      "parentId": null,
+      "name": "Coin 5",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 9,
+              "y": 1.8,
+              "z": 2
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.2
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "0736c620-ed77-49bb-9db6-203a29532d59"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1.2,
+              "y": 1.2,
+              "z": 5
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": true,
+            "layer": 2,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "0258db21-1077-4171-a5b7-30348d124a48"
+          }
+        }
+      ]
+    },
+    {
+      "id": "46f0e639-7fb0-5b6b-9788-19bc70ec460f",
+      "parentId": null,
+      "name": "Coin 6",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 9,
+              "y": 1,
+              "z": 8
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.2
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "0736c620-ed77-49bb-9db6-203a29532d59"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1.2,
+              "y": 1.2,
+              "z": 5
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": true,
+            "layer": 2,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "0258db21-1077-4171-a5b7-30348d124a48"
+          }
+        }
+      ]
+    },
+    {
+      "id": "b5d9788a-5a33-5d36-b6f7-2704b1ec1544",
+      "parentId": null,
+      "name": "Coin 7",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 3,
+              "y": 1,
+              "z": 8
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.2
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "0736c620-ed77-49bb-9db6-203a29532d59"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1.2,
+              "y": 1.2,
+              "z": 5
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": true,
+            "layer": 2,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "0258db21-1077-4171-a5b7-30348d124a48"
+          }
+        }
+      ]
+    },
+    {
+      "id": "940f448a-0b74-50cd-abb9-9030df1a09b1",
+      "parentId": null,
+      "name": "Coin 8",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": -3,
+              "y": 1,
+              "z": 8
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.2
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "e7d117e1-89ba-4aa7-8cf8-a74e02dfa1c1",
+            "materialAssetId": "0736c620-ed77-49bb-9db6-203a29532d59"
+          }
+        },
+        {
+          "type": "boxCollider",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 1.2,
+              "y": 1.2,
+              "z": 5
+            },
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "isTrigger": true,
+            "layer": 2,
+            "collidesWith": 4294967295
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "0258db21-1077-4171-a5b7-30348d124a48"
+          }
+        }
+      ]
+    }
+  ]
+}
