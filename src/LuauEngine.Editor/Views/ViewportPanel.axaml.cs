@@ -1,37 +1,25 @@
-using System.Diagnostics;
-using System.Runtime.InteropServices;
+using System.ComponentModel;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Threading;
+using LuauEngine.Editor.Core.ViewModels;
+using LuauEngine.Editor.Services;
 using LuauEngine.Rendering;
-using LuauEngine.Runtime;
-using LuauEngine.Scripting;
 
 namespace LuauEngine.Editor.Views;
 
 public partial class ViewportPanel : UserControl
 {
-    private const int RenderWidth = 320;
-    private const int RenderHeight = 180;
-    private const string ProbeScriptId = "viewport_probe";
-    private const string ProbeScript = """
-phase = (phase or 0) + (dt or 0) * 0.18
-phase = phase % 1
-return 0.5 - (math.cos(phase * math.pi * 2) * 0.5)
-""";
+    private const double MillisecondsPerSecond = 1000.0;
 
-    private readonly FixedTimestepLoop _timestepLoop = new(1.0 / 60.0);
-    private readonly Stopwatch _frameStopwatch = new();
-    private VeldridOffscreenRenderer? _renderer;
-    private LuauVirtualMachine? _luau;
-    private double _intensity;
-    private byte[]? _bgraPixels;
-    private DispatcherTimer? _timer;
-    private bool _rendererFailed;
-    private bool _scriptFailed;
+    private readonly FrameBitmapWriter bitmapWriter = new();
+    private ViewportRenderSession? session;
+    private MainWindowViewModel? viewModel;
+    private bool isAttached;
+    private bool renderQueued;
+    private bool rendererFailed;
 
     public ViewportPanel()
     {
@@ -41,24 +29,67 @@ return 0.5 - (math.cos(phase * math.pi * 2) * 0.5)
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        StartRenderer();
+        isAttached = true;
+        QueueRender();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _timer?.Stop();
-        _timer = null;
-        _renderer?.Dispose();
-        _renderer = null;
-        _luau?.Dispose();
-        _luau = null;
-        _bgraPixels = null;
+        isAttached = false;
+        session?.Dispose();
+        session = null;
+        RendererFrameImage.Source = null;
+        bitmapWriter.Dispose();
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void StartRenderer()
+    protected override void OnDataContextChanged(EventArgs e)
     {
-        if (_renderer != null || _rendererFailed)
+        base.OnDataContextChanged(e);
+        if (viewModel is not null)
+        {
+            viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        }
+
+        viewModel = DataContext as MainWindowViewModel;
+        if (viewModel is not null)
+        {
+            viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        }
+
+        QueueRender();
+    }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        QueueRender();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.SceneVersion))
+        {
+            QueueRender();
+        }
+    }
+
+    // several edits in one dispatcher pass, like a drag or an undo, collapse into one render
+    private void QueueRender()
+    {
+        if (renderQueued)
+        {
+            return;
+        }
+
+        renderQueued = true;
+        Dispatcher.UIThread.Post(RenderNow, DispatcherPriority.Background);
+    }
+
+    private void RenderNow()
+    {
+        renderQueued = false;
+        if (!isAttached || viewModel is null || rendererFailed)
         {
             return;
         }
@@ -71,92 +102,73 @@ return 0.5 - (math.cos(phase * math.pi * 2) * 0.5)
             return;
         }
 
+        PixelSize renderSize = CurrentRenderSize();
+        if (renderSize.Width <= 0 || renderSize.Height <= 0)
+        {
+            return;
+        }
+
         try
         {
-            _renderer = new VeldridOffscreenRenderer(RenderWidth, RenderHeight);
-            _luau = new LuauVirtualMachine();
-            var preparation = _luau.PrepareNumberScript(ProbeScriptId, ProbeScript);
-            if (!preparation.Success)
-            {
-                throw new InvalidOperationException(preparation.Error);
-            }
-
-            _frameStopwatch.Restart();
-            _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
-            _timer.Tick += RenderTick;
-            _timer.Start();
+            session ??= new ViewportRenderSession(renderSize.Width, renderSize.Height);
+            ViewportFrame frame = session.Render(
+                viewModel.Document,
+                viewModel.ProjectAssets,
+                renderSize.Width,
+                renderSize.Height);
+            bitmapWriter.Present(frame.Frame, RendererFrameImage);
+            ShowFrameStats(frame);
         }
-        catch
+        catch (RendererUnavailableException exception)
         {
-            _rendererFailed = true;
-            RendererFrameImage.IsVisible = false;
+            ShowRendererFailure(exception);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+        {
+            // scene or asset problems such as a parent cycle or a broken mesh; the next edit tries again
+            ShowStatus("Scene could not be drawn: " + exception.Message);
         }
     }
 
-    private void RenderTick(object? sender, EventArgs e)
+    private PixelSize CurrentRenderSize()
     {
-        if (_renderer == null)
-        {
-            return;
-        }
-
-        var frameSeconds = Math.Min(_frameStopwatch.Elapsed.TotalSeconds, 0.25);
-        _frameStopwatch.Restart();
-        _timestepLoop.Advance(frameSeconds, AdvanceProbeScript);
-        var frame = _renderer.Render(_intensity);
-        CopyFrame(frame);
+        double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
+        int width = (int)Math.Round(Bounds.Width * scaling);
+        int height = (int)Math.Round(Bounds.Height * scaling);
+        int clampedWidth = Math.Min(width, SceneImageExporter.MaximumSize);
+        int clampedHeight = Math.Min(height, SceneImageExporter.MaximumSize);
+        return new PixelSize(clampedWidth, clampedHeight);
     }
 
-    private void AdvanceProbeScript(double fixedDeltaSeconds)
+    private void ShowFrameStats(ViewportFrame frame)
     {
-        if (_luau == null || _scriptFailed)
-        {
-            return;
-        }
+        double milliseconds = frame.RenderMilliseconds;
+        double framesPerSecond = MillisecondsPerSecond / Math.Max(milliseconds, 0.001);
+        FrameTimeText.Text = milliseconds.ToString("0.0", CultureInfo.InvariantCulture) + " ms";
+        FramesPerSecondText.Text = framesPerSecond.ToString("0", CultureInfo.InvariantCulture) + " FPS";
+        RendererStatusText.IsVisible = false;
+        RendererFrameImage.IsVisible = true;
 
-        _luau.SetNumber("dt", fixedDeltaSeconds);
-        var result = _luau.CallNumberScript(ProbeScriptId);
-        if (!result.Success || result.Number == null)
-        {
-            _scriptFailed = true;
-            return;
-        }
-
-        _intensity = result.Number.Value;
+        int warningCount = frame.Warnings.Count;
+        bool hasWarnings = warningCount > 0;
+        RenderWarningSeparator.IsVisible = hasWarnings;
+        RenderWarningText.IsVisible = hasWarnings;
+        RenderWarningText.Text = warningCount == 1 ? "1 render warning" : warningCount + " render warnings";
+        ToolTip.SetTip(RenderWarningText, string.Join(Environment.NewLine, frame.Warnings));
     }
 
-    private void CopyFrame(RenderedFrame frame)
+    private void ShowRendererFailure(Exception exception)
     {
-        var requiredLength = frame.Width * frame.Height * 4;
-        if (_bgraPixels == null || _bgraPixels.Length != requiredLength)
-        {
-            _bgraPixels = new byte[requiredLength];
-        }
+        rendererFailed = true;
+        session?.Dispose();
+        session = null;
+        RendererFrameImage.IsVisible = false;
+        ShowStatus("Renderer unavailable: " + exception.Message);
+    }
 
-        var source = frame.RgbaPixels;
-        var target = _bgraPixels;
-        for (var index = 0; index < requiredLength; index += 4)
-        {
-            target[index] = source[index + 2];
-            target[index + 1] = source[index + 1];
-            target[index + 2] = source[index];
-            target[index + 3] = byte.MaxValue;
-        }
-
-        var pinnedPixels = GCHandle.Alloc(target, GCHandleType.Pinned);
-        try
-        {
-            RendererFrameImage.Source = new WriteableBitmap(
-                PixelFormat.Bgra8888,
-                AlphaFormat.Opaque,
-                pinnedPixels.AddrOfPinnedObject(),
-                new PixelSize(frame.Width, frame.Height),
-                new Vector(96, 96),
-                frame.Width * 4);
-        }
-        finally
-        {
-            pinnedPixels.Free();
-        }
+    private void ShowStatus(string message)
+    {
+        RendererStatusText.Text = message;
+        RendererStatusText.IsVisible = true;
     }
 }

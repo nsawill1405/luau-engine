@@ -1,0 +1,41 @@
+using System.Diagnostics;
+using LuauEngine.Assets;
+using LuauEngine.Rendering;
+using LuauEngine.Scene;
+
+namespace LuauEngine.Editor.Services;
+
+// owns the viewport's offscreen renderer and turns the current scene into one frame on request
+public sealed class ViewportRenderSession : IDisposable
+{
+    private readonly SceneRenderer renderer;
+
+    public ViewportRenderSession(int width, int height)
+    {
+        renderer = new SceneRenderer(width, height);
+    }
+
+    public string BackendName => renderer.BackendName;
+
+    public ViewportFrame Render(SceneDocument document, AssetDatabase? assets, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        Stopwatch stopwatch = Stopwatch.StartNew();
+        renderer.Resize(width, height);
+        RenderFrameRequest request = SceneRenderExtractor.Extract(
+            document,
+            assets,
+            overrideCamera: null,
+            width,
+            height,
+            drawGrid: true);
+        RenderedFrame frame = renderer.Render(request);
+        stopwatch.Stop();
+        return new ViewportFrame(frame, stopwatch.Elapsed.TotalMilliseconds, request.Warnings);
+    }
+
+    public void Dispose()
+    {
+        renderer.Dispose();
+    }
+}

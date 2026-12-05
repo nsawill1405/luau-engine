@@ -1,0 +1,97 @@
+using System.Numerics;
+using LuauEngine.Assets;
+using Veldrid;
+
+namespace LuauEngine.Rendering;
+
+public sealed partial class SceneRenderer
+{
+    private static readonly Vector4 SpriteTint = Vector4.One;
+
+    // items take the first draw slots, sprites follow in their sorted order, the grid takes the last slot
+    private static List<DrawUniforms> BuildDrawUniforms(
+        DrawUniforms frame,
+        IReadOnlyList<RenderItem> items,
+        IReadOnlyList<RenderSprite> sortedSprites)
+    {
+        List<DrawUniforms> draws = new(items.Count + sortedSprites.Count + 1);
+        foreach (RenderItem item in items)
+        {
+            draws.Add(DrawUniformsBuilder.ForObject(frame, item.World, item.BaseColor));
+        }
+
+        foreach (RenderSprite sprite in sortedSprites)
+        {
+            Matrix4x4 size = Matrix4x4.CreateScale(sprite.SizeWorldUnits.X, sprite.SizeWorldUnits.Y, 1f);
+            Matrix4x4 world = size * sprite.World;
+            draws.Add(DrawUniformsBuilder.ForObject(frame, world, SpriteTint));
+        }
+
+        draws.Add(DrawUniformsBuilder.ForObject(frame, Matrix4x4.Identity, Vector4.One));
+        return draws;
+    }
+
+    // uploads everything before recording so no buffer a recorded draw uses is replaced mid-frame
+    private List<PreparedDraw> PrepareDraws(IReadOnlyList<RenderItem> items, IReadOnlyList<RenderSprite> sortedSprites)
+    {
+        FrameKeyGuard keyGuard = new();
+        List<PreparedDraw> prepared = new(items.Count + sortedSprites.Count);
+        foreach (RenderItem item in items)
+        {
+            keyGuard.Check(item.MeshKey, item.Mesh);
+            GpuMesh mesh = _meshes.Get(item.MeshKey, item.Mesh);
+            GpuTexture texture = ResolveTexture(item.TextureKey, item.Texture, keyGuard);
+            prepared.Add(new PreparedDraw(mesh, texture));
+        }
+
+        foreach (RenderSprite sprite in sortedSprites)
+        {
+            GpuMesh quad = _meshes.Get(BuiltInMeshes.QuadKey, BuiltInMeshes.Quad);
+            keyGuard.Check(sprite.TextureKey, sprite.Texture);
+            GpuTexture texture = _textures.Get(sprite.TextureKey, sprite.Texture);
+            prepared.Add(new PreparedDraw(quad, texture));
+        }
+
+        return prepared;
+    }
+
+    private GpuTexture ResolveTexture(object? key, TextureData? texture, FrameKeyGuard keyGuard)
+    {
+        if (key is null || texture is null)
+        {
+            return _textures.Get(WhiteTextureKey, WhiteTexture);
+        }
+
+        keyGuard.Check(key, texture);
+        return _textures.Get(key, texture);
+    }
+
+    private void RecordDraws(IReadOnlyList<PreparedDraw> draws, int firstDrawIndex, int drawCount, Pipeline pipeline)
+    {
+        if (drawCount == 0)
+        {
+            return;
+        }
+
+        _commands.SetPipeline(pipeline);
+        for (int drawIndex = firstDrawIndex; drawIndex < firstDrawIndex + drawCount; drawIndex++)
+        {
+            PreparedDraw draw = draws[drawIndex];
+            uint[] dynamicOffsets = { _drawUniforms.OffsetOf(drawIndex) };
+            _commands.SetGraphicsResourceSet(0, _drawUniforms.ResourceSet, dynamicOffsets);
+            _commands.SetGraphicsResourceSet(1, draw.Texture.TextureSet);
+            _commands.SetVertexBuffer(0, draw.Mesh.VertexBuffer);
+            _commands.SetIndexBuffer(draw.Mesh.IndexBuffer, IndexFormat.UInt32);
+            _commands.DrawIndexed(draw.Mesh.IndexCount);
+        }
+    }
+
+    private void RecordGrid(int gridDrawIndex)
+    {
+        uint[] dynamicOffsets = { _drawUniforms.OffsetOf(gridDrawIndex) };
+        _commands.SetPipeline(_pipelines.Grid);
+        _commands.SetGraphicsResourceSet(0, _drawUniforms.ResourceSet, dynamicOffsets);
+        _commands.SetVertexBuffer(0, _gridVertexBuffer);
+        _commands.Draw(_gridVertexCount);
+    }
+}

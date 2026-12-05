@@ -106,6 +106,11 @@ def run_smoke(client: McpClient, work_directory: str) -> None:
     rendered = client.call_tool("render_editor", render_arguments)
     print_step("render_editor", first_text(rendered) + "\ncontent: " + describe_blocks(rendered))
 
+    scene_render_path = work_directory + "/scene.png"
+    scene_render_arguments = {"scenePath": scene_path, "outputPath": scene_render_path, "width": 640, "height": 360}
+    scene_rendered = client.call_tool("render_scene", scene_render_arguments)
+    print_step("render_scene", first_text(scene_rendered) + "\ncontent: " + describe_blocks(scene_rendered))
+
 
 def main() -> int:
     timestamp = time.strftime("%Y%m%d-%H%M%S")

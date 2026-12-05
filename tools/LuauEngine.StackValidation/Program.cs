@@ -3,7 +3,7 @@ using LuauEngine.StackValidation;
 var results = new[]
 {
     FixedTimestepValidation.Run(),
-    VeldridValidation.Run(),
+    SceneRenderingValidation.Run(),
     LuauBridgeValidation.Run(),
     LiteNetLibValidation.Run(),
     BepuPhysicsValidation.Run(),

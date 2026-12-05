@@ -12,12 +12,12 @@ tags:
 `tools/LuauEngine.Mcp` is a stdio MCP server built on `ModelContextProtocol` 2.4.0 and `Microsoft.Extensions.Hosting`. `tools/run-mcp.sh` builds it in Release, sends build output to stderr, and starts it with `--root` set to the repository. `.devin/mcp_config.json` registers it. Stdout carries only the protocol: `Program.cs` points `Console.Out` at stderr and logs to stderr.
 
 - `WorkspaceRoot` resolves every path argument against the root and rejects paths that leave it. Scene paths must end in `.scene` and render output in `.png`.
-- Tools are static classes split by job: `SceneQueryTools` (list, read, validate), `SceneFileTools` (create), `SceneObjectTools` (add, remove, rename), `SceneComponentTools` (transform, components), `AssetTools`, and `EditorRenderTools`.
+- Tools are static classes split by job: `SceneQueryTools` (list, read, validate), `SceneFileTools` (create), `SceneObjectTools` (add, remove, rename), `SceneComponentTools` (transform, components), `AssetTools`, `EditorRenderTools`, and `SceneRenderTools`.
 - `AssetTools` treats the workspace root as the project root. `list_assets` refreshes and returns asset records, `refresh_assets` returns the full refresh result, and a missing `assets/` directory is a clear tool error.
 - Every edit goes through `SceneFileStore`, which loads with `SceneSerializer.Deserialize` and saves with `SceneSerializer.Serialize`, so validation always runs. Failures surface as `McpException` tool errors.
 - Kinds and components come from `SceneNodeKinds` and `StarterSceneFactory` in Editor.Core, so objects match what the editor creates. `SceneViewBuilder` maps components to typed view records for `read_scene`. `PhysicsViewBuilder` handles rigidbody and collider views, and `AudioViewBuilder` handles audio source views.
 
-`src/LuauEngine.Editor.Headless` renders the real `MainWindow`. `EditorSnapshotRenderer` owns one `HeadlessUnitTestSession` per process (Skia drawing, headless windowing). `EditorWindowCapture` builds the window with a `FixedPathSceneFileDialog`, runs the view model's Open command, captures the frame and saves a PNG. It returns the title, entity count and recent console messages, so open errors show up. The viewport's offscreen renderer can fail headlessly. When it does, the panel hides its frame image and shows the placeholder scene.
+`src/LuauEngine.Editor.Headless` renders the real `MainWindow`. `EditorSnapshotRenderer` owns one `HeadlessUnitTestSession` per process (Skia drawing, headless windowing). `EditorWindowCapture` builds the window with a `FixedPathSceneFileDialog`, runs the view model's Open command, captures the frame and saves a PNG. It returns the title, entity count and recent console messages, so open errors show up. The viewport skips its GPU renderer in headless sessions, so `render_editor` shows the editor chrome without a scene frame. `render_scene` covers the scene itself: `SceneRenderTools` checks every argument first, then calls `SceneImageExporter`, the same path as the render CLI, and returns the PNG with the backend, render time and placeholder warnings.
 
 The editor tests use the same app builder through `[AvaloniaFact]`. They share one non-parallel collection, because Avalonia's services are process-wide statics.
 
@@ -25,3 +25,4 @@ The editor tests use the same app builder through `[AvaloniaFact]`. They share o
 
 - Reads and writes the [[Scene ECS Model]] through `SceneSerializer`.
 - Renders the [[Editor Shell]] headlessly and reuses its [[Scene Document Model]] helpers.
+- Renders scenes offscreen through [[Rendering]].

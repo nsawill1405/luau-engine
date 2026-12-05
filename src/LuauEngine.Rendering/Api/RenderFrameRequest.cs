@@ -1,0 +1,12 @@
+using System.Numerics;
+
+namespace LuauEngine.Rendering;
+
+public sealed record RenderFrameRequest(
+    RenderCamera Camera,
+    Vector4 ClearColor,
+    IReadOnlyList<RenderItem> Items,
+    IReadOnlyList<RenderSprite> Sprites,
+    RenderLights Lights,
+    bool DrawGrid,
+    IReadOnlyList<string> Warnings);

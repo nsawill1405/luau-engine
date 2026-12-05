@@ -9,7 +9,7 @@ tags:
 
 # Editor Shell
 
-The Avalonia editor owns the workbench-style layout: menu/workspace top bar, dominant viewport, right-side outliner and properties stack, bottom output/assets dock, and status bar. `MainWindowViewModel` is the coordination point for selection, scene actions, play state, console entries, assets, network status, and modal editor confirmations. The viewport combines the offscreen render probe with a styled scene placeholder and floating tool pill. Scene nodes carry optional owner peer state shown in the outliner and inspector, but the editor does not host sessions yet.
+The Avalonia editor owns the workbench-style layout: menu/workspace top bar, dominant viewport, right-side outliner and properties stack, bottom output/assets dock, and status bar. `MainWindowViewModel` is the coordination point for selection, scene actions, play state, console entries, assets, network status, and modal editor confirmations. The viewport shows the open scene drawn by [[Rendering]] from the scene's first camera, under the floating tool pill, axis gizmo, edit-mode label, and a frame-time readout. It redraws only when `SceneVersion` changes (every edit, undo, redo, new, open, save, and asset refresh) or the viewport resizes. Headless sessions skip the GPU renderer, and a missing GPU shows a message instead of a frame. Scene nodes carry optional owner peer state shown in the outliner and inspector, but the editor does not host sessions yet.
 
 The Assets panel is backed by the real asset database rather than a starter list. Saving or opening a scene looks for the nearest parent project containing `assets/`, refreshes that database, and shows records with stable ids and type labels. Outside a project the panel shows a plain empty-state message. `RefreshAssetsCommand` rescans the project and writes a summary plus orphan, conflict, and meta-error details to the console.
 
@@ -23,3 +23,4 @@ Undo and redo are snapshot based. `SceneHistory` keeps up to 100 `SceneHistoryEn
 
 - Edits nodes from the [[Scene Document Model]] through selection, hierarchy actions, and inspector bindings.
 - Uses [[Editor Styling]] for shared panel, button, text, and viewport visuals.
+- Draws the viewport through [[Rendering]] with the view model's `ProjectAssets`.

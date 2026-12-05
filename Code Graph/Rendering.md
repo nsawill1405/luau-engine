@@ -1,0 +1,52 @@
+---
+title: Rendering
+type: code-node
+project: Luau Engine
+tags:
+  - code-graph
+  - luau-engine
+---
+
+# Rendering
+
+`LuauEngine.Rendering` draws scenes offscreen and reads the frame back as RGBA.
+
+Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, then X, then Y.
+ Veldrid 4.9.0 stays inside the assembly: Metal on macOS, Vulkan elsewhere, depth 0..1 and clip-space Y up. Every public type is engine-owned.
+
+## Public API
+
+- `RenderCamera(View, Projection, Position)` with `Perspective`, `Orthographic` and `LookAt`. Cameras look down local +Z with +Y up and use the left-handed `CreateLookAtLeftHanded` and projection helpers, so world +X is screen right.
+- `RenderItem` (mesh key and `MeshData`, world matrix, base colour, optional texture key and `TextureData`), `RenderSprite` (texture, world matrix, sorting order, size in world units), `RenderLights` (ambient, one `DirectionalLight`, up to four `PointLight`s) and `RenderFrameRequest`, which also carries `Warnings` and `DrawGrid`.
+- `SceneRenderer(width, height)` with `Resize` and `Render(request)` returning `RenderedFrame`. A device it cannot create surfaces as `RendererUnavailableException`.
+- `BuiltInMeshes.Cube` (24 vertices, 36 indices) and `Quad`, whose triangles follow the right-hand rule around their normals like the OBJ importer's output. The left-handed view shows those as clockwise, so the `lit` pipeline treats clockwise faces as front.
+- `SceneRenderExtractor.Extract(document, assets, overrideCamera, width, height, drawGrid)` is pure CPU and covered by xUnit.
+- `SceneImageExporter.Export(SceneRenderOptions)` loads a `.scene` file and its asset project, renders, and writes a PNG through `PngFile` (StbImageWriteSharp 1.16.7).
+
+## Extraction rules
+
+- World matrix = scale, then rotation (`Rotation.FromEulerDegrees`), then translation, then the parent chain. Zero-scale objects are skipped with a warning.
+- Camera: the override, else the first object with `CameraComponent`, else a default at (0, 4, -8) looking at the origin.
+- Meshes: a valid mesh asset id loads `MeshData`; empty, invalid or missing ids draw the built-in cube with a warning. Materials give base colour and texture; no material means #B8BEC6 grey.
+- Sprites: texture pixels / 100 = world size. A missing sprite draws a 1x1 magenta placeholder with a warning.
+- Lights: the first directional light, travelling along its world forward; extras warn. Point lights use world position and radius sqrt(intensity / 0.01), so falloff ends where intensity / distance² drops to 0.01. Ambient is a fixed 0.25 grey.
+
+## GPU side
+
+- GLSL 450 sources in `Shaders/` are embedded resources, compiled at runtime with Veldrid.SPIRV 1.0.15 (`CreateFromSpirv`, cross-compiled to MSL on Metal). Pipelines: `lit` (base colour × texture, Lambert sun + ambient + point lights, back-face culling), `sprite` (alpha blend, no depth write, no culling) and `grid` (lines on y = 0).
+- Every stage reads one uniform block, `DrawUniforms` (frame and object data together). Veldrid.SPIRV numbers Metal buffers by first use rather than by set, so two blocks in one stage could bind to the wrong slots.
+- All draw uniforms are written into one buffer before recording and bound with dynamic offsets, so no uniform buffer is updated between draws inside a command list.
+- GPU meshes and textures are cached by the caller's key and uploaded again when the data instance for a key changes. Using one key with two instances in the same frame throws.
+- Draw order: opaque items, grid, then sprites by sorting order and back to front. Pixels are read back through a staging texture, and a 1x1 flush framebuffer makes clears apply even when nothing draws.
+
+## Consumers
+
+- `tools/LuauEngine.RenderScene`: `--scene <path> --out <png> [--width --height --project --grid]`.
+- MCP `render_scene` in [[Engine MCP Server]].
+- The [[Editor Shell]] viewport through `ViewportRenderSession`.
+- The "Scene rendering" check in [[Architecture Validation]].
+
+## Links
+
+- Reads [[Scene Document Model]] documents and [[Asset Pipeline]] data.
+- Replaces the probe renderer from the [[Runtime Rendering Spike]].

@@ -1,5 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
     <PackageReference Include="Veldrid" Version="4.9.0" />
+    <PackageReference Include="Veldrid.SPIRV" Version="1.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LuauEngine.Assets\LuauEngine.Assets.csproj" />
+    <ProjectReference Include="..\LuauEngine.Scene\LuauEngine.Scene.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Shaders\*.vert;Shaders\*.frag" LogicalName="LuauEngine.Rendering.Shaders.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

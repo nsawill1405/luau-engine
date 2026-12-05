@@ -9,6 +9,8 @@ tags:
 
 # Scene ECS Model
 
+Convention: left-handed world, Y up, +Z forward, +X right; `Rotation.FromEulerDegrees` applies Z, then X, then Y.
+
 `LuauEngine.Scene` is the engine-owned scene and ECS foundation. `SceneDocument` stores ordered scene objects with stable `SceneObjectId` values, parent references, names, and typed component data. Sibling order is the order in `Objects`. `RemoveObject` removes an object with all its descendants, and `MoveAfter` moves an object to directly after a sibling. `SceneSerializer` writes human-readable JSON and rejects unknown component types, unsupported component versions, unknown fields, duplicate IDs, missing parents, and parent cycles.
 
 `EcsWorld` creates integer runtime `Entity` values and stores typed `EngineComponent` instances by component type. `SceneWorldFactory` instantiates a document into a world, generates `NameComponent` and `HierarchyComponent`, and clones serialized components so runtime mutation does not edit the scene document.
