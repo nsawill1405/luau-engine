@@ -35,7 +35,7 @@ public sealed class ClientPredictionTests
         NetworkTestHelpers.PumpUntil(
             host,
             client,
-            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.OwnedNetworkId != null);
+            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.IsSessionReady);
 
         replicationClient.SendInput(new Vector3(1.0, 0.0, 0.0));
 
@@ -67,7 +67,7 @@ public sealed class ClientPredictionTests
         NetworkTestHelpers.PumpUntil(
             host,
             client,
-            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.OwnedNetworkId != null);
+            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.IsSessionReady);
         replicationClient.EnablePrediction(ClientPredictionTestHelpers.CreateMovementCallback(clientWorld));
 
         replicationClient.SendInput(new Vector3(1.0, 0.0, 0.0));
@@ -100,7 +100,7 @@ public sealed class ClientPredictionTests
         NetworkTestHelpers.PumpUntil(
             host,
             client,
-            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.OwnedNetworkId != null);
+            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.IsSessionReady);
         replicationClient.EnablePrediction(ClientPredictionTestHelpers.CreateMovementCallback(clientWorld));
         var correctionCount = 0;
         replicationClient.PredictionCorrected += _ => correctionCount++;
@@ -153,7 +153,7 @@ public sealed class ClientPredictionTests
         NetworkTestHelpers.PumpUntil(
             host,
             client,
-            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.OwnedNetworkId != null);
+            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.IsSessionReady);
         replicationClient.EnablePrediction(ClientPredictionTestHelpers.CreateMovementCallback(clientWorld));
         var correctionCount = 0;
         replicationClient.PredictionCorrected += _ => correctionCount++;

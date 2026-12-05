@@ -40,7 +40,7 @@ public sealed class ClientPredictionEdgeTests
             firstClient,
             () => firstClient.IsConnected &&
                 host.PeerIds.Count == 1 &&
-                firstReplicationClient.OwnedNetworkId != null);
+                firstReplicationClient.IsSessionReady);
         secondClient.Connect(
             "127.0.0.1",
             RemoteEntityPort,
@@ -53,7 +53,7 @@ public sealed class ClientPredictionEdgeTests
             () => firstClient.IsConnected &&
                 secondClient.IsConnected &&
                 host.PeerIds.Count == 2 &&
-                secondReplicationClient.LocalPeerId != null);
+                secondReplicationClient.IsSessionReady);
         Assert.Null(secondReplicationClient.OwnedNetworkId);
         secondReplicationClient.EnablePrediction(
             ClientPredictionTestHelpers.CreateMovementCallback(secondClientWorld));
@@ -101,7 +101,7 @@ public sealed class ClientPredictionEdgeTests
         NetworkTestHelpers.PumpUntil(
             host,
             client,
-            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.OwnedNetworkId != null);
+            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.IsSessionReady);
         replicationClient.EnablePrediction(ClientPredictionTestHelpers.CreateMovementCallback(clientWorld));
         replicationHost.SendSnapshot(hostWorld, 1);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LatestTick == 1);
@@ -140,7 +140,7 @@ public sealed class ClientPredictionEdgeTests
         NetworkTestHelpers.PumpUntil(
             host,
             client,
-            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.OwnedNetworkId != null);
+            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.IsSessionReady);
         replicationClient.EnablePrediction(ClientPredictionTestHelpers.CreateMovementCallback(clientWorld));
         for (var index = 0; index < 3; index++)
         {
