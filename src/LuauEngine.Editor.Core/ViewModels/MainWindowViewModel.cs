@@ -68,6 +68,7 @@ public partial class MainWindowViewModel : ObservableObject
         Document = StarterSceneFactory.Create();
         history = new SceneHistory();
         history.Changed += OnHistoryChanged;
+        EditorCamera.Changed += OnEditorCameraChanged;
         savedSceneJson = SceneSerializer.Serialize(Document);
         RebuildSceneNodes();
         UpdateFilteredAssets();

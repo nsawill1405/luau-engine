@@ -30,7 +30,7 @@ public static class SceneImageExporter
         RenderFrameRequest request = SceneRenderExtractor.Extract(
             document,
             assets,
-            overrideCamera: null,
+            options.OverrideCamera,
             options.Width,
             options.Height,
             options.DrawGrid);

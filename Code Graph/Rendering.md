@@ -42,10 +42,10 @@ Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, t
 
 ## Consumers
 
-- `tools/LuauEngine.RenderScene`: `--scene <path> --out <png> [--width --height --project --grid]`.
+- `tools/LuauEngine.RenderScene`: `--scene <path> --out <png> [--width --height --project --grid --editor-camera]`. `--editor-camera` passes the default `EditorCamera` view as the override camera.
 - `tools/LuauEngine.RunScene` and MCP `run_scene` render the last frame of a running world; see [[Game Loop and Input]].
 - MCP `render_scene` in [[Engine MCP Server]].
-- The [[Editor Shell]] viewport through `ViewportRenderSession`.
+- The [[Editor Shell]] viewport through `ViewportRenderSession`, with the editor camera as the override camera unless Scene Camera is on.
 - The "Scene rendering" check in [[Architecture Validation]].
 
 ## Links

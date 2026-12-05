@@ -10,6 +10,7 @@ using LuauEngine.Rendering;
 
 namespace LuauEngine.Editor.Views;
 
+// camera input lives in ViewportPanel.CameraInput.cs
 public partial class ViewportPanel : UserControl
 {
     private const double MillisecondsPerSecond = 1000.0;
@@ -68,7 +69,9 @@ public partial class ViewportPanel : UserControl
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainWindowViewModel.SceneVersion))
+        bool sceneChanged = e.PropertyName == nameof(MainWindowViewModel.SceneVersion);
+        bool viewChanged = e.PropertyName == nameof(MainWindowViewModel.ViewVersion);
+        if (sceneChanged || viewChanged)
         {
             QueueRender();
         }
@@ -111,9 +114,11 @@ public partial class ViewportPanel : UserControl
         try
         {
             session ??= new ViewportRenderSession(renderSize.Width, renderSize.Height);
+            RenderCamera? overrideCamera = ChooseOverrideCamera(viewModel, renderSize);
             ViewportFrame frame = session.Render(
                 viewModel.Document,
                 viewModel.ProjectAssets,
+                overrideCamera,
                 renderSize.Width,
                 renderSize.Height);
             bitmapWriter.Present(frame.Frame, RendererFrameImage);
@@ -128,6 +133,17 @@ public partial class ViewportPanel : UserControl
             // scene or asset problems such as a parent cycle or a broken mesh; the next edit tries again
             ShowStatus("Scene could not be drawn: " + exception.Message);
         }
+    }
+
+    // null lets the extractor use the scene's own camera
+    private static RenderCamera? ChooseOverrideCamera(MainWindowViewModel viewModel, PixelSize renderSize)
+    {
+        if (viewModel.UseSceneCamera)
+        {
+            return null;
+        }
+
+        return viewModel.EditorCamera.ToViewportCamera(renderSize.Width, renderSize.Height);
     }
 
     private PixelSize CurrentRenderSize()

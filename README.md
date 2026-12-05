@@ -51,12 +51,12 @@ Validate the native scripting, rendering, networking, physics, audio, and simula
 
 ## Render a scene to a PNG
 
-`tools/LuauEngine.RenderScene` renders a `.scene` file offscreen and writes a PNG without opening a window. Assets resolve from `--project`, or from the nearest folder above the scene that has an `assets/` directory. Objects with missing assets draw as placeholders and are listed as warnings.
+`tools/LuauEngine.RenderScene` renders a `.scene` file offscreen and writes a PNG without opening a window. Assets resolve from `--project`, or from the nearest folder above the scene that has an `assets/` directory. Objects with missing assets draw as placeholders and are listed as warnings. The scene's first camera is used unless you pass `--editor-camera`, which draws the editor viewport's default view instead.
 
 ```sh
 dotnet run --project tools/LuauEngine.RenderScene -c Release -- \
   --scene samples/starter/assets/scenes/main.scene --project samples/starter \
-  --out artifacts/render/starter.png [--width 1280 --height 720] [--grid]
+  --out artifacts/render/starter.png [--width 1280 --height 720] [--grid] [--editor-camera]
 ```
 
 ## Run a scene headlessly
