@@ -106,6 +106,36 @@ public sealed class EditorCamera
         RaiseChanged();
     }
 
+    // zooms while keeping the world point under the cursor anchored, the way studio does:
+    // the camera slides sideways after the zoom so that point stays on the same pixel
+    public void ZoomAt(double wheelSteps, Ray3 cursorRay)
+    {
+        Vector3 forward = Forward;
+        Vector3 targetBefore = Target;
+        Vector3? anchor = null;
+        float denominator = Vector3.Dot(cursorRay.Direction, forward);
+        if (Math.Abs(denominator) > 1e-6f)
+        {
+            float depth = Vector3.Dot(targetBefore - cursorRay.Origin, forward) / denominator;
+            if (depth > 0.0f)
+            {
+                anchor = cursorRay.Origin + cursorRay.Direction * depth;
+            }
+        }
+
+        Zoom(wheelSteps);
+        if (anchor is null)
+        {
+            return;
+        }
+
+        Vector3 toAnchor = anchor.Value - Position;
+        float along = Vector3.Dot(toAnchor, cursorRay.Direction);
+        Vector3 lateral = toAnchor - cursorRay.Direction * along;
+        Target = Target + lateral;
+        RaiseChanged();
+    }
+
     // keeps the viewing angle and backs off until a sphere of this radius fits the vertical field of view
     public void Frame(Vector3 center, double radius)
     {

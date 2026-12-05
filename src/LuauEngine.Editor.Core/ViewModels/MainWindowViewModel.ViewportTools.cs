@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LuauEngine.Editor.Core.Camera;
@@ -13,13 +14,22 @@ namespace LuauEngine.Editor.Core.ViewModels;
 public partial class MainWindowViewModel
 {
     private bool isApplyingViewportDrag;
-    // position snapping steps in world units, rotation snapping in degrees
-    public const double SnapMoveStep = 0.5;
-    public const double SnapRotateDegrees = 15.0;
+    // snapping steps in world units and degrees; the toolbar boxes edit them at runtime
+    public const double DefaultSnapMoveStep = 0.5;
+    public const double DefaultSnapRotateDegrees = 15.0;
     public const double SnapScaleStep = 0.1;
+
+    // extra objects gathered with ctrl+click; they follow the primary selection for drags and deletion
+    public ObservableCollection<SceneNode> AdditionalSelection { get; } = new();
 
     [ObservableProperty]
     private bool isSnapEnabled;
+
+    [ObservableProperty]
+    private double moveSnapStep = DefaultSnapMoveStep;
+
+    [ObservableProperty]
+    private double rotateSnapDegrees = DefaultSnapRotateDegrees;
 
     [ObservableProperty]
     private bool showOverlays = true;
@@ -78,8 +88,9 @@ public partial class MainWindowViewModel
         return FindSceneNode(hitObject.Id.Value);
     }
 
-    // left click in the viewport: select what is hit, or the scene root when nothing is
-    public void SelectAt(double x, double y, double viewportWidth, double viewportHeight)
+    // left click in the viewport: select what is hit, or the scene root when nothing is.
+    // additive (ctrl+click) toggles the hit object in the extra selection instead
+    public void SelectAt(double x, double y, double viewportWidth, double viewportHeight, bool additive = false)
     {
         if (!CanEditScene)
         {
@@ -87,51 +98,123 @@ public partial class MainWindowViewModel
         }
 
         SceneNode? hit = PickNodeAt(x, y, viewportWidth, viewportHeight);
-        SelectedNode = hit ?? (RootNodes.Count > 0 ? RootNodes[0] : null);
-    }
+        if (!additive)
+        {
+            AdditionalSelection.Clear();
+            SelectedNode = hit ?? (RootNodes.Count > 0 ? RootNodes[0] : null);
+            return;
+        }
 
-    // a move drag slides the object along the horizontal plane at the height where it was grabbed
-    public void MoveSelectionBy(NumericsVector3 worldDelta)
-    {
-        if (!CanEditScene || SelectedNode is null || SelectedNode.IsSceneRoot)
+        if (hit is null || hit == SelectedNode || hit.IsSceneRoot)
         {
             return;
         }
 
-        TransformState transform = SelectedNode.Transform;
-        double newX = transform.PositionX + worldDelta.X;
-        double newY = transform.PositionY + worldDelta.Y;
-        double newZ = transform.PositionZ + worldDelta.Z;
-        if (IsSnapEnabled)
+        if (AdditionalSelection.Contains(hit))
         {
-            newX = Snap(newX, SnapMoveStep);
-            newY = Snap(newY, SnapMoveStep);
-            newZ = Snap(newZ, SnapMoveStep);
+            AdditionalSelection.Remove(hit);
+        }
+        else if (!IsAncestorOf(hit, SelectedNode) && !IsAncestorOf(SelectedNode, hit))
+        {
+            AdditionalSelection.Add(hit);
+        }
+    }
+
+    // selecting both a parent and its child would move the child twice, so nested picks are refused.
+    // the tree has no parent pointers, so the walk climbs with the same lookup the tree edits use
+    private bool IsAncestorOf(SceneNode? possibleAncestor, SceneNode? node)
+    {
+        if (possibleAncestor is null || node is null || RootNodes.Count == 0)
+        {
+            return false;
+        }
+
+        SceneNode? current = FindParent(RootNodes[0], node);
+        while (current is not null)
+        {
+            if (current == possibleAncestor)
+            {
+                return true;
+            }
+
+            if (current.IsSceneRoot)
+            {
+                break;
+            }
+
+            current = FindParent(RootNodes[0], current);
+        }
+
+        return false;
+    }
+
+    // the primary selection plus every ctrl+clicked extra, skipping anything the play session owns
+    public IEnumerable<SceneNode> AllSelectedNodes()
+    {
+        if (SelectedNode is not null && !SelectedNode.IsSceneRoot)
+        {
+            yield return SelectedNode;
+        }
+
+        foreach (SceneNode extra in AdditionalSelection)
+        {
+            if (!extra.IsSceneRoot && extra != SelectedNode)
+            {
+                yield return extra;
+            }
+        }
+    }
+
+    // a move drag slides every selected object by the same world delta
+    public void MoveSelectionBy(NumericsVector3 worldDelta)
+    {
+        if (!CanEditScene)
+        {
+            return;
         }
 
         isApplyingViewportDrag = true;
-        transform.PositionX = newX;
-        transform.PositionY = newY;
-        transform.PositionZ = newZ;
+        foreach (SceneNode node in AllSelectedNodes())
+        {
+            TransformState transform = node.Transform;
+            double newX = transform.PositionX + worldDelta.X;
+            double newY = transform.PositionY + worldDelta.Y;
+            double newZ = transform.PositionZ + worldDelta.Z;
+            if (IsSnapEnabled)
+            {
+                newX = Snap(newX, MoveSnapStep);
+                newY = Snap(newY, MoveSnapStep);
+                newZ = Snap(newZ, MoveSnapStep);
+            }
+
+            transform.PositionX = newX;
+            transform.PositionY = newY;
+            transform.PositionZ = newZ;
+        }
+
         isApplyingViewportDrag = false;
     }
 
-    // a rotate drag turns the object around Y like a turntable
+    // a rotate drag turns every selected object around its own Y like a turntable
     public void RotateSelectionBy(double deltaYawDegrees)
     {
-        if (!CanEditScene || SelectedNode is null || SelectedNode.IsSceneRoot)
+        if (!CanEditScene)
         {
             return;
         }
 
-        double newYaw = SelectedNode.Transform.RotationY + deltaYawDegrees;
-        if (IsSnapEnabled)
+        isApplyingViewportDrag = true;
+        foreach (SceneNode node in AllSelectedNodes())
         {
-            newYaw = Snap(newYaw, SnapRotateDegrees);
+            double newYaw = node.Transform.RotationY + deltaYawDegrees;
+            if (IsSnapEnabled)
+            {
+                newYaw = Snap(newYaw, RotateSnapDegrees);
+            }
+
+            node.Transform.RotationY = newYaw;
         }
 
-        isApplyingViewportDrag = true;
-        SelectedNode.Transform.RotationY = newYaw;
         isApplyingViewportDrag = false;
     }
 
@@ -179,17 +262,17 @@ public partial class MainWindowViewModel
         if (axis == 0)
         {
             double value = transform.RotationX + deltaDegrees;
-            transform.RotationX = IsSnapEnabled ? Snap(value, SnapRotateDegrees) : value;
+            transform.RotationX = IsSnapEnabled ? Snap(value, RotateSnapDegrees) : value;
         }
         else if (axis == 1)
         {
             double value = transform.RotationY + deltaDegrees;
-            transform.RotationY = IsSnapEnabled ? Snap(value, SnapRotateDegrees) : value;
+            transform.RotationY = IsSnapEnabled ? Snap(value, RotateSnapDegrees) : value;
         }
         else
         {
             double value = transform.RotationZ + deltaDegrees;
-            transform.RotationZ = IsSnapEnabled ? Snap(value, SnapRotateDegrees) : value;
+            transform.RotationZ = IsSnapEnabled ? Snap(value, RotateSnapDegrees) : value;
         }
 
         isApplyingViewportDrag = false;

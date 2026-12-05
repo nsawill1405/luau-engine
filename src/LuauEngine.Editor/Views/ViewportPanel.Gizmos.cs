@@ -143,6 +143,12 @@ public partial class ViewportPanel
             return;
         }
 
+        foreach (LuauEngine.Editor.Core.Models.SceneNode extra in viewModel!.AdditionalSelection)
+        {
+            SceneObject extraObject = extra.RequireSceneObject();
+            DrawSelectionBox(SceneFraming.WorldMatrix(viewModel.Document, extraObject));
+        }
+
         SceneObject sceneObject = viewModel!.SelectedNode!.RequireSceneObject();
         Matrix4x4 world = SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
         NumericsVector3 center = world.Translation;

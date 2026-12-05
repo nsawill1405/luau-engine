@@ -216,7 +216,9 @@ public partial class ViewportPanel
             return;
         }
 
-        viewModel.EditorCamera.Zoom(e.Delta.Y);
+        Point wheelPoint = e.GetPosition(this);
+        Ray3 cursorRay = viewModel.EditorCamera.ScreenPointToRay(wheelPoint.X, wheelPoint.Y, Bounds.Width, Bounds.Height);
+        viewModel.EditorCamera.ZoomAt(e.Delta.Y, cursorRay);
         e.Handled = true;
     }
 
@@ -273,15 +275,13 @@ public partial class ViewportPanel
 
         activeGizmoAxis = -1;
 
-        // every tool picks first: clicking an object selects it, clicking empty space picks the scene root
-        LuauEngine.Editor.Core.Models.SceneNode? hit = viewModel.PickNodeAt(point.X, point.Y, width, height);
-        if (hit is not null)
+        // every tool picks first: clicking an object selects it, clicking empty space picks the scene root.
+        // ctrl+click is a pure selection gesture that toggles objects in the multi-selection
+        bool additive = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        viewModel.SelectAt(point.X, point.Y, width, height, additive);
+        if (additive)
         {
-            viewModel.SelectedNode = hit;
-        }
-        else if (viewModel.RootNodes.Count > 0)
-        {
-            viewModel.SelectedNode = viewModel.RootNodes[0];
+            return true;
         }
 
         if (viewModel.IsSelectTool)

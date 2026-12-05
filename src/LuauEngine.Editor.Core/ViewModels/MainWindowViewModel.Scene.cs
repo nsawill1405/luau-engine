@@ -34,53 +34,72 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanModifySelection))]
     private void DeleteSelection()
     {
-        if (SelectedNode is null)
+        // capture first: the selection changes as objects come out of the tree
+        System.Collections.Generic.List<SceneNode> nodes = AllSelectedNodes().ToList();
+        if (nodes.Count == 0)
         {
             return;
         }
 
-        SceneNode node = SelectedNode;
-        SceneNode? parent = FindParent(RootNodes[0], node);
-        if (parent is null)
+        RecordHistory(nodes.Count == 1 ? "Delete " + nodes[0].Name : "Delete " + nodes.Count + " objects");
+        SceneNode? fallbackParent = null;
+        foreach (SceneNode node in nodes)
         {
-            return;
+            SceneNode? parent = FindParent(RootNodes[0], node);
+            if (parent is null)
+            {
+                continue;
+            }
+
+            fallbackParent ??= parent;
+            Document.RemoveObject(node.RequireSceneObject().Id);
+            parent.Children.Remove(node);
         }
 
-        RecordHistory("Delete " + node.Name);
-        Document.RemoveObject(node.RequireSceneObject().Id);
-        parent.Children.Remove(node);
-        SelectedNode = parent;
+        AdditionalSelection.Clear();
+        SelectedNode = fallbackParent ?? RootNodes[0];
         RefreshEntityCount();
         RefreshDirtyState();
-        LogInfo("Deleted '" + node.Name + "'.");
+        LogInfo(nodes.Count == 1 ? "Deleted '" + nodes[0].Name + "'." : "Deleted " + nodes.Count + " objects.");
     }
 
     [RelayCommand(CanExecute = nameof(CanModifySelection))]
     private void DuplicateSelection()
     {
-        if (SelectedNode is null)
+        System.Collections.Generic.List<SceneNode> sources = AllSelectedNodes().ToList();
+        if (sources.Count == 0)
         {
             return;
         }
 
-        SceneNode source = SelectedNode;
-        SceneNode? parent = FindParent(RootNodes[0], source);
-        if (parent is null)
+        RecordHistory(sources.Count == 1 ? "Duplicate " + sources[0].Name : "Duplicate " + sources.Count + " objects");
+        SceneNode? lastClone = null;
+        foreach (SceneNode source in sources)
         {
-            return;
+            SceneNode? parent = FindParent(RootNodes[0], source);
+            if (parent is null)
+            {
+                continue;
+            }
+
+            string cloneName = MakeUniqueName(parent.Children, source.Name + " Copy");
+            SceneObject sourceObject = source.RequireSceneObject();
+            SceneObject cloneObject = SceneObjectDuplicator.DuplicateSubtree(Document, sourceObject, cloneName);
+            SceneNode clone = BuildNodeSubtree(cloneObject);
+            int insertIndex = parent.Children.IndexOf(source) + 1;
+            parent.Children.Insert(insertIndex, clone);
+            lastClone = clone;
         }
 
-        RecordHistory("Duplicate " + source.Name);
-        string cloneName = MakeUniqueName(parent.Children, source.Name + " Copy");
-        SceneObject sourceObject = source.RequireSceneObject();
-        SceneObject cloneObject = SceneObjectDuplicator.DuplicateSubtree(Document, sourceObject, cloneName);
-        SceneNode clone = BuildNodeSubtree(cloneObject);
-        int insertIndex = parent.Children.IndexOf(source) + 1;
-        parent.Children.Insert(insertIndex, clone);
-        SelectedNode = clone;
+        AdditionalSelection.Clear();
+        if (lastClone is not null)
+        {
+            SelectedNode = lastClone;
+        }
+
         RefreshEntityCount();
         RefreshDirtyState();
-        LogInfo("Duplicated '" + source.Name + "'.");
+        LogInfo(sources.Count == 1 ? "Duplicated '" + sources[0].Name + "'." : "Duplicated " + sources.Count + " objects.");
     }
 
     [RelayCommand(CanExecute = nameof(CanAddScriptComponent))]

@@ -71,6 +71,76 @@ public sealed class ViewportToolTests
     }
 
     [Fact]
+    public void ExtraSelectionMovesTogetherWithThePrimary()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        SceneNode first = AddEmpty(viewModel);
+        SceneNode second = AddEmpty(viewModel);
+        viewModel.SelectedNode = first;
+
+        viewModel.AdditionalSelection.Add(second);
+        Assert.Contains(first, viewModel.AllSelectedNodes());
+        Assert.Contains(second, viewModel.AllSelectedNodes());
+        viewModel.AdditionalSelection.Remove(second);
+        Assert.DoesNotContain(second, viewModel.AllSelectedNodes());
+
+        viewModel.AdditionalSelection.Add(second);
+        double firstX = first.Transform.PositionX;
+        double secondX = second.Transform.PositionX;
+        viewModel.MoveSelectionBy(new System.Numerics.Vector3(2f, 0f, 0f));
+        Assert.Equal(firstX + 2.0, first.Transform.PositionX, 6);
+        Assert.Equal(secondX + 2.0, second.Transform.PositionX, 6);
+    }
+
+    [Fact]
+    public void DeleteAndDuplicateApplyToEverySelectedObjectInOneUndoStep()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        SceneNode first = AddEmpty(viewModel);
+        SceneNode second = AddEmpty(viewModel);
+        // undo rebuilds the node tree, so keep the object ids and re-resolve after each restore
+        Guid firstId = first.RequireSceneObject().Id.Value;
+        Guid secondId = second.RequireSceneObject().Id.Value;
+        string firstName = first.Name;
+        viewModel.SelectedNode = first;
+        viewModel.AdditionalSelection.Add(second);
+
+        viewModel.DuplicateSelectionCommand.Execute(null);
+        Assert.Equal(2, CountObjectsNamed(viewModel, firstName + " Copy") + CountObjectsNamed(viewModel, firstName + " Copy 2"));
+
+        viewModel.UndoCommand.Execute(null);
+        Assert.Equal(0, CountObjectsNamed(viewModel, firstName + " Copy") + CountObjectsNamed(viewModel, firstName + " Copy 2"));
+
+        first = viewModel.FindSceneNode(firstId)!;
+        second = viewModel.FindSceneNode(secondId)!;
+        viewModel.SelectedNode = first;
+        viewModel.AdditionalSelection.Add(second);
+        viewModel.DeleteSelectionCommand.Execute(null);
+        Assert.Equal(0, CountObjectsNamed(viewModel, firstName));
+
+        // one undo brings both back because the delete was a single history entry
+        viewModel.UndoCommand.Execute(null);
+        Assert.Equal(2, CountObjectsNamed(viewModel, firstName));
+    }
+
+    private static int CountObjectsNamed(MainWindowViewModel viewModel, string name)
+    {
+        return viewModel.Document.Objects.Count(candidate => candidate.Name == name);
+    }
+
+    private static SceneNode AddEmpty(MainWindowViewModel viewModel)
+    {
+        viewModel.SelectedNode = viewModel.RootNodes[0];
+        viewModel.AddNodeCommand.Execute("Empty");
+        return viewModel.SelectedNode!;
+    }
+
+    private static bool HasObjectNamed(MainWindowViewModel viewModel, string name)
+    {
+        return viewModel.Document.Objects.Any(candidate => candidate.Name == name);
+    }
+
+    [Fact]
     public void GridToggleFlipsShowOverlays()
     {
         MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
