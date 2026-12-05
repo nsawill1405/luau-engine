@@ -59,20 +59,19 @@ If the machine only has a newer .NET runtime than net8.0, run the test and valid
 
 ## Immediate next section: finish small co-op networking
 
-Input commands, ownership, and spawn/destroy replication are done. Continue with the list below, starting with snapshot rates and bandwidth control. Keep host authority final.
+Input commands, ownership, spawn/destroy replication, and snapshot rates and bandwidth control are done. Continue with the list below, starting with input buffering and server reconciliation. Keep host authority final.
 
-`TransformReplicationClient.cs` and `TransformReplicationMessages.cs` are close to 300 lines. Split them before adding more, for example by moving client manifest reconciliation and manifest serialization into their own classes.
+`TransformReplicationHost.cs` is at 299 lines. Split it before adding more, for example by moving snapshot sending into its own class.
 
-The manifest is full state, which is fine for small sessions. Bandwidth work should decide whether to switch to incremental spawn and destroy messages.
+Snapshots are split below the unreliable packet limit, sent every `TicksPerSnapshot` fixed ticks, and carry only changed transforms between keyframes. The manifest stays full state and reliable because it is only sent on structural changes. A lost delta packet leaves an entity stale until the next keyframe, about one second at the default settings. Reconciliation work should add acknowledged ticks so this can be tightened.
 
 ### Remaining networking work
 
-1. Snapshot rates and bandwidth control.
-2. Input buffering and server reconciliation.
-3. Client prediction for owned entities.
-4. Interpolation for remote entities.
-5. Structured disconnect reasons, timeouts, and session state.
-6. Encryption, NAT traversal, and host migration only after the small-session model works.
+1. Input buffering and server reconciliation.
+2. Client prediction for owned entities.
+3. Interpolation for remote entities.
+4. Structured disconnect reasons, timeouts, and session state.
+5. Encryption, NAT traversal, and host migration only after the small-session model works.
 
 ## Important invariants
 

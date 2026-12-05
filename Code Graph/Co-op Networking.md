@@ -17,7 +17,9 @@ Protocol version 3 adds ownership, client input, and runtime entity spawning. Th
 
 The host gives one unowned entity marked `AssignToJoiningPeer` to a peer that owns nothing, and reassigns that entity when the owner disconnects or the entity is destroyed. Clients send clamped sequenced input commands with monotonically increasing sequence numbers. The host queues valid commands per peer but never moves transforms in the receive handler. Game code applies at most one queued command per peer in each fixed step through `ApplyQueuedInputs`.
 
-Interpolation, prediction, bandwidth control, and snapshot rates remain missing.
+Wire writing is split by message family: `EntityManifestMessages`, `TransformSnapshotMessages`, and `ReplicationWire` for shared binary helpers. `ClientManifestReconciler` owns client-side manifest reconciliation. Snapshots are unreliable sequenced packets, so `TransformSnapshotMessages.WriteSnapshotPackets` splits them below the LiteNetLib single-packet limit. `SnapshotChangeTracker` sends keyframes on the first snapshot, at the configured interval, and after peer joins. Other snapshots contain only entries whose transforms changed, with `SnapshotStats` describing the last send.
+
+Interpolation and prediction remain missing.
 
 ## Links
 

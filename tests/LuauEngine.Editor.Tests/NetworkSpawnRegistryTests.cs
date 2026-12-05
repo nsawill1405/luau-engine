@@ -20,7 +20,7 @@ public sealed class NetworkSpawnRegistryTests
     public void RegisterRejectsKeysOverMaximumUtf8Length()
     {
         var registry = new NetworkSpawnRegistry();
-        var spawnKey = new string('a', TransformReplicationMessages.MaxSpawnKeyBytes + 1);
+        var spawnKey = new string('a', EntityManifestMessages.MaxSpawnKeyBytes + 1);
 
         Assert.Throws<ArgumentException>(() => registry.Register(spawnKey, CreateTemplateComponents()));
     }
