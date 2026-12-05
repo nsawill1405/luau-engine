@@ -29,20 +29,25 @@ internal sealed class PipelineSet : IDisposable
         TextureLayout = factory.CreateResourceLayout(new ResourceLayoutDescription(
             new ResourceLayoutElementDescription("BaseTexture", ResourceKind.TextureReadOnly, ShaderStages.Fragment),
             new ResourceLayoutElementDescription("BaseSampler", ResourceKind.Sampler, ShaderStages.Fragment)));
+        ShadowLayout = factory.CreateResourceLayout(new ResourceLayoutDescription(
+            new ResourceLayoutElementDescription("ShadowTexture", ResourceKind.TextureReadOnly, ShaderStages.Fragment),
+            new ResourceLayoutElementDescription("ShadowSampler", ResourceKind.Sampler, ShaderStages.Fragment)));
         _ownedResources.Add(DrawLayout);
         _ownedResources.Add(TextureLayout);
+        _ownedResources.Add(ShadowLayout);
 
         OutputDescription output = new(
             new OutputAttachmentDescription(DepthFormat),
             new OutputAttachmentDescription(ColorFormat));
         ResourceLayout[] meshLayouts = { DrawLayout, TextureLayout };
+        ResourceLayout[] litLayouts = { DrawLayout, TextureLayout, ShadowLayout };
         ResourceLayout[] gridLayouts = { DrawLayout };
 
         Lit = CreatePipeline(
             factory,
             "lit",
             MeshVertexLayout(),
-            meshLayouts,
+            litLayouts,
             output,
             BlendStateDescription.SingleOverrideBlend,
             DepthStencilStateDescription.DepthOnlyLessEqual,
@@ -67,6 +72,19 @@ internal sealed class PipelineSet : IDisposable
             BlendStateDescription.SingleAlphaBlend,
             DepthStencilStateDescription.Disabled,
             RasterizerStateDescription.CullNone,
+            PrimitiveTopology.TriangleList);
+        OutputDescription shadowOutput = new(
+            new OutputAttachmentDescription(DepthFormat),
+            new OutputAttachmentDescription(ColorFormat));
+        Shadow = CreatePipeline(
+            factory,
+            "shadow",
+            MeshVertexLayout(),
+            gridLayouts,
+            shadowOutput,
+            BlendStateDescription.SingleOverrideBlend,
+            DepthStencilStateDescription.DepthOnlyLessEqual,
+            CullBackClockwiseFront,
             PrimitiveTopology.TriangleList);
         Sky = CreatePipeline(
             factory,
@@ -99,6 +117,10 @@ internal sealed class PipelineSet : IDisposable
     public Pipeline Sprite { get; }
 
     public Pipeline Overlay { get; }
+
+    public ResourceLayout ShadowLayout { get; }
+
+    public Pipeline Shadow { get; }
 
     public Pipeline Sky { get; }
 

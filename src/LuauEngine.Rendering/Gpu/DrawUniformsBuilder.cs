@@ -5,7 +5,7 @@ namespace LuauEngine.Rendering;
 internal static class DrawUniformsBuilder
 {
     // fills the camera and light fields every draw shares; World, NormalMatrix and BaseColor are set per draw
-    public static DrawUniforms BuildFrame(RenderCamera camera, RenderLights lights, Matrix4x4 clipCorrection)
+    public static DrawUniforms BuildFrame(RenderCamera camera, RenderLights lights, Matrix4x4 clipCorrection, RenderCamera? shadowCamera, float shadowTexelSize)
     {
         int pointCount = Math.Min(lights.Points.Count, RenderLights.MaxPointLights);
         DrawUniforms uniforms = new()
@@ -16,6 +16,14 @@ internal static class DrawUniformsBuilder
             AmbientColor = new Vector4(lights.AmbientColor, 1f),
             LightCounts = new Vector4(pointCount, 0f, 0f, 0f)
         };
+
+        if (shadowCamera is not null)
+        {
+            uniforms.LightView = shadowCamera.View;
+            uniforms.LightProjection = shadowCamera.Projection * clipCorrection;
+            uniforms.LightCounts.Y = 1f;
+            uniforms.LightCounts.Z = shadowTexelSize;
+        }
 
         if (lights.Sun is not null)
         {
