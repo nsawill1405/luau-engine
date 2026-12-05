@@ -28,16 +28,16 @@
                     Padding="4">
               <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
                 <Button Classes="iconTool" Classes.toolActive="{Binding IsSelectTool}" Command="{Binding SetToolCommand}" CommandParameter="Select" ToolTip.Tip="Select">
-                  <Path Width="15" Height="15" Data="M2,1 L11,10 L7,11 L5,15 Z" />
+                  <Path Width="15" Height="15" Data="M3,1.5 L12,8.5 L7.8,9 L9.6,13.6 L8,14.4 L6.2,9.8 L3,12.5 Z" />
                 </Button>
                 <Button Classes="iconTool" Classes.toolActive="{Binding IsMoveTool}" Command="{Binding SetToolCommand}" CommandParameter="Move" ToolTip.Tip="Move">
-                  <Path Width="15" Height="15" Data="M7,1 V13 M1,7 H13 M7,1 L5,3 M7,1 L9,3 M7,13 L5,11 M7,13 L9,11 M1,7 L3,5 M1,7 L3,9 M13,7 L11,5 M13,7 L11,9" />
+                  <Path Width="15" Height="15" Data="M7.5,1.5 V13.5 M1.5,7.5 H13.5 M7.5,1.5 L5.2,3.8 M7.5,1.5 L9.8,3.8 M7.5,13.5 L5.2,11.2 M7.5,13.5 L9.8,11.2 M1.5,7.5 L3.8,5.2 M1.5,7.5 L3.8,9.8 M13.5,7.5 L11.2,5.2 M13.5,7.5 L11.2,9.8" />
                 </Button>
                 <Button Classes="iconTool" Classes.toolActive="{Binding IsRotateTool}" Command="{Binding SetToolCommand}" CommandParameter="Rotate" ToolTip.Tip="Rotate">
-                  <Path Width="15" Height="15" Data="M12,7 A5,5 0 1,1 10.3,3 M12,1 V5 H8" />
+                  <Path Width="15" Height="15" Data="M13,7.5 A5.5,5.5 0 1,1 8.9,2.3 M8.9,2.3 L11.5,2.1 M8.9,2.3 L9.4,4.9" />
                 </Button>
                 <Button Classes="iconTool" Classes.toolActive="{Binding IsScaleTool}" Command="{Binding SetToolCommand}" CommandParameter="Scale" ToolTip.Tip="Scale">
-                  <Path Width="15" Height="15" Data="M2,12 L12,2 M12,2 H8 M12,2 V6 M2,12 H6 M2,12 V8" />
+                  <Path Width="15" Height="15" Data="M2.5,12.5 L12.5,2.5 M12.5,2.5 H8 M12.5,2.5 V7 M2.5,12.5 H7 M2.5,12.5 V8" />
                 </Button>
                 <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" VerticalAlignment="Center" />
                 <Button Classes="iconTool" ToolTip.Tip="Create mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh">
