@@ -4,5 +4,6 @@ public enum ViewportDragMode
 {
     None,
     Orbit,
-    Pan
+    Pan,
+    ToolDrag
 }

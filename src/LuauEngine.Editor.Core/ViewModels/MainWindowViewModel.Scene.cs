@@ -143,7 +143,8 @@ public partial class MainWindowViewModel
             return;
         }
 
-        RecordHistory("Edit Transform", "transform:" + objectId + ":" + e.PropertyName);
+                string keySuffix = isApplyingViewportDrag ? ":drag" : ":" + e.PropertyName;
+        RecordHistory("Edit Transform", "transform:" + objectId + keySuffix);
     }
 
     private void OnSceneNodeEdited(object? sender, EventArgs e)

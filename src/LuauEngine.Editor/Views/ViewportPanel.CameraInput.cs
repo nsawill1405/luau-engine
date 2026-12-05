@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Input;
+using Avalonia.Threading;
 using LuauEngine.Editor.Core.Camera;
+using LuauEngine.Editor.Core.ViewModels;
 
 namespace LuauEngine.Editor.Views;
 
@@ -12,10 +14,76 @@ public partial class ViewportPanel
 
     private const double RadiansPerDegree = Math.PI / 180.0;
 
+    private readonly HashSet<Key> flyKeys = new();
+    private readonly DispatcherTimer flyTimer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private ViewportDragMode dragMode = ViewportDragMode.None;
     private Point lastDragPoint;
 
+    // tool drag state: the grab point on the object's own horizontal plane and the position there
+    private double moveDragPlaneY;
+
     public ViewportDragMode DragMode => dragMode;
+
+    private void InitialiseToolInput()
+    {
+        flyTimer.Tick += OnFlyTimerTick;
+        flyTimer.Start();
+    }
+
+    // unity-style fly: while the viewport has focus, wasd moves with the view, q and e sink and rise
+    private void OnFlyTimerTick(object? sender, EventArgs e)
+    {
+        if (flyKeys.Count == 0 || viewModel is null || viewModel.IsPlaying || !IsKeyboardFocusWithin)
+        {
+            return;
+        }
+
+        EditorCamera camera = viewModel.EditorCamera;
+        System.Numerics.Vector3 move = System.Numerics.Vector3.Zero;
+        if (flyKeys.Contains(Key.W) || flyKeys.Contains(Key.Up))
+        {
+            move += camera.Forward;
+        }
+
+        if (flyKeys.Contains(Key.S) || flyKeys.Contains(Key.Down))
+        {
+            move -= camera.Forward;
+        }
+
+        if (flyKeys.Contains(Key.D) || flyKeys.Contains(Key.Right))
+        {
+            move += camera.Right;
+        }
+
+        if (flyKeys.Contains(Key.A) || flyKeys.Contains(Key.Left))
+        {
+            move -= camera.Right;
+        }
+
+        if (flyKeys.Contains(Key.E))
+        {
+            move += System.Numerics.Vector3.UnitY;
+        }
+
+        if (flyKeys.Contains(Key.Q))
+        {
+            move -= System.Numerics.Vector3.UnitY;
+        }
+
+        if (move == System.Numerics.Vector3.Zero)
+        {
+            return;
+        }
+
+        // speed scales with distance so it feels the same zoomed in or out; shift hurries
+        float speed = (float)(camera.Distance * 0.9 * (flyTimer.Interval.TotalSeconds / 0.033) * 0.033);
+        if (flyKeys.Contains(Key.LeftShift) || flyKeys.Contains(Key.RightShift))
+        {
+            speed *= 3f;
+        }
+
+        camera.Move(System.Numerics.Vector3.Normalize(move) * speed);
+    }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -31,7 +99,18 @@ public partial class ViewportPanel
             return;
         }
 
-        ViewportDragMode mode = ChooseDragMode(e.GetCurrentPoint(this).Properties, e.KeyModifiers);
+        PointerPointProperties pressProperties = e.GetCurrentPoint(this).Properties;
+        if (pressProperties.IsLeftButtonPressed
+            && e.KeyModifiers == KeyModifiers.None
+            && viewModel.CanEditScene
+            && TryBeginToolInteraction(e))
+        {
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
+
+        ViewportDragMode mode = ChooseDragMode(pressProperties, e.KeyModifiers);
         if (mode == ViewportDragMode.None)
         {
             return;
@@ -58,8 +137,19 @@ public partial class ViewportPanel
 
         Point point = e.GetPosition(this);
         Vector delta = point - lastDragPoint;
+        if (dragMode == ViewportDragMode.ToolDrag)
+        {
+            ApplyToolDrag(delta, point);
+        }
+
         lastDragPoint = point;
         EditorCamera camera = viewModel.EditorCamera;
+        if (dragMode == ViewportDragMode.ToolDrag)
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (dragMode == ViewportDragMode.Orbit)
         {
             double deltaYaw = delta.X * OrbitDegreesPerPixel;
@@ -136,14 +226,101 @@ public partial class ViewportPanel
             return;
         }
 
-        bool isFrameKey = e.Key == Key.F && e.KeyModifiers == KeyModifiers.None;
-        if (!isFrameKey)
+        if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.None)
+        {
+            viewModel.FrameSelectionCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
+        flyKeys.Add(e.Key);
+        e.Handled = true;
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        base.OnKeyUp(e);
+        flyKeys.Remove(e.Key);
+    }
+
+    // returns true when the press was used by a tool, either picking or starting a drag
+    private bool TryBeginToolInteraction(PointerPressedEventArgs e)
+    {
+        if (viewModel is null)
+        {
+            return false;
+        }
+
+        Point point = e.GetPosition(this);
+        double width = Bounds.Width;
+        double height = Bounds.Height;
+
+        // every tool picks first: clicking an object selects it, clicking empty space picks the scene root
+        LuauEngine.Editor.Core.Models.SceneNode? hit = viewModel.PickNodeAt(point.X, point.Y, width, height);
+        if (hit is not null)
+        {
+            viewModel.SelectedNode = hit;
+        }
+        else if (viewModel.RootNodes.Count > 0)
+        {
+            viewModel.SelectedNode = viewModel.RootNodes[0];
+        }
+
+        if (viewModel.IsSelectTool)
+        {
+            return true;
+        }
+
+        // move, rotate and scale drag the selection; the root has no transform to drag
+        if (viewModel.SelectedNode is null || viewModel.SelectedNode.IsSceneRoot)
+        {
+            return true;
+        }
+
+        BeginToolDrag(point);
+        return true;
+    }
+
+    private void BeginToolDrag(Point point)
+    {
+        if (viewModel is null)
         {
             return;
         }
 
-        viewModel.FrameSelectionCommand.Execute(null);
-        e.Handled = true;
+        moveDragPlaneY = viewModel.SelectedNode!.Transform.PositionY;
+        lastDragPoint = point;
+        dragMode = ViewportDragMode.ToolDrag;
+    }
+
+    // drags the selection on its own horizontal plane; rotate and scale use simpler pixel input
+    private void ApplyToolDrag(Vector delta, Point point)
+    {
+        if (viewModel is null || viewModel.SelectedNode is null)
+        {
+            return;
+        }
+
+        if (viewModel.IsMoveTool)
+        {
+            Ray3 startRay = viewModel.EditorCamera.ScreenPointToRay(lastDragPoint.X, lastDragPoint.Y, Bounds.Width, Bounds.Height);
+            Ray3 endRay = viewModel.EditorCamera.ScreenPointToRay(point.X, point.Y, Bounds.Width, Bounds.Height);
+            double? startHit = startRay.HitHorizontalPlane(moveDragPlaneY);
+            double? endHit = endRay.HitHorizontalPlane(moveDragPlaneY);
+            if (startHit is not null && endHit is not null)
+            {
+                System.Numerics.Vector3 drag = endRay.At(endHit.Value) - startRay.At(startHit.Value);
+                viewModel.MoveSelectionBy(drag);
+            }
+        }
+        else if (viewModel.IsRotateTool)
+        {
+            viewModel.RotateSelectionBy(delta.X * 0.5);
+        }
+        else if (viewModel.IsScaleTool)
+        {
+            viewModel.ScaleSelectionBy(1.0 + delta.X * 0.005);
+        }
     }
 
     private static ViewportDragMode ChooseDragMode(PointerPointProperties properties, KeyModifiers modifiers)

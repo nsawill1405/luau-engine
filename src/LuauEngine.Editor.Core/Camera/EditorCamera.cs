@@ -1,5 +1,7 @@
 using LuauEngine.Rendering;
+using Matrix4x4 = System.Numerics.Matrix4x4;
 using Quaternion = System.Numerics.Quaternion;
+using Vector4 = System.Numerics.Vector4;
 using Vector3 = System.Numerics.Vector3;
 
 namespace LuauEngine.Editor.Core.Camera;
@@ -141,6 +143,44 @@ public sealed class EditorCamera
             aspectRatio,
             nearClip,
             farClip);
+    }
+
+    // translates the whole camera through the world; used by the fly keys
+    public void Move(Vector3 worldOffset)
+    {
+        if (worldOffset == Vector3.Zero)
+        {
+            return;
+        }
+
+        Target = Target + worldOffset;
+        RaiseChanged();
+    }
+
+    // builds a world-space ray for a viewport pixel, for picking and drag planes
+    public Ray3 ScreenPointToRay(double x, double y, double viewportWidth, double viewportHeight)
+    {
+        if (viewportWidth <= 0.0 || viewportHeight <= 0.0)
+        {
+            return new Ray3(Position, Forward);
+        }
+
+        float aspectRatio = (float)(viewportWidth / viewportHeight);
+        RenderCamera camera = ToRenderCamera(aspectRatio, SceneRenderExtractor.DefaultNearClip, SceneRenderExtractor.DefaultFarClip);
+        Matrix4x4 viewProjection = camera.View * camera.Projection;
+        if (!Matrix4x4.Invert(viewProjection, out Matrix4x4 inverse))
+        {
+            return new Ray3(Position, Forward);
+        }
+
+        float ndcX = (float)(x / viewportWidth * 2.0 - 1.0);
+        float ndcY = (float)(1.0 - y / viewportHeight * 2.0);
+        Vector4 nearPoint = Vector4.Transform(new Vector4(ndcX, ndcY, 0.0f, 1.0f), inverse);
+        Vector4 farPoint = Vector4.Transform(new Vector4(ndcX, ndcY, 1.0f, 1.0f), inverse);
+        Vector3 near = new(nearPoint.X / nearPoint.W, nearPoint.Y / nearPoint.W, nearPoint.Z / nearPoint.W);
+        Vector3 far = new(farPoint.X / farPoint.W, farPoint.Y / farPoint.W, farPoint.Z / farPoint.W);
+        Vector3 direction = Vector3.Normalize(far - near);
+        return new Ray3(near, direction);
     }
 
     private static double ClampDistance(double distance)
