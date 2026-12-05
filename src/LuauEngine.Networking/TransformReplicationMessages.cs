@@ -6,7 +6,7 @@ public static class TransformReplicationMessages
     public const byte SnapshotType = 2;
     public const byte WelcomeType = 3;
     public const byte InputCommandType = 4;
-    public const byte ProtocolVersion = 4;
+    public const byte ProtocolVersion = 5;
 
     public static byte[] WriteWelcome(int peerId)
     {

@@ -1,14 +1,15 @@
 using LiteNetLib;
-using LiteNetLib.Utils;
 
 namespace LuauEngine.Networking;
 
-public sealed class NetworkHost : IDisposable
+public sealed partial class NetworkHost : IDisposable
 {
     private const int LengthPrefixBytes = 2;
 
     private readonly EventBasedNetListener _listener = new();
     private readonly Dictionary<int, NetPeer> _peers = new();
+    private readonly Dictionary<int, HostHandshake> _pendingHandshakes = new();
+    private readonly Dictionary<int, SessionCipher> _ciphers = new();
     private readonly NetworkSettings _settings;
     private NetManager? _manager;
 
@@ -23,25 +24,9 @@ public sealed class NetworkHost : IDisposable
         settings.Validate();
         _settings = settings;
         _listener.ConnectionRequestEvent += HandleConnectionRequest;
-        _listener.PeerConnectedEvent += peer =>
-        {
-            _peers[peer.Id] = peer;
-            PeerConnected?.Invoke(peer.Id);
-        };
-        _listener.PeerDisconnectedEvent += (peer, disconnectInfo) =>
-        {
-            _peers.Remove(peer.Id);
-            PeerDisconnected?.Invoke(peer.Id, NetworkDisconnectMapper.Map(disconnectInfo));
-        };
-        _listener.NetworkReceiveEvent += (peer, reader, channel, deliveryMethod) =>
-        {
-            var payload = reader.GetBytesWithLength();
-            reader.Recycle();
-            if (payload != null)
-            {
-                MessageReceived?.Invoke(peer.Id, payload);
-            }
-        };
+        _listener.PeerConnectedEvent += HandleTransportConnected;
+        _listener.PeerDisconnectedEvent += HandleTransportDisconnected;
+        _listener.NetworkReceiveEvent += HandleTransportReceive;
     }
 
     public event Action<int>? PeerConnected;
@@ -50,9 +35,15 @@ public sealed class NetworkHost : IDisposable
 
     public event Action<int, byte[]>? MessageReceived;
 
+    public event Action<NetworkDisconnectReason>? HandshakeFailed;
+
     public bool IsRunning { get; private set; }
 
+    public bool IsEncrypted => _settings.IsEncrypted;
+
     public IReadOnlyCollection<int> PeerIds => _peers.Keys;
+
+    internal IReadOnlyCollection<int> PendingPeerIds => _pendingHandshakes.Keys;
 
     private string ConnectionKey { get; set; } = string.Empty;
 
@@ -80,19 +71,13 @@ public sealed class NetworkHost : IDisposable
     public void Poll()
     {
         _manager?.PollEvents();
+        ExpireStalledHandshakes();
+        PollIntroducer();
     }
 
     public void Send(int peerId, byte[] payload)
     {
-        ArgumentNullException.ThrowIfNull(payload);
-        if (!_peers.TryGetValue(peerId, out var peer))
-        {
-            throw new InvalidOperationException($"Network peer {peerId} is not connected.");
-        }
-
-        var writer = new NetDataWriter();
-        writer.PutBytesWithLength(payload);
-        peer.Send(writer, DeliveryMethod.ReliableOrdered);
+        SendPayload(peerId, payload, SessionDeliveryKind.ReliableOrdered);
     }
 
     public void Broadcast(byte[] payload)
@@ -113,15 +98,7 @@ public sealed class NetworkHost : IDisposable
 
     public void SendSequenced(int peerId, byte[] payload)
     {
-        ArgumentNullException.ThrowIfNull(payload);
-        if (!_peers.TryGetValue(peerId, out var peer))
-        {
-            throw new InvalidOperationException($"Network peer {peerId} is not connected.");
-        }
-
-        var writer = new NetDataWriter();
-        writer.PutBytesWithLength(payload);
-        peer.Send(writer, DeliveryMethod.Sequenced);
+        SendPayload(peerId, payload, SessionDeliveryKind.Sequenced);
     }
 
     public int GetMaxSequencedPayloadSize(int peerId)
@@ -131,7 +108,8 @@ public sealed class NetworkHost : IDisposable
             throw new InvalidOperationException($"Network peer {peerId} is not connected.");
         }
 
-        return peer.GetMaxSinglePacketSize(DeliveryMethod.Sequenced) - LengthPrefixBytes;
+        var framingBytes = IsEncrypted ? SecureFrames.DataOverheadBytes : LengthPrefixBytes;
+        return peer.GetMaxSinglePacketSize(DeliveryMethod.Sequenced) - framingBytes;
     }
 
     public int? GetRoundTripTimeMs(int peerId)
@@ -151,7 +129,8 @@ public sealed class NetworkHost : IDisposable
 
     public void Stop()
     {
-        if (_manager != null && _peers.Count > 0)
+        var hasPeers = _peers.Count > 0 || _pendingHandshakes.Count > 0;
+        if (_manager != null && hasPeers)
         {
             _manager.DisconnectAll(new[] { (byte)NetworkDisconnectReasonByte.HostShutdown });
         }
@@ -159,12 +138,39 @@ public sealed class NetworkHost : IDisposable
         _manager?.Stop();
         _manager = null;
         _peers.Clear();
+        _pendingHandshakes.Clear();
+        foreach (var cipher in _ciphers.Values)
+        {
+            cipher.Dispose();
+        }
+
+        _ciphers.Clear();
+        ClearIntroducer();
         IsRunning = false;
     }
 
     public void Dispose()
     {
         Stop();
+    }
+
+    private void SendPayload(int peerId, byte[] payload, SessionDeliveryKind deliveryKind)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        if (_pendingHandshakes.ContainsKey(peerId))
+        {
+            throw new InvalidOperationException($"Network peer {peerId} has not finished its handshake.");
+        }
+
+        if (!_peers.TryGetValue(peerId, out var peer))
+        {
+            throw new InvalidOperationException($"Network peer {peerId} is not connected.");
+        }
+
+        var frame = _ciphers.TryGetValue(peerId, out var cipher)
+            ? SecureFrames.CreateDataFrame(cipher.Seal(payload, deliveryKind))
+            : SecureFrames.CreatePlaintextFrame(payload);
+        peer.Send(frame, SecureFrames.ToDeliveryMethod(deliveryKind));
     }
 
     private NetManager CreateManager()
@@ -176,29 +182,5 @@ public sealed class NetworkHost : IDisposable
             MaxConnectAttempts = _settings.MaxConnectAttempts,
             ReconnectDelay = _settings.ReconnectDelayMs
         };
-    }
-
-    private void HandleConnectionRequest(ConnectionRequest request)
-    {
-        if (!request.Data.TryGetString(out var connectionKey) ||
-            !request.Data.TryGetInt(out var protocolVersion))
-        {
-            request.Reject(new[] { (byte)NetworkDisconnectReasonByte.Rejected });
-            return;
-        }
-
-        if (connectionKey != ConnectionKey)
-        {
-            request.Reject(new[] { (byte)NetworkDisconnectReasonByte.Rejected });
-            return;
-        }
-
-        if (protocolVersion != ProtocolVersion)
-        {
-            request.Reject(new[] { (byte)NetworkDisconnectReasonByte.ProtocolMismatch });
-            return;
-        }
-
-        request.Accept();
     }
 }

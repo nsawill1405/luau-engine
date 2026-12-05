@@ -4,7 +4,9 @@ public sealed record NetworkSettings(
     int DisconnectTimeoutMs = 5000,
     int PingIntervalMs = 1000,
     int MaxConnectAttempts = 10,
-    int ReconnectDelayMs = 500)
+    int ReconnectDelayMs = 500,
+    int IntroductionTimeoutMs = 5000,
+    JoinCode? JoinCode = null)
 {
     public int DisconnectTimeoutMs { get; init; } = RequireDisconnectTimeout(
         DisconnectTimeoutMs,
@@ -22,6 +24,12 @@ public sealed record NetworkSettings(
         ReconnectDelayMs,
         nameof(ReconnectDelayMs));
 
+    public int IntroductionTimeoutMs { get; init; } = RequirePositive(
+        IntroductionTimeoutMs,
+        nameof(IntroductionTimeoutMs));
+
+    public bool IsEncrypted => JoinCode != null;
+
     public void Validate()
     {
         if (DisconnectTimeoutMs <= PingIntervalMs)
@@ -30,6 +38,8 @@ public sealed record NetworkSettings(
                 nameof(DisconnectTimeoutMs),
                 "Disconnect timeout must be greater than the ping interval.");
         }
+
+        RequirePositive(IntroductionTimeoutMs, nameof(IntroductionTimeoutMs));
     }
 
     private static int RequireDisconnectTimeout(int value, int pingIntervalMs)

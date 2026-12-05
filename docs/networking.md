@@ -23,6 +23,16 @@ Peer IDs are session-local transport IDs. They are not scene object IDs or repli
 
 This proves the authority and ID-mapping path for static scenes. Snapshot delivery uses the sequenced unreliable transport channel, while scene bindings and control messages remain reliable ordered. Snapshots are split to fit one unreliable packet each, sent at a configurable tick rate, and contain only changed transforms between periodic keyframes. Hosts still need interpolation, prediction, and server reconciliation.
 
+## Encrypted sessions and join codes
+
+Setting `NetworkSettings.JoinCode` turns on encryption. `JoinCode.Generate` makes 16 random bytes shown as 26 Crockford base32 characters in dash groups, and `JoinCode.Parse` accepts them in any case with or without dashes. `JoinCode.ToString` never prints the code. Host and client must both use the same code: a plaintext client and an encrypted host reject each other, and a wrong code ends as `AuthenticationFailed` on both sides. The host reports failed handshakes through `HandshakeFailed` because those peers never become session peers.
+
+The handshake runs inside the transport, so replication code is unchanged. The client sends an ephemeral P-256 public key in the connection request. The host answers with its own ephemeral key and a confirmation tag, the client checks the tag and answers with its own, and only then do `Connected` and `PeerConnected` fire. Every payload after that is sealed with AES-256-GCM, with separate keys and replay counters per direction and per delivery channel.
+
+## NAT introducer
+
+`NatIntroducer` and the `tools/LuauEngine.Introducer` console app (`--port`, default 7777) introduce clients to hosts by room. The room id is a hash of the join code, so the introducer never learns the code. Hosts call `RegisterWithIntroducer` and refresh during `Poll`; clients call `ConnectThroughIntroducer`, which punches through and then runs the normal encrypted handshake. No introduction within `IntroductionTimeoutMs` ends as `IntroductionFailed`. Tests only cover loopback, so behaviour behind real NATs, especially symmetric NATs, is unproven, and there is no relay fallback.
+
 ## Not implemented yet
 
-- Host migration, NAT traversal, encryption, fragmentation policy, and bandwidth control. Input commands, prediction, interpolation, and dynamic spawn replication exist in the networking assembly but still need game-facing integration and hardening.
+- Host migration, a relay for peers that cannot punch through, fragmentation policy, and bandwidth control. Input commands, prediction, interpolation, and dynamic spawn replication exist in the networking assembly but still need game-facing integration and hardening.
