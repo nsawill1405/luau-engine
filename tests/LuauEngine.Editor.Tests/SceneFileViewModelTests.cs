@@ -31,6 +31,23 @@ public sealed class SceneFileViewModelTests
     }
 
     [Fact]
+    public async Task SceneFileLaunchArgumentOpensThatScene()
+    {
+        using TempSceneFile file = new();
+        FakeSceneFileDialog dialog = new() { SavePath = file.Path };
+        MainWindowViewModel writer = new(dialog);
+        writer.RootNodes[0].Children[0].Name = "Launch Camera";
+        await writer.SaveSceneCommand.ExecuteAsync(null);
+
+        MainWindowViewModel launched = new(new FakeSceneFileDialog());
+        launched.HandleLaunchArguments(new[] { file.Path });
+
+        Assert.Equal("Launch Camera", launched.Document.Objects[0].Name);
+        Assert.Equal(Path.GetFileName(file.Path), launched.SceneFileName);
+        Assert.False(launched.IsDirty);
+    }
+
+    [Fact]
     public async Task SaveWithExistingPathDoesNotPrompt()
     {
         using TempSceneFile file = new();
