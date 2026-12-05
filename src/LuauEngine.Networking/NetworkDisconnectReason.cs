@@ -11,5 +11,6 @@ public enum NetworkDisconnectReason
     HostShutdown,
     RemoteClosed,
     AuthenticationFailed,
-    IntroductionFailed
+    IntroductionFailed,
+    MigrationFailed
 }

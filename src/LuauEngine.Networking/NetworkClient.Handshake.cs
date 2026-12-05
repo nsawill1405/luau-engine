@@ -17,16 +17,16 @@ public sealed partial class NetworkClient
         var connectionData = new NetDataWriter();
         connectionData.Put(_connectionKey);
         connectionData.Put(_protocolVersion);
-        if (!IsEncrypted)
+        if (IsEncrypted)
         {
-            return connectionData;
+            // a fresh key pair per attempt keeps every session's keys independent
+            _keyPair?.Dispose();
+            _keyPair = SessionHandshake.CreateKeyPair();
+            _clientPublicKey = SessionHandshake.ExportPublicKey(_keyPair);
+            connectionData.PutBytesWithLength(_clientPublicKey);
         }
 
-        // a fresh key pair per attempt keeps every session's keys independent
-        _keyPair?.Dispose();
-        _keyPair = SessionHandshake.CreateKeyPair();
-        _clientPublicKey = SessionHandshake.ExportPublicKey(_keyPair);
-        connectionData.PutBytesWithLength(_clientPublicKey);
+        MemberTokens.WriteMembership(connectionData, MemberToken, _settings.MigrationListenPort);
         return connectionData;
     }
 

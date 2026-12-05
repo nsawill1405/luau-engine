@@ -139,6 +139,7 @@ public sealed partial class NetworkHost : IDisposable
         _manager = null;
         _peers.Clear();
         _pendingHandshakes.Clear();
+        _members.Clear();
         foreach (var cipher in _ciphers.Values)
         {
             cipher.Dispose();
@@ -167,10 +168,15 @@ public sealed partial class NetworkHost : IDisposable
             throw new InvalidOperationException($"Network peer {peerId} is not connected.");
         }
 
-        var frame = _ciphers.TryGetValue(peerId, out var cipher)
+        var frame = CreateFrame(peerId, payload, deliveryKind);
+        peer.Send(frame, SecureFrames.ToDeliveryMethod(deliveryKind));
+    }
+
+    private byte[] CreateFrame(int peerId, byte[] payload, SessionDeliveryKind deliveryKind)
+    {
+        return _ciphers.TryGetValue(peerId, out var cipher)
             ? SecureFrames.CreateDataFrame(cipher.Seal(payload, deliveryKind))
             : SecureFrames.CreatePlaintextFrame(payload);
-        peer.Send(frame, SecureFrames.ToDeliveryMethod(deliveryKind));
     }
 
     private NetManager CreateManager()

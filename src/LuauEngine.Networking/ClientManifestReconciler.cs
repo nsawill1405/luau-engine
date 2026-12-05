@@ -21,6 +21,8 @@ internal sealed class ClientManifestReconciler
 
     public bool HasWorld => _world != null;
 
+    public EcsWorld? World => _world;
+
     public void AttachWorld(EcsWorld world)
     {
         ArgumentNullException.ThrowIfNull(world);
@@ -80,6 +82,13 @@ internal sealed class ClientManifestReconciler
             }
         }
 
+        _spawnedEntities.Clear();
+        _entities.Clear();
+    }
+
+    // lets go of the session entities without destroying them because a resumed host now owns them
+    public void ForgetSession()
+    {
         _spawnedEntities.Clear();
         _entities.Clear();
     }
