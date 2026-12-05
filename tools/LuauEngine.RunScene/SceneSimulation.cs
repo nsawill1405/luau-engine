@@ -39,6 +39,6 @@ public static class SceneSimulation
             fixedSteps += session.Tick(frameSeconds);
         }
 
-        return new SimulationResult(fixedSteps, session.Context.Time.TotalSeconds, failedSystems, scriptLogs);
+        return new SimulationResult(fixedSteps, session.Context.Time.TotalSeconds, failedSystems, scriptLogs, session.Hud);
     }
 }

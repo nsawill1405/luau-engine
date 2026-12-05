@@ -12,4 +12,5 @@ public sealed record RunSceneReport(
     IReadOnlyList<ScriptLogMessage> ScriptErrors,
     IReadOnlyList<string> Warnings,
     string? OutputPath,
-    string? BackendName);
+    string? BackendName,
+    IReadOnlyList<string> Hud);

@@ -126,7 +126,8 @@ public partial class ViewportPanel : UserControl
                     overrideCamera: null,
                     renderSize.Width,
                     renderSize.Height,
-                    drawGrid: false);
+                    drawGrid: false,
+                    viewModel.PlayHud);
             }
             else
             {

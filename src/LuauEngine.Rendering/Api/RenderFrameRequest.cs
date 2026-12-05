@@ -9,4 +9,8 @@ public sealed record RenderFrameRequest(
     IReadOnlyList<RenderSprite> Sprites,
     RenderLights Lights,
     bool DrawGrid,
-    IReadOnlyList<string> Warnings);
+    IReadOnlyList<string> Warnings)
+{
+    // drawn after everything else, in framebuffer pixels; empty for most callers
+    public RenderOverlay Overlay { get; init; } = RenderOverlay.Empty;
+}

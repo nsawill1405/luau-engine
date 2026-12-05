@@ -7,7 +7,7 @@ namespace LuauEngine.Rendering;
 // draws a RenderFrameRequest into an offscreen color + depth target and reads the pixels back as RGBA
 public sealed partial class SceneRenderer : IDisposable
 {
-    private static readonly object WhiteTextureKey = new();
+    internal static readonly object WhiteTextureKey = new();
     private static readonly TextureData WhiteTexture = new(1, 1, new byte[] { 255, 255, 255, 255 });
 
     private readonly GraphicsDevice _device;
@@ -22,6 +22,8 @@ public sealed partial class SceneRenderer : IDisposable
     private readonly Framebuffer _flushFramebuffer;
     private readonly Matrix4x4 _clipCorrection;
     private RenderTargets _targets;
+    private DeviceBuffer? _overlayVertexBuffer;
+    private int _overlayVertexCapacity;
     private bool _disposed;
 
     public SceneRenderer(int width, int height)
@@ -95,9 +97,29 @@ public sealed partial class SceneRenderer : IDisposable
         DrawUniforms frame = DrawUniformsBuilder.BuildFrame(request.Camera, request.Lights, _clipCorrection);
         List<RenderSprite> sortedSprites = SpriteOrder.BackToFront(request.Sprites, request.Camera.Position);
         List<DrawUniforms> draws = BuildDrawUniforms(frame, request.Items, sortedSprites);
+        OverlayPackResult overlayPack = OverlayPacker.Pack(request.Overlay);
+        Matrix4x4 pixelProjection = Matrix4x4.CreateOrthographicOffCenter(
+            0f,
+            _targets.Width,
+            _targets.Height,
+            0f,
+            0.01f,
+            10f) * _clipCorrection;
+        foreach (OverlayDrawSpan span in overlayPack.Spans)
+        {
+            DrawUniforms slot = frame;
+            slot.View = Matrix4x4.Identity;
+            slot.Projection = pixelProjection;
+            slot.World = Matrix4x4.Identity;
+            slot.BaseColor = new Vector4(span.Color.R, span.Color.G, span.Color.B, span.Color.A);
+            draws.Add(slot);
+        }
+
         _drawUniforms.Write(draws);
         List<PreparedDraw> prepared = PrepareDraws(request.Items, sortedSprites);
+        PrepareOverlayTextures(overlayPack);
         int itemCount = request.Items.Count;
+        int firstOverlaySlot = draws.Count - overlayPack.Spans.Count;
 
         _commands.Begin();
         _commands.SetFramebuffer(_targets.Framebuffer);
@@ -111,6 +133,7 @@ public sealed partial class SceneRenderer : IDisposable
         }
 
         RecordDraws(prepared, itemCount, sortedSprites.Count, _pipelines.Sprite);
+        RecordOverlay(overlayPack, firstOverlaySlot);
 
         // Veldrid queues clears until a render pass starts; switching framebuffers flushes them even when nothing drew
         _commands.SetFramebuffer(_flushFramebuffer);
@@ -132,6 +155,7 @@ public sealed partial class SceneRenderer : IDisposable
 
         _disposed = true;
         _device.WaitForIdle();
+        _overlayVertexBuffer?.Dispose();
         _targets.Dispose();
         _flushFramebuffer.Dispose();
         _flushTexture.Dispose();

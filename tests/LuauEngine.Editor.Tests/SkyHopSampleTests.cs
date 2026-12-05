@@ -36,6 +36,10 @@ public sealed class SkyHopSampleTests
 
         ObjectPosition player = report.Objects.Single(entry => entry.Name == "Player");
         Assert.True(player.Position.Y > 0.0, "Player should end above the ground, got " + player.Position.Y);
+
+        // the final frame's hud shows the full count and the completion banner
+        Assert.Contains("Gems 6/6", report.Hud);
+        Assert.Contains("Level complete!", report.Hud);
     }
 
     private static string FindRepositoryRoot()
