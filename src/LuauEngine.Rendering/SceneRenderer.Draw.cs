@@ -138,6 +138,16 @@ public sealed partial class SceneRenderer
         }
     }
 
+    // the gradient sky fills whatever geometry does not cover, so it draws first with no depth interaction
+    private void RecordSky(int gridDrawIndex)
+    {
+        uint[] dynamicOffsets = { _drawUniforms.OffsetOf(gridDrawIndex) };
+        _commands.SetPipeline(_pipelines.Sky);
+        _commands.SetGraphicsResourceSet(0, _drawUniforms.ResourceSet, dynamicOffsets);
+        _commands.SetVertexBuffer(0, _skyVertexBuffer);
+        _commands.Draw(3);
+    }
+
     private void RecordGrid(int gridDrawIndex)
     {
         uint[] dynamicOffsets = { _drawUniforms.OffsetOf(gridDrawIndex) };

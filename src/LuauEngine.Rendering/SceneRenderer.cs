@@ -19,6 +19,7 @@ public sealed partial class SceneRenderer : IDisposable
     private readonly DeviceBuffer _gridVertexBuffer;
     private readonly uint _gridVertexCount;
     private readonly Texture _flushTexture;
+    private readonly DeviceBuffer _skyVertexBuffer;
     private readonly Framebuffer _flushFramebuffer;
     private readonly Matrix4x4 _clipCorrection;
     private RenderTargets _targets;
@@ -44,6 +45,11 @@ public sealed partial class SceneRenderer : IDisposable
             _gridVertexBuffer = factory.CreateBuffer(
                 new BufferDescription((uint)(gridVertices.Length * sizeof(float)), BufferUsage.VertexBuffer));
             _device.UpdateBuffer(_gridVertexBuffer, 0, gridVertices);
+
+            float[] skyTriangle = { -1f, -1f, 3f, -1f, -1f, 3f };
+            _skyVertexBuffer = factory.CreateBuffer(
+                new BufferDescription((uint)(skyTriangle.Length * sizeof(float)), BufferUsage.VertexBuffer));
+            _device.UpdateBuffer(_skyVertexBuffer, 0, skyTriangle);
 
             _flushTexture = factory.CreateTexture(TextureDescription.Texture2D(
                 1,
@@ -126,6 +132,7 @@ public sealed partial class SceneRenderer : IDisposable
         RgbaFloat clearColor = new(request.ClearColor);
         _commands.ClearColorTarget(0, clearColor);
         _commands.ClearDepthStencil(1f);
+        RecordSky(gridDrawIndex: draws.Count - 1);
         RecordDraws(prepared, 0, itemCount, _pipelines.Lit);
         if (request.DrawGrid)
         {
@@ -160,6 +167,7 @@ public sealed partial class SceneRenderer : IDisposable
         _flushFramebuffer.Dispose();
         _flushTexture.Dispose();
         _gridVertexBuffer.Dispose();
+        _skyVertexBuffer.Dispose();
         _textures.Dispose();
         _meshes.Dispose();
         _drawUniforms.Dispose();

@@ -5,7 +5,7 @@ namespace LuauEngine.Rendering;
 
 public static partial class SceneRenderExtractor
 {
-    public const float AmbientLevel = 0.25f;
+    public const float AmbientLevel = 0.35f;
 
     // a point light reaches as far as Intensity / distance^2 stays above this, so radius = sqrt(Intensity / cutoff)
     public const float PointLightCutoff = 0.01f;

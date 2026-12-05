@@ -1,0 +1,28 @@
+#version 450
+
+// one block per draw holding frame and object data. Veldrid.SPIRV numbers Metal buffers by first use,
+// not by set, so every stage reads exactly one uniform buffer to keep the binding order unambiguous.
+layout(set = 0, binding = 0) uniform DrawUniforms
+{
+    mat4 View;
+    mat4 Projection;
+    mat4 World;
+    mat4 NormalMatrix;
+    vec4 BaseColor;
+    vec4 CameraPosition;
+    vec4 AmbientColor;
+    vec4 SunDirection;
+    vec4 SunColor;
+    vec4 PointPositions[4];
+    vec4 PointColors[4];
+    vec4 LightCounts;
+};
+
+layout(location = 0) in vec2 vsNdcPosition;
+layout(location = 0) out vec2 fsNdc;
+
+void main()
+{
+    fsNdc = vsNdcPosition;
+    gl_Position = vec4(vsNdcPosition, 0.5, 1.0);
+}
