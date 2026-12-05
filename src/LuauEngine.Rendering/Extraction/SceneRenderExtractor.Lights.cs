@@ -13,13 +13,14 @@ public static partial class SceneRenderExtractor
     private static List<RenderLightCandidate> CollectLights(ExtractionContext context)
     {
         List<RenderLightCandidate> lights = new();
-        foreach (SceneObject sceneObject in context.Document.Objects)
+        foreach (Entity entity in context.Entities)
         {
-            LightComponent? light = sceneObject.GetComponent<LightComponent>();
-            if (light is null)
+            if (!context.World.TryGetComponent(entity, out LightComponent? light))
             {
                 continue;
             }
+
+            string objectName = context.NameOf(entity);
 
             Vector3 color = Vector3.One;
             if (HexColor.TryParse(light.Color, out Vector3 parsedColor))
@@ -28,11 +29,11 @@ public static partial class SceneRenderExtractor
             }
             else
             {
-                context.Warn(sceneObject.Name, "has an invalid light color '" + light.Color + "'", "using white");
+                context.Warn(objectName, "has an invalid light color '" + light.Color + "'", "using white");
             }
 
-            WorldPose pose = context.Poses[sceneObject.Id];
-            lights.Add(new RenderLightCandidate(sceneObject.Name, light.Kind, pose, color, (float)light.Intensity));
+            WorldPose pose = context.Poses[entity];
+            lights.Add(new RenderLightCandidate(objectName, light.Kind, pose, color, (float)light.Intensity));
         }
 
         return lights;

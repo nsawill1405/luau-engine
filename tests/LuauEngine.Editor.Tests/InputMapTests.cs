@@ -1,0 +1,89 @@
+using System.Numerics;
+using LuauEngine.Runtime;
+using Xunit;
+
+namespace LuauEngine.Editor.Tests;
+
+public sealed class InputMapTests
+{
+    private const int Precision = 5;
+
+    [Fact]
+    public void DefaultMapHasMoveJumpFireInteractAndPause()
+    {
+        InputMap map = InputMap.Default;
+
+        Assert.Contains("move", map.AxisNames);
+        Assert.Equal(new[] { "jump", "fire", "interact", "pause" }, map.ActionNames);
+    }
+
+    [Fact]
+    public void DefaultActionsUseTheirBindings()
+    {
+        InputState input = new();
+        input.KeyDown(Key.Space);
+        input.MouseButtonDown(MouseButton.Left);
+        input.KeyDown(Key.E);
+        input.BeginFrame();
+
+        Assert.True(InputMap.Default.ActionDown(input, "jump"));
+        Assert.True(InputMap.Default.ActionPressed(input, "fire"));
+        Assert.True(InputMap.Default.ActionPressedSinceLastFixedStep(input, "interact"));
+        Assert.False(InputMap.Default.ActionDown(input, "pause"));
+        Assert.False(InputMap.Default.ActionReleased(input, "jump"));
+    }
+
+    [Fact]
+    public void AxisReadsBothWasdAndArrows()
+    {
+        InputState input = new();
+        input.KeyDown(Key.D);
+        input.KeyDown(Key.Down);
+
+        Vector2 move = InputMap.Default.Axis(input, "move");
+
+        Assert.Equal(MathF.Sqrt(0.5f), move.X, Precision);
+        Assert.Equal(-MathF.Sqrt(0.5f), move.Y, Precision);
+    }
+
+    [Fact]
+    public void AxisDiagonalIsNormalisedAndOppositesCancel()
+    {
+        InputState input = new();
+        input.KeyDown(Key.W);
+        input.KeyDown(Key.A);
+        input.KeyDown(Key.D);
+
+        Vector2 move = InputMap.Default.Axis(input, "move");
+
+        Assert.Equal(new Vector2(0f, 1f), move);
+        input.KeyUp(Key.D);
+        Vector2 diagonal = InputMap.Default.Axis(input, "move");
+        Assert.Equal(1f, diagonal.Length(), Precision);
+        Assert.True(diagonal.X < 0f);
+    }
+
+    [Fact]
+    public void UnknownNamesThrowWithTheName()
+    {
+        InputState input = new();
+
+        KeyNotFoundException action = Assert.Throws<KeyNotFoundException>(
+            () => InputMap.Default.ActionDown(input, "dash"));
+        KeyNotFoundException axis = Assert.Throws<KeyNotFoundException>(
+            () => InputMap.Default.Axis(input, "look"));
+
+        Assert.Contains("'dash'", action.Message);
+        Assert.Contains("'look'", axis.Message);
+    }
+
+    [Fact]
+    public void DuplicateNamesAndEmptyActionsAreRejected()
+    {
+        InputAction jump = new("jump", new[] { InputBinding.FromKey(Key.Space) });
+
+        Assert.Throws<ArgumentException>(() => new InputMap(new[] { jump, jump }, Array.Empty<InputAxis>()));
+        Assert.Throws<ArgumentException>(() => new InputAction("jump", Array.Empty<InputBinding>()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => InputBinding.FromKey(Key.Unknown));
+    }
+}

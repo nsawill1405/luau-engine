@@ -25,20 +25,19 @@ public static partial class SceneRenderExtractor
     private static List<RenderItem> ExtractItems(ExtractionContext context)
     {
         List<RenderItem> items = new();
-        foreach (SceneObject sceneObject in context.Document.Objects)
+        foreach (Entity entity in context.Entities)
         {
-            MeshRendererComponent? renderer = sceneObject.GetComponent<MeshRendererComponent>();
-            if (renderer is null)
+            if (!context.World.TryGetComponent(entity, out MeshRendererComponent? renderer))
             {
                 continue;
             }
 
-            if (!IsDrawable(context, sceneObject))
+            if (!IsDrawable(context, entity))
             {
                 continue;
             }
 
-            RenderItem item = ExtractItem(context, sceneObject, renderer);
+            RenderItem item = ExtractItem(context, entity, renderer);
             items.Add(item);
         }
 
@@ -47,9 +46,10 @@ public static partial class SceneRenderExtractor
 
     private static RenderItem ExtractItem(
         ExtractionContext context,
-        SceneObject sceneObject,
+        Entity entity,
         MeshRendererComponent renderer)
     {
+        string objectName = context.NameOf(entity);
         object meshKey = BuiltInMeshes.CubeKey;
         MeshData mesh = BuiltInMeshes.Cube;
         bool meshLoaded = context.Assets.TryLoad(
@@ -65,11 +65,11 @@ public static partial class SceneRenderExtractor
         }
         else
         {
-            context.Warn(sceneObject.Name, meshProblem, "drawing the built-in cube");
+            context.Warn(objectName, meshProblem, "drawing the built-in cube");
         }
 
-        MaterialChoice material = ResolveMaterial(context, sceneObject.Name, renderer.MaterialAssetId);
-        WorldPose pose = context.Poses[sceneObject.Id];
+        MaterialChoice material = ResolveMaterial(context, objectName, renderer.MaterialAssetId);
+        WorldPose pose = context.Poses[entity];
         return new RenderItem(meshKey, mesh, pose.World, material.BaseColor, material.TextureKey, material.Texture);
     }
 
@@ -126,15 +126,14 @@ public static partial class SceneRenderExtractor
     private static List<RenderSprite> ExtractSprites(ExtractionContext context)
     {
         List<RenderSprite> sprites = new();
-        foreach (SceneObject sceneObject in context.Document.Objects)
+        foreach (Entity entity in context.Entities)
         {
-            SpriteRendererComponent? renderer = sceneObject.GetComponent<SpriteRendererComponent>();
-            if (renderer is null)
+            if (!context.World.TryGetComponent(entity, out SpriteRendererComponent? renderer))
             {
                 continue;
             }
 
-            if (!IsDrawable(context, sceneObject))
+            if (!IsDrawable(context, entity))
             {
                 continue;
             }
@@ -154,11 +153,11 @@ public static partial class SceneRenderExtractor
             }
             else
             {
-                context.Warn(sceneObject.Name, problem, "drawing the magenta placeholder");
+                context.Warn(context.NameOf(entity), problem, "drawing the magenta placeholder");
             }
 
             Vector2 size = new(texture.Width / SpritePixelsPerWorldUnit, texture.Height / SpritePixelsPerWorldUnit);
-            WorldPose pose = context.Poses[sceneObject.Id];
+            WorldPose pose = context.Poses[entity];
             sprites.Add(new RenderSprite(textureKey, texture, pose.World, renderer.SortingOrder, size));
         }
 
@@ -166,13 +165,13 @@ public static partial class SceneRenderExtractor
     }
 
     // a zero scale anywhere up the chain collapses the object and leaves no normal matrix to light it with
-    private static bool IsDrawable(ExtractionContext context, SceneObject sceneObject)
+    private static bool IsDrawable(ExtractionContext context, Entity entity)
     {
-        WorldPose pose = context.Poses[sceneObject.Id];
+        WorldPose pose = context.Poses[entity];
         bool isInvertible = Matrix4x4.Invert(pose.World, out Matrix4x4 _);
         if (!isInvertible)
         {
-            context.Warn(sceneObject.Name, "has a zero scale", "it is not drawn");
+            context.Warn(context.NameOf(entity), "has a zero scale", "it is not drawn");
         }
 
         return isInvertible;

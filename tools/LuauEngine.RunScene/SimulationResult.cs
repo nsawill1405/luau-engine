@@ -1,0 +1,3 @@
+namespace LuauEngine.RunScene;
+
+public sealed record SimulationResult(long FixedSteps, double SimulatedSeconds, IReadOnlyList<string> FailedSystems);

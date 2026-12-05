@@ -31,15 +31,4 @@ public sealed class RuntimePrimitiveTests
         Assert.Equal(0.0, loop.RemainingSeconds);
     }
 
-    [Fact]
-    public void ProbeSimulationIntensityFollowsPhase()
-    {
-        var simulation = new ProbeSimulation();
-
-        Assert.Equal(0.0, simulation.Intensity, precision: 6);
-
-        simulation.FixedUpdate(0.5 / 0.18);
-
-        Assert.Equal(1.0, simulation.Intensity, precision: 6);
-    }
 }

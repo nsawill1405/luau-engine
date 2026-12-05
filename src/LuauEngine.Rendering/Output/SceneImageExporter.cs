@@ -23,9 +23,9 @@ public static class SceneImageExporter
         }
 
         SceneDocument document = SceneSerializer.Deserialize(File.ReadAllText(scenePath));
-        string? projectRoot = ResolveProjectRoot(options.ProjectRoot, scenePath);
+        string? projectRoot = AssetProjectLoader.ResolveRoot(options.ProjectRoot, scenePath);
         List<string> warnings = new();
-        AssetDatabase? assets = LoadAssets(projectRoot, warnings);
+        AssetDatabase? assets = AssetProjectLoader.Open(projectRoot, warnings);
 
         RenderFrameRequest request = SceneRenderExtractor.Extract(
             document,
@@ -61,39 +61,5 @@ public static class SceneImageExporter
                 name,
                 name + " must be between " + MinimumSize + " and " + MaximumSize + ".");
         }
-    }
-
-    private static string? ResolveProjectRoot(string? projectRoot, string scenePath)
-    {
-        if (projectRoot is null)
-        {
-            return AssetDatabase.FindProjectRoot(scenePath);
-        }
-
-        string fullRoot = Path.GetFullPath(projectRoot);
-        if (!Directory.Exists(Path.Combine(fullRoot, "assets")))
-        {
-            throw new DirectoryNotFoundException("Project root '" + fullRoot + "' has no assets/ directory.");
-        }
-
-        return fullRoot;
-    }
-
-    private static AssetDatabase? LoadAssets(string? projectRoot, List<string> warnings)
-    {
-        if (projectRoot is null)
-        {
-            warnings.Add("No asset project was found; asset references fall back to placeholders.");
-            return null;
-        }
-
-        AssetDatabase assets = new(projectRoot);
-        AssetRefreshResult refresh = assets.Refresh();
-        foreach (AssetRefreshError error in refresh.Errors)
-        {
-            warnings.Add("Asset error in " + error.RelativePath + ": " + error.Message);
-        }
-
-        return assets;
     }
 }

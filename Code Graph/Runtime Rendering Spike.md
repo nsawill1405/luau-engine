@@ -9,7 +9,7 @@ tags:
 
 # Runtime Rendering Spike
 
-`LuauEngine.Runtime` owns the first shared simulation primitives. `FixedTimestepLoop` accumulates variable frame times and runs fixed simulation steps. `ProbeSimulation` remains the simple managed probe used by tests.
+`LuauEngine.Runtime` owns the first shared simulation primitives. `FixedTimestepLoop` accumulates variable frame times and runs fixed simulation steps. `GameLoop` and input build on it; see [[Game Loop and Input]].
 
 The clear-colour probe renderer from this spike has been replaced by the scene renderer described in [[Rendering]]. The offscreen, CPU-copied frame path it proved is still how the editor viewport shows frames; native surface embedding is deferred until profiling shows a need.
 
