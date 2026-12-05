@@ -6,12 +6,21 @@ public sealed class TransformReplicationHost
 {
     private readonly NetworkHost _host;
     private readonly InputCommandQueue _inputQueue = new();
+    private readonly NetworkSpawnRegistry _spawnRegistry;
+    private readonly List<SceneObjectId> _destroyedSceneObjects = new();
     private uint _nextNetworkId = 1;
     private EcsWorld? _world;
 
     public TransformReplicationHost(NetworkHost host)
+        : this(host, new NetworkSpawnRegistry())
     {
+    }
+
+    public TransformReplicationHost(NetworkHost host, NetworkSpawnRegistry spawnRegistry)
+    {
+        ArgumentNullException.ThrowIfNull(spawnRegistry);
         _host = host;
+        _spawnRegistry = spawnRegistry;
         _host.PeerConnected += HandlePeerConnected;
         _host.PeerDisconnected += HandlePeerDisconnected;
         _host.MessageReceived += HandleMessageReceived;
@@ -22,10 +31,72 @@ public sealed class TransformReplicationHost
     public void BindScene(EcsWorld world)
     {
         ArgumentNullException.ThrowIfNull(world);
+        if (!ReferenceEquals(_world, world))
+        {
+            _destroyedSceneObjects.Clear();
+        }
+
         _world = world;
         AssignNetworkIds(world);
         NetworkOwnership.AssignAvailableEntities(world, _host.PeerIds);
-        BroadcastBindings(world);
+        BroadcastManifest(world);
+    }
+
+    public Entity Spawn(
+        string spawnKey,
+        Vector3 position,
+        Vector3 rotationDegrees,
+        int? ownerPeerId = null)
+    {
+        if (_world == null)
+        {
+            throw new InvalidOperationException("A scene must be bound before spawning replicated entities.");
+        }
+
+        if (ownerPeerId != null && !_host.PeerIds.Contains(ownerPeerId.Value))
+        {
+            throw new InvalidOperationException($"Network peer {ownerPeerId.Value} is not connected.");
+        }
+
+        var entity = _spawnRegistry.Instantiate(_world, spawnKey);
+        var transform = _world.GetComponent<TransformComponent>(entity);
+        transform.Position = position;
+        transform.RotationDegrees = rotationDegrees;
+        var identity = new NetworkIdentityComponent(new NetworkEntityId(_nextNetworkId++))
+        {
+            OwnerPeerId = ownerPeerId
+        };
+        _world.AddComponent(entity, identity);
+        if (ownerPeerId == null)
+        {
+            NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds);
+        }
+
+        BroadcastManifest(_world);
+        return entity;
+    }
+
+    public void Destroy(Entity entity)
+    {
+        if (_world == null)
+        {
+            throw new InvalidOperationException("A scene must be bound before destroying replicated entities.");
+        }
+
+        if (!_world.TryGetComponent(entity, out NetworkIdentityComponent? _))
+        {
+            throw new InvalidOperationException("Entity has no network identity.");
+        }
+
+        if (_world.TryGetComponent(entity, out SceneObjectReferenceComponent? reference) &&
+            !_destroyedSceneObjects.Contains(reference.SceneObjectId))
+        {
+            _destroyedSceneObjects.Add(reference.SceneObjectId);
+        }
+
+        _world.DestroyEntity(entity);
+        NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds);
+        BroadcastManifest(_world);
     }
 
     public void SendSnapshot(EcsWorld world, uint tick)
@@ -80,7 +151,7 @@ public sealed class TransformReplicationHost
         }
 
         NetworkOwnership.AssignAvailableEntities(_world, new[] { peerId });
-        BroadcastBindings(_world);
+        BroadcastManifest(_world);
     }
 
     private void HandlePeerDisconnected(int peerId)
@@ -93,7 +164,7 @@ public sealed class TransformReplicationHost
 
         NetworkOwnership.ReleasePeer(_world, peerId);
         NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds);
-        BroadcastBindings(_world);
+        BroadcastManifest(_world);
     }
 
     private void HandleMessageReceived(int peerId, byte[] payload)
@@ -137,24 +208,10 @@ public sealed class TransformReplicationHost
         }
     }
 
-    private void BroadcastBindings(EcsWorld world)
+    private void BroadcastManifest(EcsWorld world)
     {
-        var bindings = new List<NetworkEntityBinding>();
-        foreach (var (entity, reference) in world.Query<SceneObjectReferenceComponent>())
-        {
-            if (!IsReplicated(world, entity) ||
-                !world.TryGetComponent(entity, out NetworkIdentityComponent? identity))
-            {
-                continue;
-            }
-
-            bindings.Add(new NetworkEntityBinding(
-                identity.NetworkId.Value,
-                reference.SceneObjectId,
-                identity.OwnerPeerId));
-        }
-
-        _host.Broadcast(TransformReplicationMessages.WriteSceneBinding(bindings));
+        var manifest = NetworkEntityManifestBuilder.Build(world, _destroyedSceneObjects);
+        _host.Broadcast(TransformReplicationMessages.WriteEntityManifest(manifest));
     }
 
     private static bool IsReplicated(EcsWorld world, Entity entity)

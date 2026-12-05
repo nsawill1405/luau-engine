@@ -13,9 +13,11 @@ tags:
 
 `TransformReplicationHost` and `TransformReplicationClient` add the first replication spike above the transport. The host assigns distinct network entity IDs to instantiated entities that opt in with `NetworkReplicationComponent`, binds those IDs to scene object IDs, and broadcasts compact float transform snapshots. The client uses the explicit binding to update matching local entities. Network entity IDs are therefore neither transport peer IDs nor scene object IDs.
 
-Protocol version 2 adds ownership and client input. The host sends each joining peer its session-local peer ID before bindings, gives one unowned entity marked `AssignToJoiningPeer` to a peer that owns nothing, and reassigns that entity when the owner disconnects. Clients send clamped sequenced input commands with monotonically increasing sequence numbers. The host queues valid commands per peer but never moves transforms in the receive handler. Game code applies at most one queued command per peer in each fixed step through `ApplyQueuedInputs`.
+Protocol version 3 adds ownership, client input, and runtime entity spawning. The host sends each joining peer its session-local peer ID before a full entity manifest. The manifest carries scene bindings, live spawned entities with their current transforms, and destroyed scene object IDs. The host rebroadcasts it whenever membership or ownership changes. `NetworkSpawnRegistry` holds the component templates shared by host and client. Hosts create runtime entities through `Spawn`, clients instantiate matching templates, and absent spawned entities are destroyed locally.
 
-Interpolation, prediction, dynamic spawn/destruction replication, bandwidth control, and snapshot rates remain missing.
+The host gives one unowned entity marked `AssignToJoiningPeer` to a peer that owns nothing, and reassigns that entity when the owner disconnects or the entity is destroyed. Clients send clamped sequenced input commands with monotonically increasing sequence numbers. The host queues valid commands per peer but never moves transforms in the receive handler. Game code applies at most one queued command per peer in each fixed step through `ApplyQueuedInputs`.
+
+Interpolation, prediction, bandwidth control, and snapshot rates remain missing.
 
 ## Links
 

@@ -14,6 +14,7 @@ This is the handoff for the next implementation agent. Work one section at a tim
 - Transform replication spike: replication is opt-in through `NetworkReplicationComponent`. Host-assigned network entity IDs are bound to scene object IDs, and transform snapshots replicate to clients.
 - Transform snapshots use LiteNetLib sequenced unreliable delivery. Bindings and control messages use reliable ordered delivery.
 - Input and ownership (protocol version 2): the host sends each joining peer a welcome with its host-side peer ID, then gives it one unowned entity marked `AssignToJoiningPeer`. Ownership is released and handed to a peer with no entity when the owner disconnects, and bindings are rebroadcast. Clients send one clamped, sequenced input command per fixed step through `TransformReplicationClient.SendInput`. The host rejects stale, duplicate, non-finite and malformed commands and counts them in `RejectedInputCount`. Valid commands are queued per peer, and game code applies at most one per peer per fixed step through `TransformReplicationHost.ApplyQueuedInputs`.
+- Spawn and destroy replication (protocol version 3): host and client register the same templates in a `NetworkSpawnRegistry`. `TransformReplicationHost.Spawn` and `Destroy` create and remove replicated runtime entities. Network IDs are never reused. One reliable entity manifest replaces scene bindings. It carries scene bindings, live spawned entities with their current transform, owners, and destroyed scene objects. The host rebroadcasts it whenever the replicated set or ownership changes, so late joiners get the full state. The client reconciles against the latest manifest, raises `EntitySpawned` and `EntityDestroyed`, and removes spawned entities on disconnect.
 
 ## Main projects
 
@@ -40,7 +41,7 @@ dotnet test LuauEngine.sln --configuration Release --no-build
 python3 ~/repos/agent-vault/tools/style_lint.py <changed-cs-files>
 ```
 
-Current test count before the next section: 31 passing tests.
+Current test count before the next section: 53 passing tests.
 
 If the machine only has a newer .NET runtime than net8.0, run the test and validation commands with `DOTNET_ROLL_FORWARD=Major`. Do not change the target framework for this.
 
@@ -58,17 +59,20 @@ If the machine only has a newer .NET runtime than net8.0, run the test and valid
 
 ## Immediate next section: finish small co-op networking
 
-Input commands and ownership are done. Continue with the list below, starting with dynamic spawn and destruction replication. Keep host authority final.
+Input commands, ownership, and spawn/destroy replication are done. Continue with the list below, starting with snapshot rates and bandwidth control. Keep host authority final.
+
+`TransformReplicationClient.cs` and `TransformReplicationMessages.cs` are close to 300 lines. Split them before adding more, for example by moving client manifest reconciliation and manifest serialization into their own classes.
+
+The manifest is full state, which is fine for small sessions. Bandwidth work should decide whether to switch to incremental spawn and destroy messages.
 
 ### Remaining networking work
 
-1. Dynamic spawn and destruction replication for runtime-created entities.
-2. Snapshot rates and bandwidth control.
-3. Input buffering and server reconciliation.
-4. Client prediction for owned entities.
-5. Interpolation for remote entities.
-6. Structured disconnect reasons, timeouts, and session state.
-7. Encryption, NAT traversal, and host migration only after the small-session model works.
+1. Snapshot rates and bandwidth control.
+2. Input buffering and server reconciliation.
+3. Client prediction for owned entities.
+4. Interpolation for remote entities.
+5. Structured disconnect reasons, timeouts, and session state.
+6. Encryption, NAT traversal, and host migration only after the small-session model works.
 
 ## Important invariants
 
