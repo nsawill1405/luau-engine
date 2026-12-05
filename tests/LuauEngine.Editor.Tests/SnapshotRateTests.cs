@@ -6,8 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class SnapshotRateTests
 {
-    private const int SnapshotRatePort = 38129;
-
     [Fact]
     public void SendSnapshotIfDueSendsFirstSnapshotAndWaitsForInterval()
     {
@@ -20,12 +18,12 @@ public sealed class SnapshotRateTests
             new SnapshotSettings(TicksPerSnapshot: 3, SnapshotsPerKeyframe: 20));
         replicationHost.BindScene(hostWorld);
         host.Start(
-            SnapshotRatePort,
+            0,
             "snapshot-rate-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            SnapshotRatePort,
+            host.Port,
             "snapshot-rate-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);

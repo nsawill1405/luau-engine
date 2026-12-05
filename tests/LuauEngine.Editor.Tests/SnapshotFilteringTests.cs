@@ -6,9 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class SnapshotFilteringTests
 {
-    private const int ChangedSnapshotPort = 38131;
-    private const int JoinKeyframePort = 38132;
-
     [Fact]
     public void NonKeyframeSnapshotSendsOnlyChangedEntityAndClientReceivesMove()
     {
@@ -25,12 +22,12 @@ public sealed class SnapshotFilteringTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            ChangedSnapshotPort,
+            0,
             "changed-snapshot-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            ChangedSnapshotPort,
+            host.Port,
             "changed-snapshot-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -98,7 +95,7 @@ public sealed class SnapshotFilteringTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            JoinKeyframePort,
+            0,
             "join-keyframe-test",
             TransformReplicationMessages.ProtocolVersion);
         replicationHost.SendSnapshot(hostWorld, 1);
@@ -106,7 +103,7 @@ public sealed class SnapshotFilteringTests
 
         client.Connect(
             "127.0.0.1",
-            JoinKeyframePort,
+            host.Port,
             "join-keyframe-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);

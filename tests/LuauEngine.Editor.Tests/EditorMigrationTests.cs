@@ -10,10 +10,6 @@ namespace LuauEngine.Editor.Tests;
 // client migrates into the host role and the second one stays a client
 public sealed class EditorMigrationTests
 {
-    private const int HostPort = 38720;
-    private const int ClientAMigrationPort = 38721;
-    private const int ClientBMigrationPort = 38722;
-    private const int BlockedMigrationPort = 38731;
     private const double FrameSeconds = 1.0 / 60.0;
 
     private const string IdleScript = """
@@ -35,15 +31,20 @@ public sealed class EditorMigrationTests
         MainWindowViewModel clientA = OpenScene(scenePath);
         MainWindowViewModel clientB = OpenScene(scenePath);
 
-        host.HostPort = HostPort;
+        // clients advertise their migration ports before anything binds them, so all three are reserved up front
+        int[] ports = TestPorts.ReserveUdpPorts(3);
+        int hostPort = ports[0];
+        int clientAMigrationPort = ports[1];
+        int clientBMigrationPort = ports[2];
+        host.HostPort = hostPort;
         host.HostPlayCommand.Execute(null);
         Assert.True(host.IsPlaying);
         string joinCode = host.HostJoinCodeText!;
 
-        clientA.JoinMigrationPort = ClientAMigrationPort;
-        clientA.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", HostPort, joinCode));
-        clientB.JoinMigrationPort = ClientBMigrationPort;
-        clientB.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", HostPort, joinCode));
+        clientA.JoinMigrationPort = clientAMigrationPort;
+        clientA.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", hostPort, joinCode));
+        clientB.JoinMigrationPort = clientBMigrationPort;
+        clientB.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", hostPort, joinCode));
         Assert.True(clientA.IsPlaying);
         Assert.True(clientB.IsPlaying);
 
@@ -83,17 +84,20 @@ public sealed class EditorMigrationTests
         string scenePath = WriteNetworkScene(project);
 
         // occupying the migration port makes the client's own host startup fail, so migration fails
-        using System.Net.Sockets.UdpClient blocker = new(BlockedMigrationPort);
+        using System.Net.Sockets.UdpClient blocker = new(0);
+        System.Net.IPEndPoint blockerEndPoint = (System.Net.IPEndPoint)blocker.Client.LocalEndPoint!;
+        int blockedMigrationPort = blockerEndPoint.Port;
 
         MainWindowViewModel host = OpenScene(scenePath);
         MainWindowViewModel client = OpenScene(scenePath);
 
-        host.HostPort = HostPort + 1;
+        int hostPort = TestPorts.ReserveUdpPort();
+        host.HostPort = hostPort;
         host.HostPlayCommand.Execute(null);
         string joinCode = host.HostJoinCodeText!;
 
-        client.JoinMigrationPort = BlockedMigrationPort;
-        client.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", HostPort + 1, joinCode));
+        client.JoinMigrationPort = blockedMigrationPort;
+        client.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", hostPort, joinCode));
         Assert.True(client.IsPlaying);
 
         PumpAll(new[] { host, client }, () => host.NetworkPlayerCount == 2, frames: 600);

@@ -6,8 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class SnapshotBandwidthTests
 {
-    private const int LargeSnapshotPort = 38128;
-
     [Fact]
     public void LargeSnapshotReplicatesAllEntityPositions()
     {
@@ -29,12 +27,12 @@ public sealed class SnapshotBandwidthTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            LargeSnapshotPort,
+            0,
             "large-snapshot-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            LargeSnapshotPort,
+            host.Port,
             "large-snapshot-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -64,18 +62,17 @@ public sealed class SnapshotBandwidthTests
     [Fact]
     public void MaxSequencedPayloadSizePayloadSendsWithoutThrowing()
     {
-        const int port = 38130;
         using var host = new NetworkHost();
         using var client = new NetworkClient();
         byte[]? receivedPayload = null;
         client.MessageReceived += payload => receivedPayload = payload;
         host.Start(
-            port,
+            0,
             "max-sequenced-payload-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            port,
+            host.Port,
             "max-sequenced-payload-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);

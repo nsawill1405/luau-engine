@@ -6,9 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class InterpolationReplicationTests
 {
-    private const int InterpolatedRemotePort = 38220;
-    private const int DisabledInterpolationPort = 38221;
-
     [Fact]
     public void RemoteClientInterpolatesWhilePredictedOwnerKeepsPredictedTransform()
     {
@@ -30,17 +27,17 @@ public sealed class InterpolationReplicationTests
         ownerReplicationClient.EnableInterpolation(new InterpolationSettings(DelayTicks: 1));
         remoteReplicationClient.EnableInterpolation(new InterpolationSettings(DelayTicks: 1));
         host.Start(
-            InterpolatedRemotePort,
+            0,
             "interpolated-remote-test",
             TransformReplicationMessages.ProtocolVersion);
         ownerClient.Connect(
             "127.0.0.1",
-            InterpolatedRemotePort,
+            host.Port,
             "interpolated-remote-test",
             TransformReplicationMessages.ProtocolVersion);
         remoteClient.Connect(
             "127.0.0.1",
-            InterpolatedRemotePort,
+            host.Port,
             "interpolated-remote-test",
             TransformReplicationMessages.ProtocolVersion);
         var clients = new[] { ownerClient, remoteClient };
@@ -92,12 +89,12 @@ public sealed class InterpolationReplicationTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            DisabledInterpolationPort,
+            0,
             "disabled-interpolation-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            DisabledInterpolationPort,
+            host.Port,
             "disabled-interpolation-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(

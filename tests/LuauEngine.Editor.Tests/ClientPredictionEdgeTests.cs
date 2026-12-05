@@ -6,10 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class ClientPredictionEdgeTests
 {
-    private const int RemoteEntityPort = 38214;
-    private const int MissingOwnedEntryPort = 38215;
-    private const int DisconnectResetPort = 38216;
-
     [Fact]
     public void RemoteEntityStillSnapsToSnapshotValues()
     {
@@ -27,12 +23,12 @@ public sealed class ClientPredictionEdgeTests
         secondReplicationClient.AttachWorld(secondClientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            RemoteEntityPort,
+            0,
             "remote-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         firstClient.Connect(
             "127.0.0.1",
-            RemoteEntityPort,
+            host.Port,
             "remote-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -43,7 +39,7 @@ public sealed class ClientPredictionEdgeTests
                 firstReplicationClient.IsSessionReady);
         secondClient.Connect(
             "127.0.0.1",
-            RemoteEntityPort,
+            host.Port,
             "remote-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         var clients = new[] { firstClient, secondClient };
@@ -90,12 +86,12 @@ public sealed class ClientPredictionEdgeTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            MissingOwnedEntryPort,
+            0,
             "missing-owned-entry-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            MissingOwnedEntryPort,
+            host.Port,
             "missing-owned-entry-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -129,12 +125,12 @@ public sealed class ClientPredictionEdgeTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            DisconnectResetPort,
+            0,
             "disconnect-prediction-reset-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            DisconnectResetPort,
+            host.Port,
             "disconnect-prediction-reset-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(

@@ -16,7 +16,7 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     private string? hostJoinCodeText;
 
-    // tests point this at a unique port so they never collide with a real editor hosting on the default
+    // tests set 0 (the os picks a free port) or a reserved port so they never collide with a real editor
     [ObservableProperty]
     private int hostPort = NetworkPlayOptions.DefaultPort;
 
@@ -88,7 +88,8 @@ public partial class MainWindowViewModel
         NetworkMode = Models.NetworkSessionMode.Host;
         NetworkPlayerCount = 1;
         HostJoinCodeText = joinCode.ToDisplayString();
-        LogInfo("Hosting on port " + HostPort + ". Join code: " + joinCode.ToDisplayString());
+        int boundPort = playSession?.HostPort ?? HostPort;
+        LogInfo("Hosting on port " + boundPort + ". Join code: " + joinCode.ToDisplayString());
     }
 
     // returns false with a console error when the inputs are invalid, so the join dialog can stay open

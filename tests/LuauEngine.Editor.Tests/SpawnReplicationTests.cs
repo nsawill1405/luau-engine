@@ -6,12 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class SpawnReplicationTests
 {
-    private const int SpawnMoveDestroyPort = 38123;
-    private const int LateJoinerPort = 38124;
-    private const int DestroyReassignmentPort = 38125;
-    private const int AssignableSpawnPort = 38126;
-    private const int ClientStopPort = 38127;
-
     [Fact]
     public void SpawnedEntityReplicatesMovesAndDestroysOnClient()
     {
@@ -24,12 +18,12 @@ public sealed class SpawnReplicationTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            SpawnMoveDestroyPort,
+            0,
             "spawn-replication-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            SpawnMoveDestroyPort,
+            host.Port,
             "spawn-replication-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LocalPeerId != null);
@@ -101,12 +95,12 @@ public sealed class SpawnReplicationTests
         replicationHost.Destroy(hostSceneEntities[destroyedSceneObject.Id]);
         replicationHost.Destroy(destroyedSpawn);
         host.Start(
-            LateJoinerPort,
+            0,
             "spawn-late-join-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            LateJoinerPort,
+            host.Port,
             "spawn-late-join-test",
             TransformReplicationMessages.ProtocolVersion);
 
@@ -141,12 +135,12 @@ public sealed class SpawnReplicationTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            DestroyReassignmentPort,
+            0,
             "destroy-reassignment-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            DestroyReassignmentPort,
+            host.Port,
             "destroy-reassignment-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.OwnedNetworkId != null);
@@ -181,12 +175,12 @@ public sealed class SpawnReplicationTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            AssignableSpawnPort,
+            0,
             "assignable-spawn-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            AssignableSpawnPort,
+            host.Port,
             "assignable-spawn-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LocalPeerId != null);
@@ -212,12 +206,12 @@ public sealed class SpawnReplicationTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            ClientStopPort,
+            0,
             "client-stop-spawn-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            ClientStopPort,
+            host.Port,
             "client-stop-spawn-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LocalPeerId != null);

@@ -9,7 +9,6 @@ namespace LuauEngine.Editor.Tests;
 // two editor view models in one process: one hosts, one joins over loopback, chips and disconnects
 public sealed class EditorNetworkPlayTests
 {
-    private const int Port = 38571;
     private const double FrameSeconds = 1.0 / 60.0;
 
     private const string IdleScript = """
@@ -30,7 +29,8 @@ public sealed class EditorNetworkPlayTests
         MainWindowViewModel host = OpenScene(project, scenePath);
         MainWindowViewModel client = OpenScene(project, scenePath);
 
-        host.HostPort = Port;
+        int hostPort = TestPorts.ReserveUdpPort();
+        host.HostPort = hostPort;
         host.HostPlayCommand.Execute(null);
         Assert.True(host.IsPlaying);
         Assert.Equal(NetworkSessionMode.Host, host.NetworkMode);
@@ -39,7 +39,7 @@ public sealed class EditorNetworkPlayTests
         Assert.Contains(host.ConsoleEntries, entry => entry.Message.Contains("Join code:", StringComparison.Ordinal));
 
         // bad join codes never leave edit mode
-        client.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", Port, "not-a-code"));
+        client.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", hostPort, "not-a-code"));
         Assert.False(client.IsPlaying);
         Assert.Contains(client.ConsoleEntries, entry =>
             entry.Severity == EditorConsoleSeverity.Error
@@ -47,7 +47,7 @@ public sealed class EditorNetworkPlayTests
 
         // migration is covered elsewhere; this test checks the plain disconnect path
         client.JoinMigrationPort = null;
-        client.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", Port, host.HostJoinCodeText!));
+        client.JoinPlayCommand.Execute(new JoinSessionRequest("127.0.0.1", hostPort, host.HostJoinCodeText!));
         Assert.True(client.IsPlaying);
         Assert.Equal(NetworkSessionMode.Client, client.NetworkMode);
 
@@ -77,9 +77,16 @@ public sealed class EditorNetworkPlayTests
         string scenePath = WriteNetworkScene(project);
         MainWindowViewModel host = OpenScene(project, scenePath);
 
-        host.HostPort = Port + 1;
+        // port 0 lets the os pick and the console reports the port it really bound
+        host.HostPort = 0;
         host.HostPlayCommand.Execute(null);
         Assert.True(host.IsPlaying);
+        Assert.Contains(
+            host.ConsoleEntries,
+            entry => entry.Message.StartsWith("Hosting on port ", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            host.ConsoleEntries,
+            entry => entry.Message.StartsWith("Hosting on port 0.", StringComparison.Ordinal));
         Assert.Equal("Stop", host.HostButtonText);
 
         host.HostPlayCommand.Execute(null);

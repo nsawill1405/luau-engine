@@ -23,7 +23,7 @@ public sealed class NetworkPlayCaptureTests
             outputPng,
             viewModel =>
             {
-                viewModel.HostPort = 38573;
+                viewModel.HostPort = 0;
                 viewModel.HostPlayCommand.Execute(null);
             },
             viewModel => viewModel.HostPlayCommand.Execute(null));
