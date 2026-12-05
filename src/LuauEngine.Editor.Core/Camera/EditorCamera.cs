@@ -76,6 +76,19 @@ public sealed class EditorCamera
         RaiseChanged();
     }
 
+    // first-person look: the camera stays where it is and only its view direction turns,
+    // so the target swings around the camera instead of the camera circling the target
+    public void Look(double deltaYawDegrees, double deltaPitchDegrees)
+    {
+        Vector3 position = Position;
+        double yaw = WrapDegrees(YawDegrees + deltaYawDegrees);
+        double pitch = Math.Clamp(PitchDegrees + deltaPitchDegrees, MinimumPitchDegrees, MaximumPitchDegrees);
+        YawDegrees = yaw;
+        PitchDegrees = pitch;
+        Target = position + Forward * (float)Distance;
+        RaiseChanged();
+    }
+
     // deltas are in units of the camera distance, so a pan feels the same zoomed in or out
     public void Pan(double deltaRight, double deltaUp)
     {

@@ -8,6 +8,7 @@
     <Border Background="{StaticResource ViewportBackgroundBrush}" ClipToBounds="True">
       <Grid>
             <Image x:Name="RendererFrameImage" Stretch="Fill" Opacity="1" />
+            <Canvas x:Name="GizmoOverlay" IsHitTestVisible="False" />
             <TextBlock x:Name="RendererStatusText"
                        IsVisible="False"
                        HorizontalAlignment="Center"

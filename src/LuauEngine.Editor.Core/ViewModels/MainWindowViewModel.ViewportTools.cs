@@ -161,6 +161,68 @@ public partial class MainWindowViewModel
         isApplyingViewportDrag = false;
     }
 
+    // axis-constrained variants used by gizmo drags; the delta already points along the axis
+    public void MoveSelectionAlongAxis(NumericsVector3 worldDelta)
+    {
+        MoveSelectionBy(worldDelta);
+    }
+
+    public void RotateSelectionAroundAxis(int axis, double deltaDegrees)
+    {
+        if (!CanEditScene || SelectedNode is null || SelectedNode.IsSceneRoot)
+        {
+            return;
+        }
+
+        isApplyingViewportDrag = true;
+        TransformState transform = SelectedNode.Transform;
+        if (axis == 0)
+        {
+            double value = transform.RotationX + deltaDegrees;
+            transform.RotationX = IsSnapEnabled ? Snap(value, SnapRotateDegrees) : value;
+        }
+        else if (axis == 1)
+        {
+            double value = transform.RotationY + deltaDegrees;
+            transform.RotationY = IsSnapEnabled ? Snap(value, SnapRotateDegrees) : value;
+        }
+        else
+        {
+            double value = transform.RotationZ + deltaDegrees;
+            transform.RotationZ = IsSnapEnabled ? Snap(value, SnapRotateDegrees) : value;
+        }
+
+        isApplyingViewportDrag = false;
+    }
+
+    public void ScaleSelectionAlongAxis(int axis, double factor)
+    {
+        if (!CanEditScene || SelectedNode is null || SelectedNode.IsSceneRoot || factor <= 0.0)
+        {
+            return;
+        }
+
+        isApplyingViewportDrag = true;
+        TransformState transform = SelectedNode.Transform;
+        if (axis == 0)
+        {
+            double value = transform.ScaleX * factor;
+            transform.ScaleX = IsSnapEnabled ? Math.Max(Snap(value, SnapScaleStep), SnapScaleStep) : value;
+        }
+        else if (axis == 1)
+        {
+            double value = transform.ScaleY * factor;
+            transform.ScaleY = IsSnapEnabled ? Math.Max(Snap(value, SnapScaleStep), SnapScaleStep) : value;
+        }
+        else
+        {
+            double value = transform.ScaleZ * factor;
+            transform.ScaleZ = IsSnapEnabled ? Math.Max(Snap(value, SnapScaleStep), SnapScaleStep) : value;
+        }
+
+        isApplyingViewportDrag = false;
+    }
+
     private static double Snap(double value, double step)
     {
         return Math.Round(value / step) * step;

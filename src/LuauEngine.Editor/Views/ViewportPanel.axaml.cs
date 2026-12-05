@@ -26,6 +26,7 @@ public partial class ViewportPanel : UserControl
     {
         InitializeComponent();
         InitialiseToolInput();
+        InitialiseGizmos();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -72,7 +73,9 @@ public partial class ViewportPanel : UserControl
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        bool sceneChanged = e.PropertyName == nameof(MainWindowViewModel.SceneVersion);
+        bool sceneChanged = e.PropertyName == nameof(MainWindowViewModel.SceneVersion)
+            || e.PropertyName == nameof(MainWindowViewModel.SelectedNode)
+            || e.PropertyName == nameof(MainWindowViewModel.ActiveTool);
         bool viewChanged = e.PropertyName == nameof(MainWindowViewModel.ViewVersion);
         bool playChanged = e.PropertyName == nameof(MainWindowViewModel.PlayFrame)
             || e.PropertyName == nameof(MainWindowViewModel.IsPlaying);
@@ -85,6 +88,7 @@ public partial class ViewportPanel : UserControl
     // several edits in one dispatcher pass, like a drag or an undo, collapse into one render
     private void QueueRender()
     {
+        UpdateGizmos();
         if (renderQueued)
         {
             return;
