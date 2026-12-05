@@ -146,6 +146,14 @@ public partial class MainWindowViewModel
     public void HandleLaunchArguments(IReadOnlyList<string> arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
+        // a .scene path on the command line opens that scene, so a sample can be launched directly
+        string? scenePathArgument = arguments.FirstOrDefault(
+            argument => argument.EndsWith(SceneFileExtension, StringComparison.OrdinalIgnoreCase));
+        if (scenePathArgument is not null)
+        {
+            OpenScenePath(Path.GetFullPath(scenePathArgument));
+        }
+
         if (SteamLaunchArguments.TryGetConnectLobby(arguments, out ulong lobbyId))
         {
             JoinSteamLobby(lobbyId);
