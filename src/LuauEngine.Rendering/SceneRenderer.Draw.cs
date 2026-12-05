@@ -118,7 +118,14 @@ public sealed partial class SceneRenderer
         _overlayVertexCapacity = capacity;
     }
 
-    private void RecordDraws(IReadOnlyList<PreparedDraw> draws, int firstDrawIndex, int drawCount, Pipeline pipeline)
+    private void RecordDraws(
+        IReadOnlyList<PreparedDraw> draws,
+        int firstDrawIndex,
+        int drawCount,
+        Pipeline pipeline,
+        ResourceSet? shadowSet,
+        int uniformSlotBase = -1,
+        bool bindTexture = true)
     {
         if (drawCount == 0)
         {
@@ -126,12 +133,21 @@ public sealed partial class SceneRenderer
         }
 
         _commands.SetPipeline(pipeline);
+        if (shadowSet is not null)
+        {
+            _commands.SetGraphicsResourceSet(2, shadowSet);
+        }
+
         for (int drawIndex = firstDrawIndex; drawIndex < firstDrawIndex + drawCount; drawIndex++)
         {
             PreparedDraw draw = draws[drawIndex];
-            uint[] dynamicOffsets = { _drawUniforms.OffsetOf(drawIndex) };
+            int uniformSlot = uniformSlotBase >= 0 ? uniformSlotBase + (drawIndex - firstDrawIndex) : drawIndex;
+            uint[] dynamicOffsets = { _drawUniforms.OffsetOf(uniformSlot) };
             _commands.SetGraphicsResourceSet(0, _drawUniforms.ResourceSet, dynamicOffsets);
-            _commands.SetGraphicsResourceSet(1, draw.Texture.TextureSet);
+            if (bindTexture)
+            {
+                _commands.SetGraphicsResourceSet(1, draw.Texture.TextureSet);
+            }
             _commands.SetVertexBuffer(0, draw.Mesh.VertexBuffer);
             _commands.SetIndexBuffer(draw.Mesh.IndexBuffer, IndexFormat.UInt32);
             _commands.DrawIndexed(draw.Mesh.IndexCount);

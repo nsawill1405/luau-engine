@@ -16,10 +16,14 @@ layout(set = 0, binding = 0) uniform DrawUniforms
     vec4 PointPositions[4];
     vec4 PointColors[4];
     vec4 LightCounts;
+    mat4 LightView;
+    mat4 LightProjection;
 };
 
 layout(set = 1, binding = 0) uniform texture2D BaseTexture;
 layout(set = 1, binding = 1) uniform sampler BaseSampler;
+layout(set = 2, binding = 0) uniform texture2D ShadowTexture;
+layout(set = 2, binding = 1) uniform sampler ShadowSampler;
 
 layout(location = 0) in vec3 fsWorldPosition;
 layout(location = 1) in vec3 fsWorldNormal;
@@ -33,6 +37,11 @@ const float MinimumDistanceSquared = 0.01;
 // specular stays subtle and plastic like roblox materials: broad lobe, modest strength
 const float SpecularShininess = 32.0;
 const float SpecularStrength = 0.35;
+
+// metal numbers textures by where they first appear in the spirv module, and function
+// bodies sit ahead of main there, so ShadowAmount is defined after main on purpose:
+// the base texture stays texture(0), matching the order veldrid binds the sets in
+float ShadowAmount(vec3 worldPosition, vec3 normal, vec3 sunDirection);
 
 void main()
 {
@@ -52,11 +61,12 @@ void main()
 
     if (SunDirection.w > 0.5)
     {
-        vec3 sunDiffuse = SunColor.rgb * max(dot(normal, -SunDirection.xyz), 0.0);
+        float shadow = LightCounts.y > 0.5 ? ShadowAmount(fsWorldPosition, normal, SunDirection.xyz) : 1.0;
+        vec3 sunDiffuse = SunColor.rgb * max(dot(normal, -SunDirection.xyz), 0.0) * shadow;
         vec3 halfway = normalize(viewDirection - SunDirection.xyz);
         float sunSpec = pow(max(dot(normal, halfway), 0.0), SpecularShininess) * SpecularStrength;
         // specular only appears where the diffuse term can see the sun at all
-        specular += SunColor.rgb * sunSpec * step(0.001, dot(normal, -SunDirection.xyz));
+        specular += SunColor.rgb * sunSpec * step(0.001, dot(normal, -SunDirection.xyz)) * shadow;
         light += sunDiffuse;
     }
 
@@ -74,4 +84,38 @@ void main()
 
     vec3 litSurface = surface.rgb * light + specular * surface.rgb;
     OutColor = vec4(min(litSurface, vec3(1.0)), surface.a);
+}
+
+// the shadow map holds fragment depth in its red channel, written by the sun's depth pass;
+// pcf averages a 3x3 neighbourhood so edges come out soft instead of stair-stepped
+float ShadowAmount(vec3 worldPosition, vec3 normal, vec3 sunDirection)
+{
+    vec4 lightClip = LightProjection * LightView * vec4(worldPosition, 1.0);
+    if (lightClip.w <= 0.0)
+    {
+        return 1.0;
+    }
+
+    vec3 ndc = lightClip.xyz / lightClip.w;
+    if (abs(ndc.x) > 1.0 || abs(ndc.y) > 1.0 || ndc.z < 0.0 || ndc.z > 1.0)
+    {
+        return 1.0;
+    }
+
+    vec2 uv = vec2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
+    float facing = max(dot(normal, -sunDirection), 0.0);
+    float bias = max(0.0015 * (1.0 - facing), 0.0004);
+    float texel = 1.0 / 2048.0;
+    float lit = 0.0;
+    for (int x = -1; x <= 1; x++)
+    {
+        for (int y = -1; y <= 1; y++)
+        {
+            vec2 offset = vec2(float(x), float(y)) * texel;
+            float stored = texture(sampler2D(ShadowTexture, ShadowSampler), uv + offset).r;
+            lit += (ndc.z - bias <= stored) ? 1.0 : 0.0;
+        }
+    }
+
+    return lit / 9.0;
 }
