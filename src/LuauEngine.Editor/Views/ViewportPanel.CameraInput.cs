@@ -19,8 +19,10 @@ public partial class ViewportPanel
     private ViewportDragMode dragMode = ViewportDragMode.None;
     private Point lastDragPoint;
 
-    // tool drag state: the grab point on the object's own horizontal plane and the position there
+    // tool drag state: the grab height for free drags and the axis/ring parameters for gizmo drags
     private double moveDragPlaneY;
+    private double lastAxisParameter;
+    private double lastRingAngle = double.NaN;
 
     public ViewportDragMode DragMode => dragMode;
 
@@ -305,10 +307,27 @@ public partial class ViewportPanel
 
         moveDragPlaneY = viewModel.SelectedNode!.Transform.PositionY;
         lastDragPoint = point;
+        lastRingAngle = double.NaN;
+        if (activeGizmoAxis >= 0)
+        {
+            LuauEngine.Scene.SceneObject sceneObject = viewModel.SelectedNode.RequireSceneObject();
+            System.Numerics.Matrix4x4 world = LuauEngine.Editor.Core.Camera.SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
+            Ray3 ray = viewModel.EditorCamera.ScreenPointToRay(point.X, point.Y, Bounds.Width, Bounds.Height);
+            if (viewModel.IsRotateTool)
+            {
+                lastRingAngle = RingAngle(ray, world.Translation, activeGizmoAxis, world);
+            }
+            else
+            {
+                lastAxisParameter = ClosestParameterOnAxis(ray, world.Translation, AxisDirectionInWorld(activeGizmoAxis, world));
+            }
+        }
+
         dragMode = ViewportDragMode.ToolDrag;
     }
 
-    // drags the selection on its own horizontal plane; rotate and scale use simpler pixel input
+    // gizmo drags work in 3d: move and scale project the mouse ray onto the axis line itself,
+    // rotate measures the angle around the ring on the ring's own plane
     private void ApplyToolDrag(Vector delta, Point point)
     {
         if (viewModel is null || viewModel.SelectedNode is null)
@@ -316,43 +335,56 @@ public partial class ViewportPanel
             return;
         }
 
+        LuauEngine.Scene.SceneObject sceneObject = viewModel.SelectedNode.RequireSceneObject();
+        System.Numerics.Matrix4x4 world = LuauEngine.Editor.Core.Camera.SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
+        System.Numerics.Vector3 center = world.Translation;
+        Ray3 ray = viewModel.EditorCamera.ScreenPointToRay(point.X, point.Y, Bounds.Width, Bounds.Height);
+
         if (viewModel.IsMoveTool)
         {
-            Ray3 startRay = viewModel.EditorCamera.ScreenPointToRay(lastDragPoint.X, lastDragPoint.Y, Bounds.Width, Bounds.Height);
-            Ray3 endRay = viewModel.EditorCamera.ScreenPointToRay(point.X, point.Y, Bounds.Width, Bounds.Height);
-            double? startHit = startRay.HitHorizontalPlane(moveDragPlaneY);
-            double? endHit = endRay.HitHorizontalPlane(moveDragPlaneY);
-            if (startHit is null || endHit is null)
-            {
-                return;
-            }
-
-            System.Numerics.Vector3 drag = endRay.At(endHit.Value) - startRay.At(startHit.Value);
             if (activeGizmoAxis >= 0)
             {
-                // project the drag onto the handle's world axis so the object slides along it
-                LuauEngine.Scene.SceneObject sceneObject = viewModel.SelectedNode.RequireSceneObject();
-                System.Numerics.Matrix4x4 world = LuauEngine.Editor.Core.Camera.SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
-                System.Numerics.Vector3[] axes =
-                {
-                    System.Numerics.Vector3.UnitX,
-                    System.Numerics.Vector3.UnitY,
-                    System.Numerics.Vector3.UnitZ,
-                };
-                System.Numerics.Vector3 axisDirection = System.Numerics.Vector3.Normalize(
-                    System.Numerics.Vector3.TransformNormal(axes[activeGizmoAxis], world));
-                drag = axisDirection * System.Numerics.Vector3.Dot(drag, axisDirection);
-                viewModel.MoveSelectionAlongAxis(drag);
+                System.Numerics.Vector3 axisDirection = AxisDirectionInWorld(activeGizmoAxis, world);
+                double parameter = ClosestParameterOnAxis(ray, center, axisDirection);
+                double dragDistance = parameter - lastAxisParameter;
+                lastAxisParameter = parameter;
+                viewModel.MoveSelectionAlongAxis(axisDirection * (float)dragDistance);
                 return;
             }
 
-            viewModel.MoveSelectionBy(drag);
+            // free drag slides on the camera-facing plane through the object
+            Ray3 startRay = viewModel.EditorCamera.ScreenPointToRay(lastDragPoint.X, lastDragPoint.Y, Bounds.Width, Bounds.Height);
+            System.Numerics.Vector3 planeNormal = viewModel.EditorCamera.Forward;
+            double? startHit = RayPlaneHit(startRay, center, planeNormal);
+            double? endHit = RayPlaneHit(ray, center, planeNormal);
+            if (startHit is not null && endHit is not null)
+            {
+                System.Numerics.Vector3 drag = ray.At(endHit.Value) - startRay.At(startHit.Value);
+                viewModel.MoveSelectionBy(drag);
+            }
         }
         else if (viewModel.IsRotateTool)
         {
             if (activeGizmoAxis >= 0)
             {
-                viewModel.RotateSelectionAroundAxis(activeGizmoAxis, delta.X * 0.5);
+                double angle = RingAngle(ray, center, activeGizmoAxis, world);
+                if (!double.IsNaN(angle) && !double.IsNaN(lastRingAngle))
+                {
+                    double deltaRadians = angle - lastRingAngle;
+                    while (deltaRadians > Math.PI)
+                    {
+                        deltaRadians -= 2.0 * Math.PI;
+                    }
+
+                    while (deltaRadians < -Math.PI)
+                    {
+                        deltaRadians += 2.0 * Math.PI;
+                    }
+
+                    viewModel.RotateSelectionAroundAxis(activeGizmoAxis, deltaRadians * 180.0 / Math.PI);
+                }
+
+                lastRingAngle = angle;
                 return;
             }
 
@@ -362,12 +394,65 @@ public partial class ViewportPanel
         {
             if (activeGizmoAxis >= 0)
             {
-                viewModel.ScaleSelectionAlongAxis(activeGizmoAxis, 1.0 + delta.X * 0.005);
+                System.Numerics.Vector3 axisDirection = AxisDirectionInWorld(activeGizmoAxis, world);
+                double parameter = ClosestParameterOnAxis(ray, center, axisDirection);
+                double dragDistance = parameter - lastAxisParameter;
+                lastAxisParameter = parameter;
+                viewModel.ScaleSelectionAlongAxis(activeGizmoAxis, 1.0 + dragDistance * 0.4);
                 return;
             }
 
             viewModel.ScaleSelectionBy(1.0 + delta.X * 0.005);
         }
+    }
+
+    private static System.Numerics.Vector3 AxisDirectionInWorld(int axis, System.Numerics.Matrix4x4 world)
+    {
+        System.Numerics.Vector3[] axes =
+        {
+            System.Numerics.Vector3.UnitX,
+            System.Numerics.Vector3.UnitY,
+            System.Numerics.Vector3.UnitZ,
+        };
+        return System.Numerics.Vector3.Normalize(System.Numerics.Vector3.TransformNormal(axes[axis], world));
+    }
+
+    private static double? RayPlaneHit(Ray3 ray, System.Numerics.Vector3 planePoint, System.Numerics.Vector3 planeNormal)
+    {
+        float denominator = System.Numerics.Vector3.Dot(ray.Direction, planeNormal);
+        if (Math.Abs(denominator) < 1e-6f)
+        {
+            return null;
+        }
+
+        double distance = System.Numerics.Vector3.Dot(planePoint - ray.Origin, planeNormal) / denominator;
+        return distance > 0.0 ? distance : null;
+    }
+
+    // the angle around a rotation ring where the mouse ray meets the ring's plane
+    private double RingAngle(Ray3 ray, System.Numerics.Vector3 center, int axis, System.Numerics.Matrix4x4 world)
+    {
+        System.Numerics.Vector3 normal = AxisDirectionInWorld(axis, world);
+        double? hit = RayPlaneHit(ray, center, normal);
+        if (hit is null)
+        {
+            return double.NaN;
+        }
+
+        System.Numerics.Vector3 onPlane = ray.At(hit.Value) - center;
+        System.Numerics.Vector3[] axes =
+        {
+            System.Numerics.Vector3.UnitX,
+            System.Numerics.Vector3.UnitY,
+            System.Numerics.Vector3.UnitZ,
+        };
+        System.Numerics.Vector3 u = System.Numerics.Vector3.Normalize(
+            System.Numerics.Vector3.TransformNormal(axes[(axis + 1) % 3], world));
+        System.Numerics.Vector3 v = System.Numerics.Vector3.Normalize(
+            System.Numerics.Vector3.TransformNormal(axes[(axis + 2) % 3], world));
+        return Math.Atan2(
+            System.Numerics.Vector3.Dot(onPlane, v),
+            System.Numerics.Vector3.Dot(onPlane, u));
     }
 
     private static ViewportDragMode ChooseDragMode(PointerPointProperties properties, KeyModifiers modifiers)
