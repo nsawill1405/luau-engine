@@ -18,7 +18,7 @@
     <Grid>
       <DockPanel>
         <Border Classes="panelHeader" DockPanel.Dock="Top">
-          <TextBlock Classes="panelTitle" Text="Properties" VerticalAlignment="Center" />
+          <TextBlock Classes="panelTitle" Text="PROPERTIES" VerticalAlignment="Center" />
         </Border>
 
         <ScrollViewer>
@@ -49,7 +49,7 @@
             <Border Classes="inspectorSection" Padding="10,9,10,10">
               <StackPanel Spacing="7">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="Transform" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                  <TextBlock Text="TRANSFORM" FontWeight="SemiBold" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" VerticalAlignment="Center" />
                   <TextBlock Classes="muted" Grid.Column="1" Text="local" FontSize="11" VerticalAlignment="Center" />
                 </Grid>
 
@@ -86,7 +86,7 @@
             <Border Classes="inspectorSection" Padding="10,9">
               <StackPanel Spacing="7">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="Components" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                  <TextBlock Text="COMPONENTS" FontWeight="SemiBold" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" VerticalAlignment="Center" />
                   <Button Grid.Column="1"
                           Classes="ghost"
                           Content="Add script"
@@ -154,7 +154,7 @@
 
             <Border Classes="inspectorSection" Padding="10,9">
               <StackPanel Spacing="6">
-                <TextBlock Text="Replication" FontWeight="SemiBold" FontSize="13" />
+                <TextBlock Text="REPLICATION" FontWeight="SemiBold" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" />
                 <Grid ColumnDefinitions="74,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
                   <TextBlock Classes="muted" Text="Authority" FontSize="11" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="1" Text="Server" FontSize="12" VerticalAlignment="Center" />
