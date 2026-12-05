@@ -37,9 +37,10 @@ public sealed partial class PlaySession : IDisposable
 
         audio = new AudioSystem(new AudioSettings(Output: audioOutput));
         bool isClient = NetworkMode == NetworkPlayMode.Client;
-        // clients are pure viewers of the host's physics; their world still carries the components
-        physics = !isClient && ScenePhysicsKinds.Has3D(world) ? new PhysicsWorld() : null;
-        physics2D = !isClient && ScenePhysicsKinds.Has2D(world) ? new PhysicsWorld2D() : null;
+        // clients run a local physics world too: owner-authoritative entities they own are dynamic
+        // and everything else is kinematic following replication, so the overlap is exact
+        physics = ScenePhysicsKinds.Has3D(world) ? new PhysicsWorld() : null;
+        physics2D = ScenePhysicsKinds.Has2D(world) ? new PhysicsWorld2D() : null;
 
         SetupNetworking(network, scriptLog);
 
@@ -65,6 +66,7 @@ public sealed partial class PlaySession : IDisposable
                 physics2D: physics2D,
                 runOnFilter: filter,
                 networkHooks: networkHooks);
+            ConfigureAuthorityScriptRules(scripts, isClient);
             systems.Add(scripts);
         }
 
@@ -92,6 +94,27 @@ public sealed partial class PlaySession : IDisposable
         Input = new InputState();
         loop = new GameLoop(world, systems, Input, InputMap.Default);
         loop.SystemFailed += OnSystemFailed;
+    }
+
+    // the single wiring point for owner-authoritative script filtering. host: scripts on entities
+    // a remote peer owns do not run here. client: authority scripts run only on owned entities
+    private void ConfigureAuthorityScriptRules(ScriptGameSystem scriptSystem, bool isClient)
+    {
+        EcsWorld worldForRules = World;
+        if (!isClient)
+        {
+            scriptSystem.ExtraEligibility = null;
+            scriptSystem.InstanceSkip = (entity, _) => NetworkAuthorityRules.IsRemoteOwnerDriven(worldForRules, entity);
+            return;
+        }
+
+        TransformReplicationClient? replication = ClientReplication;
+        int? LocalPeer() => replication?.LocalPeerId;
+        scriptSystem.ExtraEligibility = entity =>
+            NetworkAuthorityRules.IsLocallyOwnerDriven(worldForRules, entity, LocalPeer());
+        scriptSystem.InstanceSkip = (entity, runOn) =>
+            runOn == ScriptRunOn.Authority &&
+            !NetworkAuthorityRules.IsLocallyOwnerDriven(worldForRules, entity, LocalPeer());
     }
 
     public event Action<IGameSystem, Exception>? SystemFailed;

@@ -13,7 +13,8 @@ public sealed partial class ScriptGameSystem
         var candidates = new List<(Entity Entity, ScriptComponent Script)>();
         foreach ((Entity entity, ScriptComponent script) in current.World.Query<ScriptComponent>())
         {
-            if (runOnFilter is not null && script.RunOn != runOnFilter.Value)
+            if (runOnFilter is not null && script.RunOn != runOnFilter.Value &&
+                ExtraEligibility?.Invoke(entity) != true)
             {
                 continue;
             }
@@ -66,7 +67,7 @@ public sealed partial class ScriptGameSystem
         }
 
         LuauInstance handle = runtime.CreateInstance(module);
-        var instance = new ScriptInstance(entity, handle, assetPath, entityName);
+        var instance = new ScriptInstance(entity, handle, assetPath, entityName, script.RunOn);
         runtime.SetNumber(handle, "entity", entity.Id);
         if (entityName is not null)
         {
@@ -223,7 +224,8 @@ public sealed partial class ScriptGameSystem
         foreach (Entity entity in entities)
         {
             ScriptInstance instance = instances[entity];
-            if (!instance.Disabled && !instance.DestroyCalled)
+            if (!instance.Disabled && !instance.DestroyCalled &&
+                InstanceSkip?.Invoke(instance.Entity, instance.RunOn) != true)
             {
                 live.Add(instance);
             }
@@ -329,15 +331,18 @@ public sealed partial class ScriptGameSystem
 
     private sealed class ScriptInstance
     {
-        public ScriptInstance(Entity entity, LuauInstance handle, string? assetPath, string? entityName)
+        public ScriptInstance(Entity entity, LuauInstance handle, string? assetPath, string? entityName, ScriptRunOn runOn = ScriptRunOn.Authority)
         {
             Entity = entity;
             Handle = handle;
             AssetPath = assetPath;
             EntityName = entityName;
+            RunOn = runOn;
         }
 
         public Entity Entity { get; }
+
+        public ScriptRunOn RunOn { get; }
 
         public LuauInstance Handle { get; }
 

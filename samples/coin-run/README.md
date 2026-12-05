@@ -43,3 +43,7 @@ The JSON summary lists the coin logs, `you win`, and the final player position. 
 Add `--out artifacts/coin-run/end.png` to render the last frame to a PNG. Use a smaller `--frames` value to capture an earlier moment.
 
 `CoinRunSampleTests` runs the same playtest in the test suite.
+
+## Owner authority
+
+Player 2 uses `authority = owner` replication: the joining client simulates its own player locally with no round trip, and the host validates the movement (20 m/s cap plus slack), clamps anything faster and corrects the owner. Coins stay host-authoritative — pickups are detected on the host from the kinematic player body and replicate back through shared state.

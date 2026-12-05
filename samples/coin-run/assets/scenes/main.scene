@@ -1072,7 +1072,9 @@
           "version": 1,
           "data": {
             "replicateTransform": true,
-            "assignToJoiningPeer": false
+            "assignToJoiningPeer": false,
+            "authority": "owner",
+            "maxOwnerSpeed": 20.0
           }
         },
         {

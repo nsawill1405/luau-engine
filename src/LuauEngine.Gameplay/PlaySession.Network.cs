@@ -1,4 +1,5 @@
 using LuauEngine.Networking;
+using LuauEngine.Runtime;
 using LuauEngine.Physics;
 using LuauEngine.Physics.TwoD;
 using LuauEngine.Scene;
@@ -21,6 +22,8 @@ public sealed partial class PlaySession
     private NetworkClientGameSystem? clientSystem;
     private NetworkPlayOptions? networkOptions;
     private HostMigrator? migrator;
+    // matches the GameLoop default; owner validation measures travel in host fixed steps
+    private const double fixedStepSeconds = GameLoopOptions.DefaultFixedDeltaSeconds;
     private Action<ScriptLogEntry>? networkScriptLog;
 
     public TransformReplicationClient? ClientReplication => clientReplication;
@@ -63,6 +66,8 @@ public sealed partial class PlaySession
         {
             hostTransport = new NetworkHost(settings);
             hostReplication = new TransformReplicationHost(hostTransport, registry);
+            hostReplication.ConfigureOwnerValidation(fixedStepSeconds);
+            ApplyHostAuthorityRules();
             hostInputSystem = new NetworkHostInputSystem(
                 hostTransport,
                 hostReplication,
@@ -95,6 +100,48 @@ public sealed partial class PlaySession
 
         clientSystem = new NetworkClientGameSystem(clientTransport, clientReplication, migrator);
         clientSystem.Disconnected += reason => NetworkDisconnected?.Invoke(reason);
+        clientSystem.ConfigureOwnerSimulation(() => physics, () => physics2D);
+
+        // owner-authoritative simulation: snapshots never overwrite entities this client owns,
+        // everything else dynamic turns kinematic and follows replication, and the owned entities
+        // run their authority scripts locally
+        TransformReplicationClient replicationForRules = clientReplication;
+        EcsWorld worldForRules = World;
+        int? LocalPeer() => replicationForRules.LocalPeerId;
+        clientReplication.SkipSnapshotNetworkIds = networkId =>
+        {
+            Entity? entity = replicationForRules.GetEntityForNetworkId(networkId);
+            return entity is not null && NetworkAuthorityRules.IsLocallyOwnerDriven(worldForRules, entity.Value, LocalPeer());
+        };
+        PhysicsWorld? physics3D = physics;
+        PhysicsWorld2D? physics2DWorld = physics2D;
+        if (physics3D is not null)
+        {
+            physics3D.KinematicOverride = entity =>
+                !NetworkAuthorityRules.IsLocallyOwnerDriven(worldForRules, entity, LocalPeer());
+        }
+
+        if (physics2DWorld is not null)
+        {
+            physics2DWorld.KinematicOverride = entity =>
+                !NetworkAuthorityRules.IsLocallyOwnerDriven(worldForRules, entity, LocalPeer());
+        }
+    }
+
+    // host-side owner authority: the host skips scripts on entities remote peers own and treats
+    // them as kinematic in physics, so the owner's simulation drives them and contacts still push
+    private void ApplyHostAuthorityRules()
+    {
+        EcsWorld worldForRules = World;
+        if (physics is not null)
+        {
+            physics.KinematicOverride = entity => NetworkAuthorityRules.IsRemoteOwnerDriven(worldForRules, entity);
+        }
+
+        if (physics2D is not null)
+        {
+            physics2D.KinematicOverride = entity => NetworkAuthorityRules.IsRemoteOwnerDriven(worldForRules, entity);
+        }
     }
 
     private void StartNetworking()
@@ -138,9 +185,39 @@ public sealed partial class PlaySession
         networkHooks.LocalPeerId = null;
         networkHooks.DrivenNetworkIds = hostReplication.HostNetworkIds;
 
-        physics = ScenePhysicsKinds.Has3D(World) ? new PhysicsWorld() : null;
-        physics2D = ScenePhysicsKinds.Has2D(World) ? new PhysicsWorld2D() : null;
+        // clients already simulate their owned entities, so their physics worlds and systems carry
+        // over; only a world the client never needed is created here
+        bool creates3D = physics is null && ScenePhysicsKinds.Has3D(World);
+        bool creates2D = physics2D is null && ScenePhysicsKinds.Has2D(World);
+        if (creates3D)
+        {
+            physics = new PhysicsWorld();
+        }
+
+        if (creates2D)
+        {
+            physics2D = new PhysicsWorld2D();
+        }
+
         scripts?.AttachPhysics(physics, physics2D);
+        hostReplication.ConfigureOwnerValidation(fixedStepSeconds);
+        ApplyHostAuthorityRules();
+        if (scripts is not null)
+        {
+            // the client rules key off the client peer id, which no longer exists on a host
+            ConfigureAuthorityScriptRules(scripts, isClient: false);
+        }
+
+        // entities this client owned before migration become host-local: ownership clears so the
+        // host simulates and drives them like any other unowned entity
+        foreach ((Entity ownedEntity, NetworkIdentityComponent ownedIdentity) in World.Query<NetworkIdentityComponent>())
+        {
+            if (ownedIdentity.OwnerPeerId is not null &&
+                hostReplication.HostNetworkIds.Contains(ownedIdentity.NetworkId.Value))
+            {
+                ownedIdentity.OwnerPeerId = null;
+            }
+        }
 
         hostInputSystem = new NetworkHostInputSystem(
             hostTransport,
@@ -170,15 +247,15 @@ public sealed partial class PlaySession
         }
 
         int insertIndex = scriptsIndex >= 0 ? scriptsIndex + 1 : 1;
-        if (physics is not null)
+        if (creates3D)
         {
-            loop.InsertSystem(insertIndex, new PhysicsGameSystem(physics));
+            loop.InsertSystem(insertIndex, new PhysicsGameSystem(physics!));
             insertIndex++;
         }
 
-        if (physics2D is not null)
+        if (creates2D)
         {
-            loop.InsertSystem(insertIndex, new PhysicsGameSystem2D(physics2D));
+            loop.InsertSystem(insertIndex, new PhysicsGameSystem2D(physics2D!));
         }
 
         loop.InsertSystem(loop.Systems.Count, hostReplicationSystem);

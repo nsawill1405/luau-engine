@@ -6,12 +6,19 @@ public sealed class NetworkReplicationComponent : EngineComponent
 
     public bool AssignToJoiningPeer { get; set; }
 
+    public NetworkAuthority Authority { get; set; } = NetworkAuthority.Host;
+
+    // fastest travel the owning client may cover per second before the host clamps and corrects
+    public double MaxOwnerSpeed { get; set; } = 20.0;
+
     public override EngineComponent Clone()
     {
         return new NetworkReplicationComponent
         {
             ReplicateTransform = ReplicateTransform,
-            AssignToJoiningPeer = AssignToJoiningPeer
+            AssignToJoiningPeer = AssignToJoiningPeer,
+            Authority = Authority,
+            MaxOwnerSpeed = MaxOwnerSpeed
         };
     }
 }
