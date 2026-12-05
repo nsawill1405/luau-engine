@@ -8,9 +8,9 @@ public sealed class TransformReplicationClient
 
     private readonly NetworkClient _client;
     private readonly ClientManifestReconciler _manifestReconciler;
+    private readonly ClientSnapshotProcessor _snapshotProcessor;
     private readonly List<ClientInputCommand> _pendingInputs = new();
     private NetworkEntityManifest? _manifest;
-    private OwnedEntityPredictor? _predictor;
     private uint? _latestTick;
     private uint _nextInputSequence;
 
@@ -24,8 +24,10 @@ public sealed class TransformReplicationClient
         ArgumentNullException.ThrowIfNull(spawnRegistry);
         _client = client;
         _manifestReconciler = new ClientManifestReconciler(spawnRegistry);
+        _snapshotProcessor = new ClientSnapshotProcessor(_manifestReconciler);
         _manifestReconciler.EntitySpawned += (entity, networkId) => EntitySpawned?.Invoke(entity, networkId);
         _manifestReconciler.EntityDestroyed += networkId => EntityDestroyed?.Invoke(networkId);
+        _snapshotProcessor.PredictionCorrected += error => PredictionCorrected?.Invoke(error);
         _client.MessageReceived += HandleMessage;
         _client.Disconnected += HandleDisconnected;
     }
@@ -46,19 +48,32 @@ public sealed class TransformReplicationClient
 
     public uint? LastAcknowledgedInput { get; private set; }
 
-    public double LastPredictionError { get; private set; }
+    public double LastPredictionError => _snapshotProcessor.LastPredictionError;
+
+    public double RenderTick => _snapshotProcessor.RenderTick;
 
     public IReadOnlyList<ClientInputCommand> PendingInputs => _pendingInputs;
 
     public void EnablePrediction(Action<Entity, ClientInputCommand> applyInput)
     {
-        _predictor = new OwnedEntityPredictor(applyInput);
+        _snapshotProcessor.EnablePrediction(applyInput);
+    }
+
+    public void EnableInterpolation(InterpolationSettings settings)
+    {
+        _snapshotProcessor.EnableInterpolation(settings);
+    }
+
+    public void AdvanceInterpolation(double elapsedTicks)
+    {
+        _snapshotProcessor.AdvanceInterpolation(elapsedTicks, OwnedNetworkId);
     }
 
     public void AttachWorld(EcsWorld world)
     {
         _manifestReconciler.AttachWorld(world);
         _manifestReconciler.Reconcile(_manifest);
+        _snapshotProcessor.PruneInterpolationTargets(_manifest);
         UpdateOwnedNetworkId();
     }
 
@@ -83,14 +98,7 @@ public sealed class TransformReplicationClient
             _pendingInputs.RemoveAt(0);
         }
 
-        if (_predictor != null && OwnedNetworkId != null)
-        {
-            var ownedEntity = _manifestReconciler.GetEntity(OwnedNetworkId.Value);
-            if (ownedEntity != null)
-            {
-                _predictor.Apply(ownedEntity.Value, command);
-            }
-        }
+        _snapshotProcessor.ApplyPredictedInput(OwnedNetworkId, command);
     }
 
     private void HandleMessage(byte[] payload)
@@ -104,6 +112,7 @@ public sealed class TransformReplicationClient
         {
             _manifest = EntityManifestMessages.ReadEntityManifest(payload);
             _manifestReconciler.Reconcile(_manifest);
+            _snapshotProcessor.PruneInterpolationTargets(_manifest);
             UpdateOwnedNetworkId();
             return;
         }
@@ -127,68 +136,25 @@ public sealed class TransformReplicationClient
             return;
         }
 
-        foreach (var entry in snapshot.Entries)
-        {
-            var transform = _manifestReconciler.GetTransform(entry.NetworkId);
-            if (transform == null)
-            {
-                continue;
-            }
-
-            if (_predictor != null && OwnedNetworkId == entry.NetworkId)
-            {
-                CorrectOwnedEntity(entry, transform);
-                continue;
-            }
-
-            transform.Position = entry.Position;
-            transform.RotationDegrees = entry.RotationDegrees;
-            transform.Scale = entry.Scale;
-        }
-
+        _snapshotProcessor.HandleSnapshot(snapshot, OwnedNetworkId, _pendingInputs);
         _latestTick = snapshot.Tick;
         SnapshotApplied?.Invoke(snapshot.Tick);
     }
 
-    private void CorrectOwnedEntity(TransformSnapshotEntry entry, TransformComponent transform)
-    {
-        var ownedEntity = _manifestReconciler.GetEntity(entry.NetworkId);
-        if (ownedEntity == null || _predictor == null)
-        {
-            return;
-        }
-
-        LastPredictionError = _predictor.CorrectAndReplay(
-            ownedEntity.Value,
-            transform,
-            entry,
-            _pendingInputs);
-        if (LastPredictionError > 1e-6)
-        {
-            PredictionCorrected?.Invoke(LastPredictionError);
-        }
-    }
-
     private void AcknowledgeInput(uint acknowledgedSequence)
     {
-        if (acknowledgedSequence == 0)
+        if (acknowledgedSequence == 0 || acknowledgedSequence > _nextInputSequence)
         {
             return;
         }
 
-        if (acknowledgedSequence > _nextInputSequence)
+        if (LastAcknowledgedInput != null && acknowledgedSequence <= LastAcknowledgedInput.Value)
         {
             return;
         }
 
-        var effectiveSequence = acknowledgedSequence;
-        if (LastAcknowledgedInput != null && effectiveSequence <= LastAcknowledgedInput.Value)
-        {
-            return;
-        }
-
-        LastAcknowledgedInput = effectiveSequence;
-        _pendingInputs.RemoveAll(command => command.Sequence <= effectiveSequence);
+        LastAcknowledgedInput = acknowledgedSequence;
+        _pendingInputs.RemoveAll(command => command.Sequence <= acknowledgedSequence);
     }
 
     private void UpdateOwnedNetworkId()
@@ -226,10 +192,10 @@ public sealed class TransformReplicationClient
     private void HandleDisconnected()
     {
         _manifestReconciler.ClearSession();
+        _snapshotProcessor.ClearSession();
         _manifest = null;
         _pendingInputs.Clear();
         LastAcknowledgedInput = null;
-        LastPredictionError = 0.0;
         LocalPeerId = null;
         OwnedNetworkId = null;
         _nextInputSequence = 0;
