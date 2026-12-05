@@ -250,29 +250,37 @@ public partial class MainWindowViewModel
         MoveSelectionBy(worldDelta);
     }
 
-    public void RotateSelectionAroundAxis(int axis, double deltaDegrees)
+    // rotates the selection about the ring's world-space axis: the quaternion is turned
+    // first and decomposed back to euler, so ring drags track the mouse at any orientation
+    // instead of only when the other two angles happen to be zero
+    public void RotateSelectionAroundAxis(int axis, double deltaDegrees, NumericsVector3 worldAxis)
     {
-        if (!CanEditScene || SelectedNode is null || SelectedNode.IsSceneRoot)
+        if (!CanEditScene)
         {
             return;
         }
 
         isApplyingViewportDrag = true;
-        TransformState transform = SelectedNode.Transform;
-        if (axis == 0)
+        foreach (SceneNode node in AllSelectedNodes())
         {
-            double value = transform.RotationX + deltaDegrees;
-            transform.RotationX = IsSnapEnabled ? Snap(value, RotateSnapDegrees) : value;
-        }
-        else if (axis == 1)
-        {
-            double value = transform.RotationY + deltaDegrees;
-            transform.RotationY = IsSnapEnabled ? Snap(value, RotateSnapDegrees) : value;
-        }
-        else
-        {
-            double value = transform.RotationZ + deltaDegrees;
-            transform.RotationZ = IsSnapEnabled ? Snap(value, RotateSnapDegrees) : value;
+            TransformState transform = node.Transform;
+            if (IsSnapEnabled)
+            {
+                // snapping stays in euler space: rotate first, then round the dominant axis
+                double value = (axis == 0 ? transform.RotationX : axis == 1 ? transform.RotationY : transform.RotationZ) + deltaDegrees;
+                double snapped = Snap(value, RotateSnapDegrees);
+                deltaDegrees = snapped - (axis == 0 ? transform.RotationX : axis == 1 ? transform.RotationY : transform.RotationZ);
+            }
+
+            System.Numerics.Quaternion current = LuauEngine.Scene.Rotation.FromEulerDegrees(
+                new LuauEngine.Scene.Vector3(transform.RotationX, transform.RotationY, transform.RotationZ));
+            float radians = (float)(deltaDegrees * Math.PI / 180.0);
+            System.Numerics.Quaternion turn = System.Numerics.Quaternion.CreateFromAxisAngle(worldAxis, radians);
+            System.Numerics.Quaternion updated = System.Numerics.Quaternion.Normalize(turn * current);
+            LuauEngine.Scene.Vector3 euler = LuauEngine.Scene.Rotation.ToEulerDegrees(updated);
+            transform.RotationX = euler.X;
+            transform.RotationY = euler.Y;
+            transform.RotationZ = euler.Z;
         }
 
         isApplyingViewportDrag = false;

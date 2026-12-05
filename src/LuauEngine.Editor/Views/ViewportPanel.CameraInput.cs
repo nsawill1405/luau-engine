@@ -403,7 +403,7 @@ public partial class ViewportPanel
                         deltaRadians += 2.0 * Math.PI;
                     }
 
-                    viewModel.RotateSelectionAroundAxis(activeGizmoAxis, deltaRadians * 180.0 / Math.PI);
+                    viewModel.RotateSelectionAroundAxis(activeGizmoAxis, deltaRadians * 180.0 / Math.PI, AxisDirectionInWorld(activeGizmoAxis, world));
                 }
 
                 lastRingAngle = angle;
