@@ -41,6 +41,8 @@ public sealed class NetworkHost : IDisposable
 
     public bool IsRunning { get; private set; }
 
+    public IReadOnlyCollection<int> PeerIds => _peers.Keys;
+
     private string ConnectionKey { get; set; } = string.Empty;
 
     public void Start(int port, string connectionKey)
@@ -77,6 +79,14 @@ public sealed class NetworkHost : IDisposable
         var writer = new NetDataWriter();
         writer.PutBytesWithLength(payload);
         peer.Send(writer, DeliveryMethod.ReliableOrdered);
+    }
+
+    public void Broadcast(byte[] payload)
+    {
+        foreach (var peerId in _peers.Keys)
+        {
+            Send(peerId, payload);
+        }
     }
 
     public void Stop()

@@ -105,6 +105,7 @@ public static class SceneSerializer
             MeshRendererComponent meshRenderer => WriteComponent("meshRenderer", meshRenderer),
             SpriteRendererComponent spriteRenderer => WriteComponent("spriteRenderer", spriteRenderer),
             ScriptComponent script => WriteComponent("script", script),
+            NetworkReplicationComponent replication => WriteComponent("networkReplication", replication),
             _ => throw new SceneSerializationException(
                 $"Component type {component.GetType().Name} cannot be serialized.")
         };
@@ -147,6 +148,7 @@ public static class SceneSerializer
             "meshRenderer" => ReadComponent<MeshRendererComponent>(componentData),
             "spriteRenderer" => ReadComponent<SpriteRendererComponent>(componentData),
             "script" => ReadComponent<ScriptComponent>(componentData),
+            "networkReplication" => ReadComponent<NetworkReplicationComponent>(componentData),
             _ => throw new SceneSerializationException(
                 $"Unknown scene component type '{componentData.Type}'.")
         };

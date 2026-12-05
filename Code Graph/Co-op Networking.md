@@ -11,7 +11,9 @@ tags:
 
 `LuauEngine.Networking` is the first engine-owned networking boundary. `NetworkHost` accepts keyed LiteNetLib peers and exposes session-local integer peer IDs. `NetworkClient` connects to one host. Both types use explicit `Poll` calls and reliable ordered binary payloads instead of background threads or exposed LiteNetLib types.
 
-The transport is intentionally lower than replication. It does not yet know about entities, components, input commands, ownership, prediction, snapshots, or interpolation. Those belong in a replication layer above this API and should map scene/runtime entity IDs carefully rather than treating transport peer IDs as entity IDs.
+`TransformReplicationHost` and `TransformReplicationClient` add the first replication spike above the transport. The host assigns distinct network entity IDs to instantiated entities that opt in with `NetworkReplicationComponent`, binds those IDs to scene object IDs, and broadcasts compact float transform snapshots. The client uses the explicit binding to update matching local entities. Network entity IDs are therefore neither transport peer IDs nor scene object IDs.
+
+Snapshot delivery currently uses reliable ordered messages for simplicity. It must move to a sequenced unreliable channel before real gameplay. Input commands, ownership, interpolation, prediction, dynamic spawn/destruction replication, bandwidth control, and snapshot rates remain missing.
 
 ## Links
 

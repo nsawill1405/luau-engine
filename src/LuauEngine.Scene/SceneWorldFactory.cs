@@ -17,6 +17,7 @@ public static class SceneWorldFactory
         {
             var entity = entities[sceneObject.Id];
             world.AddComponent(entity, new NameComponent(sceneObject.Name));
+            world.AddComponent(entity, new SceneObjectReferenceComponent(sceneObject.Id));
             if (sceneObject.ParentId != null)
             {
                 world.AddComponent(entity, new HierarchyComponent(entities[sceneObject.ParentId.Value]));
