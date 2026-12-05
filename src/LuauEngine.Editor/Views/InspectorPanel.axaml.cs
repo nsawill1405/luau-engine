@@ -1,21 +1,85 @@
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using LuauEngine.Editor.Core.Models;
+using LuauEngine.Editor.Core.ViewModels;
 
 namespace LuauEngine.Editor.Views;
 
 public partial class InspectorPanel : UserControl
 {
+    private MainWindowViewModel? viewModel;
+
     public InspectorPanel()
     {
         InitializeComponent();
         AddHandler(KeyDownEvent, OnPanelKeyDown, RoutingStrategies.Bubble);
     }
 
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        if (viewModel is not null)
+        {
+            viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        }
+
+        viewModel = DataContext as MainWindowViewModel;
+        if (viewModel is not null)
+        {
+            viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        }
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainWindowViewModel.IsAddComponentPickerOpen))
+        {
+            return;
+        }
+
+        if (viewModel?.IsAddComponentPickerOpen == true)
+        {
+            Dispatcher.UIThread.Post(
+                () =>
+                {
+                    InspectorScrollViewer.ScrollToEnd();
+                    AddComponentSearchBox.Focus();
+                },
+                DispatcherPriority.Input);
+        }
+    }
+
     // field boxes write back on lost focus, and Enter commits the same way without leaving the box
     private void OnPanelKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Source == AddComponentSearchBox && viewModel is not null)
+        {
+            if (e.Key == Key.Escape)
+            {
+                viewModel.CloseAddComponentPickerCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key == Key.Enter)
+            {
+                AddableComponentOption? firstAvailable = viewModel.FilteredAddableComponents
+                    .FirstOrDefault(option => option.IsAvailable);
+                if (firstAvailable is not null)
+                {
+                    viewModel.AddComponentCommand.Execute(firstAvailable);
+                }
+
+                e.Handled = true;
+                return;
+            }
+        }
+
         if (e.Key != Key.Enter || e.Source is not TextBox textBox)
         {
             return;

@@ -14,7 +14,7 @@
 
     <!-- Next-Gen Roblox Studio floating panel cards with clean gutters -->
     <Grid Grid.Row="1" ColumnDefinitions="*,6,372" Margin="6,6,6,4">
-      <Grid Grid.Column="0" RowDefinitions="*,6,144">
+      <Grid Grid.Column="0" RowDefinitions="*,6,240">
         <views:ViewportPanel Grid.Row="0" />
         <GridSplitter Grid.Row="1"
                       Height="6"

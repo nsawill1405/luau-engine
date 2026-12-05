@@ -5,5 +5,6 @@ public enum PendingSceneAction
     None,
     NewScene,
     OpenScene,
+    OpenSpecificScene,
     CloseWindow
 }

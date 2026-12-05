@@ -1,9 +1,15 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="using:LuauEngine.Editor.Converters"
              xmlns:models="using:LuauEngine.Editor.Core.Models"
              xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
              x:Class="LuauEngine.Editor.Views.BottomDock"
              x:DataType="vm:MainWindowViewModel">
+  <UserControl.Resources>
+    <converters:AssetEntryBrushConverter x:Key="AssetEntryBrushConverter" />
+    <converters:AssetEntryGeometryConverter x:Key="AssetEntryGeometryConverter" />
+  </UserControl.Resources>
+
   <Border Classes="panel">
     <TabControl Margin="0">
       <TabItem Header="Output">
@@ -34,52 +40,343 @@
       </TabItem>
 
       <TabItem Header="Assets">
-        <DockPanel>
-          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,4,10,4">
-            <TextBox Watermark="Search assets"
-                     Text="{Binding AssetFilter, Mode=TwoWay}"
-                     MinHeight="24"
-                     VerticalAlignment="Center" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">
-              <Button Padding="9,3" MinHeight="24" FontSize="11" Content="Refresh" Command="{Binding RefreshAssetsCommand}" />
-              <Button Classes="primary" Padding="9,3" MinHeight="24" FontSize="11" Content="Import" Command="{Binding ImportAssetCommand}" />
-            </StackPanel>
-          </Grid>
+        <Grid>
+          <!-- Empty state outside a project -->
+          <StackPanel IsVisible="{Binding !HasAssetProject}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Spacing="8"
+                      Margin="20">
+            <TextBlock Classes="muted"
+                       Text="{Binding AssetEmptyStateText}"
+                       HorizontalAlignment="Center" />
+          </StackPanel>
 
-          <TextBlock DockPanel.Dock="Top"
-                     Classes="muted"
-                     Margin="10,4,10,0"
-                     Text="{Binding AssetEmptyStateText}"
-                     IsVisible="{Binding IsAssetEmptyStateVisible}" />
+          <!-- Unity-style two-pane Asset Browser -->
+          <DockPanel IsVisible="{Binding HasAssetProject}">
+            <!-- Top toolbar: navigation, breadcrumbs, create, search, IDE picker, actions -->
+            <Border DockPanel.Dock="Top"
+                    Background="{StaticResource EditorPanelAltBrush}"
+                    BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="8,4">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button x:Name="AssetsCreateButton"
+                          Padding="8,2"
+                          MinHeight="24"
+                          FontSize="11"
+                          Content="+ Create">
+                    <Button.Flyout>
+                      <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuItem Header="Folder" Command="{Binding CreateAssetFolderCommand}" />
+                        <Separator />
+                        <MenuItem Header="Luau Script (.luau)" Command="{Binding CreateNewScriptCommand}" />
+                        <MenuItem Header="Material (.material)" Command="{Binding CreateNewMaterialCommand}" />
+                        <MenuItem Header="Shader (.shader)" Command="{Binding CreateNewShaderCommand}" />
+                        <MenuItem Header="Post Effect (.post)" Command="{Binding CreateNewPostEffectCommand}" />
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
 
-          <ListBox ItemsSource="{Binding FilteredAssets}" Margin="6,0,6,6" DoubleTapped="OnAssetDoubleTapped">
-            <ListBox.ItemTemplate>
-              <DataTemplate DataType="{x:Type models:AssetItem}">
-                <Grid ColumnDefinitions="220,96,*">
-                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Border Width="8"
-                            Height="8"
-                            CornerRadius="2"
-                            Background="#5CA8FF"
-                            VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
-                  </StackPanel>
-                  <Border Grid.Column="1"
-                          Background="{StaticResource EditorPanelAltBrush}"
-                          BorderBrush="{StaticResource EditorBorderSoftBrush}"
-                          BorderThickness="1"
-                          CornerRadius="4"
+                  <Button Classes="ghost"
+                          Padding="6,2"
+                          MinHeight="24"
+                          ToolTip.Tip="Up one folder"
+                          Command="{Binding NavigateUpFolderCommand}">
+                    <Path Width="12" Height="12" Stroke="{StaticResource EditorTextSecondaryBrush}" StrokeThickness="1.5" Fill="Transparent" Data="M6,10 V2 M2.5,5.5 L6,2 L9.5,5.5" />
+                  </Button>
+                </StackPanel>
+
+                <!-- Breadcrumb path bar -->
+                <ItemsControl Grid.Column="1"
+                              ItemsSource="{Binding AssetBreadcrumbs}"
+                              Margin="6,0"
+                              VerticalAlignment="Center">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="2" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:AssetBreadcrumbSegment}">
+                      <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <Button Classes="ghost"
+                                Padding="6,2"
+                                MinHeight="22"
+                                FontSize="11.5"
+                                FontWeight="Medium"
+                                Content="{Binding Name}"
+                                Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).NavigateToFolderCommand}"
+                                CommandParameter="{Binding RelativePath}" />
+                        <TextBlock Classes="muted"
+                                   Text="›"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   IsVisible="{Binding !IsLast}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Search, IDE selector, Reveal, Refresh -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <TextBox x:Name="AssetSearchBox"
+                           Width="168"
+                           Watermark="Search assets"
+                           Text="{Binding AssetFilter, Mode=TwoWay}"
+                           MinHeight="24"
+                           Padding="7,2"
+                           FontSize="11.5"
+                           VerticalAlignment="Center" />
+
+                  <ComboBox x:Name="ExternalEditorSelector"
+                            Classes="field"
+                            Width="116"
+                            MinHeight="24"
+                            FontSize="11"
+                            ToolTip.Tip="External IDE for opening scripts &amp; shaders"
+                            ItemsSource="{Binding AvailableExternalEditors}"
+                            SelectedItem="{Binding SelectedExternalEditor, Mode=TwoWay}" />
+
+                  <Button Classes="ghost"
+                          Padding="7,2"
+                          MinHeight="24"
+                          FontSize="11"
+                          Content="Finder"
+                          ToolTip.Tip="Reveal selected asset or folder in Finder"
+                          Command="{Binding RevealSelectedAssetCommand}" />
+
+                  <Button Padding="8,2"
+                          MinHeight="24"
+                          FontSize="11"
+                          Content="Refresh"
+                          Command="{Binding RefreshAssetsCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Footer bar: selected path + view mode toggle + icon size slider -->
+            <Border DockPanel.Dock="Bottom"
+                    Background="{StaticResource EditorPanelAltBrush}"
+                    BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="10,2"
+                    MinHeight="26">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="muted mono"
+                           Text="{Binding AssetFooterText}"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Slider Width="84"
+                          Minimum="56"
+                          Maximum="120"
+                          Value="{Binding AssetTileSize, Mode=TwoWay}"
+                          IsVisible="{Binding IsAssetGridView}"
+                          VerticalAlignment="Center"
+                          ToolTip.Tip="Icon size" />
+                  <Button Classes="ghost"
+                          Classes.toolActive="{Binding IsAssetGridView}"
                           Padding="6,1"
-                          HorizontalAlignment="Left"
-                          VerticalAlignment="Center">
-                    <TextBlock Classes="muted" Text="{Binding AssetType}" FontSize="10.5" VerticalAlignment="Center" />
-                  </Border>
-                  <TextBlock Grid.Column="2" Classes="muted mono" Text="{Binding Path}" FontSize="11" VerticalAlignment="Center" />
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </DockPanel>
+                          MinHeight="20"
+                          FontSize="10.5"
+                          Content="Grid"
+                          Command="{Binding SetAssetViewModeCommand}"
+                          CommandParameter="Grid" />
+                  <Button Classes="ghost"
+                          Classes.toolActive="{Binding IsAssetListView}"
+                          Padding="6,1"
+                          MinHeight="20"
+                          FontSize="10.5"
+                          Content="List"
+                          Command="{Binding SetAssetViewModeCommand}"
+                          CommandParameter="List" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Two-pane split: left folder tree + right file grid/list -->
+            <Grid ColumnDefinitions="196,4,*">
+              <Border Grid.Column="0"
+                      Background="{StaticResource EditorInputBrush}"
+                      BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                      BorderThickness="0,0,1,0">
+                <TreeView x:Name="AssetFolderTree"
+                          ItemsSource="{Binding AssetFolders}"
+                          SelectedItem="{Binding SelectedAssetFolder, Mode=TwoWay}"
+                          Padding="4">
+                  <TreeView.Styles>
+                    <Style Selector="TreeViewItem" x:DataType="models:AssetFolderNode">
+                      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                      <Setter Property="MinHeight" Value="24" />
+                      <Setter Property="Padding" Value="4,2" />
+                    </Style>
+                  </TreeView.Styles>
+                  <TreeView.ItemTemplate>
+                    <TreeDataTemplate DataType="{x:Type models:AssetFolderNode}" ItemsSource="{Binding Children}">
+                      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Path Width="14"
+                              Height="14"
+                              Stretch="Uniform"
+                              Stroke="#F5B749"
+                              StrokeThickness="1.4"
+                              Fill="#33F5B749"
+                              Data="M2,4.5 C2,3.7 2.7,3 3.5,3 H7.5 L9.5,5 H14.5 C15.3,5 16,5.7 16,6.5 V13.5 C16,14.3 15.3,15 14.5,15 H3.5 C2.7,15 2,14.3 2,13.5 Z"
+                              VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}" FontSize="11.5" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </TreeDataTemplate>
+                  </TreeView.ItemTemplate>
+                </TreeView>
+              </Border>
+
+              <GridSplitter Grid.Column="1"
+                            Width="4"
+                            HorizontalAlignment="Stretch"
+                            Background="Transparent" />
+
+              <Grid Grid.Column="2">
+                <Grid.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Open"
+                              Command="{Binding OpenAssetEntryCommand}"
+                              CommandParameter="{Binding SelectedAssetEntry}" />
+                    <MenuItem Header="Reveal in Finder" Command="{Binding RevealSelectedAssetCommand}" />
+                    <Separator />
+                    <MenuItem Header="New Folder" Command="{Binding CreateAssetFolderCommand}" />
+                    <MenuItem Header="New Luau Script" Command="{Binding CreateNewScriptCommand}" />
+                    <MenuItem Header="New Material" Command="{Binding CreateNewMaterialCommand}" />
+                    <MenuItem Header="New Shader" Command="{Binding CreateNewShaderCommand}" />
+                    <MenuItem Header="New Post Effect" Command="{Binding CreateNewPostEffectCommand}" />
+                    <Separator />
+                    <MenuItem Header="Refresh" Command="{Binding RefreshAssetsCommand}" />
+                  </ContextMenu>
+                </Grid.ContextMenu>
+
+                <!-- Unity-style Icon Grid View -->
+                <ListBox x:Name="AssetGridList"
+                         IsVisible="{Binding IsAssetGridView}"
+                         ItemsSource="{Binding CurrentFolderEntries}"
+                         SelectedItem="{Binding SelectedAssetEntry, Mode=TwoWay}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         Padding="6">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                      <Setter Property="Padding" Value="4,6" />
+                      <Setter Property="Margin" Value="3" />
+                      <Setter Property="CornerRadius" Value="7" />
+                      <Setter Property="VerticalContentAlignment" Value="Top" />
+                      <Setter Property="HorizontalContentAlignment" Value="Center" />
+                    </Style>
+                  </ListBox.Styles>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:AssetBrowserEntry}">
+                      <StackPanel Width="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).AssetTileSize}"
+                                  Spacing="4"
+                                  ToolTip.Tip="{Binding RelativePath}">
+                        <Border Height="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).AssetTileIconBoxHeight}"
+                                Background="{StaticResource EditorInputBrush}"
+                                BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                          <Grid>
+                            <Path Width="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).AssetTileIconSize}"
+                                  Height="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).AssetTileIconSize}"
+                                  Stretch="Uniform"
+                                  Stroke="{Binding Kind, Converter={StaticResource AssetEntryBrushConverter}}"
+                                  StrokeThickness="1.5"
+                                  Fill="Transparent"
+                                  Data="{Binding Kind, Converter={StaticResource AssetEntryGeometryConverter}}"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                            <Border HorizontalAlignment="Right"
+                                    VerticalAlignment="Bottom"
+                                    Margin="4"
+                                    Padding="4,1"
+                                    CornerRadius="3"
+                                    Background="{StaticResource EditorPanelAltBrush}"
+                                    BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                                    BorderThickness="1">
+                              <TextBlock Text="{Binding BadgeText}"
+                                         FontSize="8.5"
+                                         FontWeight="SemiBold"
+                                         Foreground="{Binding Kind, Converter={StaticResource AssetEntryBrushConverter}}" />
+                            </Border>
+                          </Grid>
+                        </Border>
+                        <TextBlock Text="{Binding DisplayName}"
+                                   FontSize="11"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxLines="2"
+                                   TextTrimming="CharacterEllipsis"
+                                   HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Detailed List View -->
+                <ListBox x:Name="AssetDetailList"
+                         IsVisible="{Binding IsAssetListView}"
+                         ItemsSource="{Binding CurrentFolderEntries}"
+                         SelectedItem="{Binding SelectedAssetEntry, Mode=TwoWay}"
+                         Padding="4">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:AssetBrowserEntry}">
+                      <Grid ColumnDefinitions="220,96,72,*">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <Path Width="15"
+                                Height="15"
+                                Stretch="Uniform"
+                                Stroke="{Binding Kind, Converter={StaticResource AssetEntryBrushConverter}}"
+                                StrokeThickness="1.5"
+                                Fill="Transparent"
+                                Data="{Binding Kind, Converter={StaticResource AssetEntryGeometryConverter}}"
+                                VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding DisplayName}"
+                                     FontSize="12"
+                                     FontWeight="Medium"
+                                     TextTrimming="CharacterEllipsis"
+                                     VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Border Grid.Column="1"
+                                Background="{StaticResource EditorPanelAltBrush}"
+                                BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,1"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center">
+                          <TextBlock Classes="muted" Text="{Binding KindLabel}" FontSize="10.5" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Grid.Column="2"
+                                   Classes="muted mono"
+                                   Text="{Binding DetailText}"
+                                   FontSize="10.5"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3"
+                                   Classes="muted mono"
+                                   Text="{Binding RelativePath}"
+                                   FontSize="11"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Grid>
+          </DockPanel>
+        </Grid>
       </TabItem>
     </TabControl>
   </Border>

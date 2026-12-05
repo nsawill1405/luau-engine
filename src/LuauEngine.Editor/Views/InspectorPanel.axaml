@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="using:LuauEngine.Editor.Converters"
+             xmlns:models="using:LuauEngine.Editor.Core.Models"
              xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
              x:Class="LuauEngine.Editor.Views.InspectorPanel"
              x:DataType="vm:MainWindowViewModel">
@@ -12,6 +13,7 @@
       <converters:SceneNodeKindBrushConverter x:Key="SceneNodeKindBrushConverter" />
       <converters:SceneNodeKindGeometryConverter x:Key="SceneNodeKindGeometryConverter" />
       <converters:SceneComponentBrushConverter x:Key="SceneComponentBrushConverter" />
+      <converters:ComponentCategoryBrushConverter x:Key="ComponentCategoryBrushConverter" />
     </ResourceDictionary>
   </UserControl.Resources>
 
@@ -33,7 +35,7 @@
           </Grid>
         </Border>
 
-        <ScrollViewer>
+        <ScrollViewer x:Name="InspectorScrollViewer">
           <StackPanel>
             <!-- Object Identity Row (Name box stays TextBox[0] for UI test contract) -->
             <Border Padding="10,9">
@@ -131,80 +133,173 @@
                           Padding="6,1"
                           MinHeight="20"
                           FontSize="10.5"
-                          Content="+ Post"
-                          Command="{Binding AddPostProcessingComponentCommand}" />
+                          Content="+ Script"
+                          Command="{Binding AddScriptComponentCommand}" />
                   <Button Classes="ghost"
                           Padding="6,1"
                           MinHeight="20"
                           FontSize="10.5"
-                          Content="+ Script"
-                          Command="{Binding AddScriptComponentCommand}" />
+                          Content="+ Component"
+                          Command="{Binding ToggleAddComponentPickerCommand}" />
                 </StackPanel>
               </Grid>
             </Border>
 
             <Border Padding="8,7,8,9">
-              <ItemsControl ItemsSource="{Binding SelectedComponents}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate DataType="{x:Type vm:ComponentEditorViewModel}">
-                    <Border Background="{StaticResource EditorInputBrush}"
-                            BorderBrush="{StaticResource EditorBorderSoftBrush}"
-                            BorderThickness="1"
-                            CornerRadius="6"
-                            Margin="0,3"
-                            ClipToBounds="True">
-                      <Grid ColumnDefinitions="3,*">
-                        <Border Background="{Binding Component, Converter={StaticResource SceneComponentBrushConverter}}" />
-                        <StackPanel Grid.Column="1">
-                          <Border Background="{StaticResource EditorPanelAltBrush}"
-                                  BorderBrush="{StaticResource EditorBorderSoftBrush}"
-                                  BorderThickness="0,0,0,1">
-                            <Grid ColumnDefinitions="*,Auto,Auto">
-                              <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,5" />
-                              <TextBlock Grid.Column="1"
-                                         Classes="muted"
-                                         Text="{Binding Category}"
-                                         FontSize="10.5"
-                                         VerticalAlignment="Center"
-                                         Margin="0,5,8,5" />
-                              <Button Grid.Column="2"
-                                      Classes="ghost removeComponent"
-                                      Content="×"
-                                      ToolTip.Tip="Remove component"
-                                      IsVisible="{Binding CanRemove}"
-                                      Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).RemoveComponentCommand}"
-                                      CommandParameter="{Binding Component}" />
-                            </Grid>
-                          </Border>
-                          <ItemsControl ItemsSource="{Binding Fields}"
-                                        IsVisible="{Binding HasFields}"
-                                        Margin="9,5,9,8">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate DataType="{x:Type vm:ComponentFieldViewModel}">
-                                <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto" Margin="0,3">
-                                  <TextBlock Classes="muted"
-                                             Text="{Binding Label}"
-                                             VerticalAlignment="Center"
-                                             FontSize="11.5"
-                                             TextTrimming="CharacterEllipsis" />
-                                  <ContentControl Grid.Column="1"
-                                                  Content="{Binding}"
-                                                  ContentTemplate="{StaticResource ComponentFieldEditor}" />
-                                  <ContentControl Grid.Row="1"
-                                                  Grid.ColumnSpan="2"
-                                                  Content="{Binding MaskEditor}"
-                                                  ContentTemplate="{StaticResource LayerMaskPanel}"
-                                                  IsVisible="{Binding MaskEditor.IsExpanded, FallbackValue=False}" />
+              <StackPanel Spacing="6">
+                <ItemsControl ItemsSource="{Binding SelectedComponents}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ComponentEditorViewModel}">
+                      <Border Background="{StaticResource EditorInputBrush}"
+                              BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                              BorderThickness="1"
+                              CornerRadius="6"
+                              Margin="0,3"
+                              ClipToBounds="True">
+                        <Grid ColumnDefinitions="3,*">
+                          <Border Background="{Binding Component, Converter={StaticResource SceneComponentBrushConverter}}" />
+                          <StackPanel Grid.Column="1">
+                            <Border Background="{StaticResource EditorPanelAltBrush}"
+                                    BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                                    BorderThickness="0,0,0,1">
+                              <Grid ColumnDefinitions="*,Auto,Auto">
+                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,5" />
+                                <TextBlock Grid.Column="1"
+                                           Classes="muted"
+                                           Text="{Binding Category}"
+                                           FontSize="10.5"
+                                           VerticalAlignment="Center"
+                                           Margin="0,5,8,5" />
+                                <Button Grid.Column="2"
+                                        Classes="ghost removeComponent"
+                                        Content="×"
+                                        ToolTip.Tip="Remove component"
+                                        IsVisible="{Binding CanRemove}"
+                                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).RemoveComponentCommand}"
+                                        CommandParameter="{Binding Component}" />
+                              </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Fields}"
+                                          IsVisible="{Binding HasFields}"
+                                          Margin="9,5,9,8">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ComponentFieldViewModel}">
+                                  <Grid ColumnDefinitions="112,*" RowDefinitions="Auto,Auto" Margin="0,3">
+                                    <TextBlock Classes="muted"
+                                               Text="{Binding Label}"
+                                               VerticalAlignment="Center"
+                                               FontSize="11.5"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <ContentControl Grid.Column="1"
+                                                    Content="{Binding}"
+                                                    ContentTemplate="{StaticResource ComponentFieldEditor}" />
+                                    <ContentControl Grid.Row="1"
+                                                    Grid.ColumnSpan="2"
+                                                    Content="{Binding MaskEditor}"
+                                                    ContentTemplate="{StaticResource LayerMaskPanel}"
+                                                    IsVisible="{Binding MaskEditor.IsExpanded, FallbackValue=False}" />
+                                  </Grid>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Unity-style Add Component button and searchable picker -->
+                <Button x:Name="AddComponentButton"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Padding="12,6"
+                        MinHeight="30"
+                        FontWeight="SemiBold"
+                        IsVisible="{Binding !SelectedNode.IsSceneRoot}"
+                        Command="{Binding ToggleAddComponentPickerCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                    <Path Width="12" Height="12" Stroke="{StaticResource EditorTextBrush}" StrokeThickness="1.7" Data="M6,1.5 V10.5 M1.5,6 H10.5" VerticalAlignment="Center" />
+                    <TextBlock Text="Add Component" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+
+                <Border x:Name="AddComponentPickerCard"
+                        IsVisible="{Binding IsAddComponentPickerOpen}"
+                        Background="{StaticResource EditorInputBrush}"
+                        BorderBrush="{StaticResource EditorBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        Padding="8">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="Add Component" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Button Grid.Column="1"
+                              Classes="ghost"
+                              Padding="6,1"
+                              MinHeight="20"
+                              Content="×"
+                              ToolTip.Tip="Close"
+                              Command="{Binding CloseAddComponentPickerCommand}" />
+                    </Grid>
+
+                    <TextBox x:Name="AddComponentSearchBox"
+                             Watermark="Search components (Mesh, Rigidbody, Light...)"
+                             Text="{Binding AddComponentFilter, Mode=TwoWay}"
+                             MinHeight="26" />
+
+                    <ScrollViewer MaxHeight="240">
+                      <ItemsControl ItemsSource="{Binding FilteredAddableComponents}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="{x:Type models:AddableComponentOption}">
+                            <Button HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Background="{StaticResource EditorPanelBrush}"
+                                    BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="5"
+                                    Padding="0"
+                                    Margin="0,2"
+                                    MinHeight="38"
+                                    IsEnabled="{Binding IsAvailable}"
+                                    Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).AddComponentCommand}"
+                                    CommandParameter="{Binding}">
+                              <Grid ColumnDefinitions="3,*">
+                                <Border Background="{Binding Category, Converter={StaticResource ComponentCategoryBrushConverter}}" CornerRadius="4,0,0,4" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="8,5">
+                                  <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                    <Border Background="{StaticResource EditorPanelAltBrush}"
+                                            BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="5,1">
+                                      <TextBlock Classes="muted" Text="{Binding Category}" FontSize="10" />
+                                    </Border>
+                                    <Border IsVisible="{Binding HasStatusText}"
+                                            Background="#2A3242"
+                                            CornerRadius="4"
+                                            Padding="5,1">
+                                      <TextBlock Text="{Binding StatusText}" FontSize="10" Foreground="{StaticResource EditorWarningBrush}" />
+                                    </Border>
+                                  </StackPanel>
+                                  <TextBlock Grid.Row="1"
+                                             Grid.ColumnSpan="2"
+                                             Classes="muted"
+                                             Text="{Binding Description}"
+                                             FontSize="10.5"
+                                             TextTrimming="CharacterEllipsis"
+                                             Margin="0,2,0,0" />
                                 </Grid>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                        </StackPanel>
-                      </Grid>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+                              </Grid>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
             </Border>
 
             <!-- Replication Section -->
