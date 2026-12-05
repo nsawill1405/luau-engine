@@ -13,7 +13,7 @@ tags:
 
 `TransformReplicationHost` and `TransformReplicationClient` add the first replication spike above the transport. The host assigns distinct network entity IDs to instantiated entities that opt in with `NetworkReplicationComponent`, binds those IDs to scene object IDs, and broadcasts compact float transform snapshots. The client uses the explicit binding to update matching local entities. Network entity IDs are therefore neither transport peer IDs nor scene object IDs.
 
-Snapshot delivery currently uses reliable ordered messages for simplicity. It must move to a sequenced unreliable channel before real gameplay. Input commands, ownership, interpolation, prediction, dynamic spawn/destruction replication, bandwidth control, and snapshot rates remain missing.
+Input commands, ownership, interpolation, prediction, dynamic spawn/destruction replication, bandwidth control, and snapshot rates remain missing.
 
 ## Links
 
