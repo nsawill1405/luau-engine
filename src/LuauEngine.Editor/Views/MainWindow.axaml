@@ -27,7 +27,7 @@
                     HorizontalAlignment="Stretch"
                     Background="{StaticResource EditorBackgroundBrush}" />
 
-      <Grid Grid.Column="2" RowDefinitions="285,4,*">
+      <Grid Grid.Column="2" RowDefinitions="335,4,*">
         <views:HierarchyPanel Grid.Row="0" />
         <GridSplitter Grid.Row="1"
                       Height="4"
@@ -49,7 +49,7 @@
               Background="{StaticResource EditorPanelBrush}"
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
-              CornerRadius="2"
+              CornerRadius="4"
               Padding="16">
         <StackPanel Spacing="13">
           <TextBlock Text="Start a new scene?" FontSize="16" FontWeight="SemiBold" />
@@ -58,7 +58,7 @@
                      TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
             <Button Content="Cancel" Command="{Binding CancelNewSceneCommand}" />
-            <Button Classes="primary" Content="Discard and create" Command="{Binding ConfirmNewSceneCommand}" />
+            <Button Classes="danger" Content="Discard and create" Command="{Binding ConfirmNewSceneCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>

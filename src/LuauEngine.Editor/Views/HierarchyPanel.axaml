@@ -7,6 +7,7 @@
              x:DataType="vm:MainWindowViewModel">
   <UserControl.Resources>
     <converters:SceneNodeKindBrushConverter x:Key="SceneNodeKindBrushConverter" />
+    <converters:PeerColorConverter x:Key="PeerColorConverter" />
   </UserControl.Resources>
 
   <Border Classes="panel">
@@ -17,7 +18,7 @@
           <TextBlock Grid.Column="1"
                      Classes="muted"
                      Text="{Binding EntityCountText}"
-                     FontSize="10"
+                     FontSize="11"
                      VerticalAlignment="Center" />
         </Grid>
       </Border>
@@ -36,7 +37,7 @@
               Padding="6,5">
         <Grid RowDefinitions="Auto,Auto">
           <WrapPanel>
-            <Button Classes="primary" Content="+ Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
+            <Button Content="+ Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
             <Button Content="+ Mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
             <Button Content="+ Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
           </WrapPanel>
@@ -57,18 +58,30 @@
         </TreeView.Styles>
         <TreeView.ItemTemplate>
           <TreeDataTemplate DataType="{x:Type models:SceneNode}" ItemsSource="{Binding Children}">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-              <Border Width="7"
-                      Height="7"
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+              <Border Width="8"
+                      Height="8"
                       Background="{Binding Kind, Converter={StaticResource SceneNodeKindBrushConverter}}"
-                      CornerRadius="1"
+                      CornerRadius="2"
                       Margin="0,0,7,0"
                       VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="11" />
-              <TextBlock Grid.Column="2"
+              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12" />
+              <Border Grid.Column="2"
+                      IsVisible="{Binding HasOwner}"
+                      Background="{Binding OwnerPeerId, Converter={StaticResource PeerColorConverter}}"
+                      CornerRadius="7"
+                      Padding="5,1"
+                      Margin="6,0,0,0"
+                      VerticalAlignment="Center">
+                <TextBlock Text="{Binding OwnerBadgeText}"
+                           Foreground="#101418"
+                           FontSize="11"
+                           FontWeight="SemiBold" />
+              </Border>
+              <TextBlock Grid.Column="3"
                          Classes="muted"
                          Text="{Binding KindText}"
-                         FontSize="10"
+                         FontSize="11"
                          Margin="8,0,0,0"
                          VerticalAlignment="Center" />
             </Grid>

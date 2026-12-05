@@ -71,9 +71,9 @@ public sealed class VeldridOffscreenRenderer : IOffscreenRenderer
         ThrowIfDisposed();
 
         var clampedIntensity = Math.Clamp(intensity, 0.0, 1.0);
-        var red = 30 + (clampedIntensity * 22.0);
-        var green = 31 + (clampedIntensity * 9.0);
-        var blue = 32 + (clampedIntensity * 3.0);
+        var red = 24 + (clampedIntensity * 8.0);
+        var green = 28 + (clampedIntensity * 12.0);
+        var blue = 34 + (clampedIntensity * 18.0);
 
         _commands.Begin();
         _commands.SetFramebuffer(_framebuffer);

@@ -11,7 +11,7 @@ internal static class VeldridValidation
             using var renderer = new VeldridOffscreenRenderer(16, 16);
             var frame = renderer.Render(1.0);
             var firstPixel = frame.RgbaPixels.Take(4).ToArray();
-            var passed = firstPixel[0] >= 51 && firstPixel[3] == byte.MaxValue;
+            var passed = firstPixel[2] >= 51 && firstPixel[3] == byte.MaxValue;
             var details =
                 $"{renderer.BackendName}, first pixel {firstPixel[0]},{firstPixel[1]},{firstPixel[2]},{firstPixel[3]}";
             return passed

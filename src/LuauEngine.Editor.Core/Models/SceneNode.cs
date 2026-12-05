@@ -8,6 +8,12 @@ public partial class SceneNode : ObservableObject
     [ObservableProperty]
     private string name;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OwnerText))]
+    [NotifyPropertyChangedFor(nameof(OwnerBadgeText))]
+    [NotifyPropertyChangedFor(nameof(HasOwner))]
+    private int? ownerPeerId;
+
     public SceneNode(string name, SceneNodeKind kind)
     {
         Id = Guid.NewGuid();
@@ -32,6 +38,12 @@ public partial class SceneNode : ObservableObject
     public ObservableCollection<SceneComponent> Components { get; }
 
     public bool IsSceneRoot => Kind == SceneNodeKind.SceneRoot;
+
+    public string OwnerText => OwnerPeerId.HasValue ? $"Player {OwnerPeerId.Value}" : "Unassigned";
+
+    public string OwnerBadgeText => OwnerPeerId.HasValue ? $"P{OwnerPeerId.Value}" : string.Empty;
+
+    public bool HasOwner => OwnerPeerId.HasValue;
 
     public string KindText => Kind switch
     {
