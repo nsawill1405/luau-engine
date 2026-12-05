@@ -2,7 +2,7 @@
 
 #include <luacode.h>
 
-#include <chrono>
+#include <ctime>
 #include <string>
 
 namespace
@@ -10,6 +10,13 @@ namespace
 std::mutex g_call_frames_mutex;
 std::unordered_map<lua_State*, std::vector<LuauBridgeCallFrame>> g_call_frames;
 thread_local std::string g_trampoline_error;
+
+std::int64_t thread_cpu_ns()
+{
+    timespec now{};
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &now);
+    return static_cast<std::int64_t>(now.tv_sec) * 1000000000LL + now.tv_nsec;
+}
 
 LuauBridgeVm* vm_from_state(lua_State* state)
 {
@@ -25,7 +32,7 @@ void interrupt_callback(lua_State* state, int gc)
         return;
     }
 
-    if (std::chrono::steady_clock::now() < vm->call_deadline)
+    if (thread_cpu_ns() < vm->call_deadline_cpu_ns)
     {
         return;
     }
@@ -99,7 +106,8 @@ std::string pop_call_frame(lua_State* state)
 
 void begin_call_budget(LuauBridgeVm* vm)
 {
-    vm->call_deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(vm->call_budget_ms);
+    const std::int64_t budget_ns = static_cast<std::int64_t>(vm->call_budget_ms) * 1000000LL;
+    vm->call_deadline_cpu_ns = thread_cpu_ns() + budget_ns;
     vm->call_deadline_active = true;
 }
 
@@ -181,7 +189,7 @@ LUAU_BRIDGE_API void* luau_bridge_vm_create(LuauBridgeHostCallback host_callback
         false,
         20,
         false,
-        std::chrono::steady_clock::time_point{}};
+        0};
     luaL_openlibs(state);
     lua_callbacks(state)->userdata = vm;
     lua_callbacks(state)->interrupt = interrupt_callback;
