@@ -9,30 +9,31 @@
         MinWidth="1120"
         MinHeight="700"
         Title="{Binding WindowTitle}">
-  <Grid RowDefinitions="Auto,*,Auto">
+  <Grid RowDefinitions="Auto,*,Auto" Background="{StaticResource EditorBackgroundBrush}">
     <views:EditorMenuBar Grid.Row="0" />
 
-    <Grid Grid.Row="1" ColumnDefinitions="*,4,392">
-      <Grid Grid.Column="0" RowDefinitions="*,4,116">
+    <!-- Next-Gen Roblox Studio floating panel cards with clean gutters -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,6,372" Margin="6,6,6,4">
+      <Grid Grid.Column="0" RowDefinitions="*,6,144">
         <views:ViewportPanel Grid.Row="0" />
         <GridSplitter Grid.Row="1"
-                      Height="4"
+                      Height="6"
                       HorizontalAlignment="Stretch"
-                      Background="{StaticResource EditorBackgroundBrush}" />
+                      Background="Transparent" />
         <views:BottomDock Grid.Row="2" />
       </Grid>
 
       <GridSplitter Grid.Column="1"
-                    Width="4"
+                    Width="6"
                     HorizontalAlignment="Stretch"
-                    Background="{StaticResource EditorBackgroundBrush}" />
+                    Background="Transparent" />
 
-      <Grid Grid.Column="2" RowDefinitions="335,4,*">
+      <Grid Grid.Column="2" RowDefinitions="320,6,*">
         <views:HierarchyPanel Grid.Row="0" IsEnabled="{Binding CanEditScene}" />
         <GridSplitter Grid.Row="1"
-                      Height="4"
+                      Height="6"
                       HorizontalAlignment="Stretch"
-                      Background="{StaticResource EditorBackgroundBrush}" />
+                      Background="Transparent" />
         <views:InspectorPanel Grid.Row="2" IsEnabled="{Binding CanEditScene}" />
       </Grid>
     </Grid>
@@ -42,17 +43,17 @@
     <Border Grid.Row="0"
             Grid.RowSpan="3"
             IsVisible="{Binding JoinDialogOpen}"
-            Background="#B3000000">
+            Background="#B80D0E12">
       <Border Width="420"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
               Background="{StaticResource EditorPanelBrush}"
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
-              CornerRadius="4"
+              CornerRadius="10"
               Padding="20">
         <StackPanel Spacing="12">
-          <TextBlock Text="Join a hosted session" FontSize="16" FontWeight="SemiBold" />
+          <TextBlock Text="Join a hosted session" FontSize="15" FontWeight="SemiBold" />
           <StackPanel Spacing="4">
             <TextBlock Classes="muted" Text="Address" />
             <TextBox x:Name="JoinAddressBox" Text="{Binding JoinAddress}" />
@@ -65,7 +66,7 @@
             <TextBlock Classes="muted" Text="Join code" />
             <TextBox x:Name="JoinCodeBox" Text="{Binding JoinCodeText}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
             <Button Content="Cancel" Command="{Binding CancelJoinCommand}" />
             <Button Classes="run" Content="Join" Command="{Binding ConfirmJoinCommand}" />
           </StackPanel>
@@ -76,22 +77,22 @@
     <Border Grid.Row="0"
             Grid.RowSpan="3"
             IsVisible="{Binding SteamJoinDialogOpen}"
-            Background="#B3000000">
+            Background="#B80D0E12">
       <Border Width="420"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
               Background="{StaticResource EditorPanelBrush}"
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
-              CornerRadius="4"
+              CornerRadius="10"
               Padding="20">
         <StackPanel Spacing="12">
-          <TextBlock Text="Join a Steam lobby" FontSize="16" FontWeight="SemiBold" />
+          <TextBlock Text="Join a Steam lobby" FontSize="15" FontWeight="SemiBold" />
           <StackPanel Spacing="4">
             <TextBlock Classes="muted" Text="Lobby id" />
             <TextBox x:Name="SteamLobbyIdBox" Text="{Binding SteamJoinLobbyText}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
             <Button Content="Cancel" Command="{Binding CancelSteamJoinCommand}" />
             <Button Classes="run" Content="Join" Command="{Binding ConfirmSteamJoinCommand}" />
           </StackPanel>
@@ -102,21 +103,21 @@
     <Border Grid.Row="0"
             Grid.RowSpan="3"
             IsVisible="{Binding IsDiscardConfirmationVisible}"
-            Background="#B3000000">
+            Background="#B80D0E12">
       <Border Width="420"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
               Background="{StaticResource EditorPanelBrush}"
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
-              CornerRadius="4"
+              CornerRadius="10"
               Padding="20">
         <StackPanel Spacing="12">
-          <TextBlock Text="Discard unsaved changes?" FontSize="16" FontWeight="SemiBold" />
+          <TextBlock Text="Discard unsaved changes?" FontSize="15" FontWeight="SemiBold" />
           <TextBlock Classes="muted"
                      Text="The current scene has unsaved changes. They will be lost."
                      TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
             <Button Content="Cancel" Command="{Binding CancelDiscardCommand}" />
             <Button Classes="danger" Content="{Binding DiscardButtonText}" Command="{Binding ConfirmDiscardCommand}" />
           </StackPanel>

@@ -3,94 +3,413 @@
              xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
              x:Class="LuauEngine.Editor.Views.EditorMenuBar"
              x:DataType="vm:MainWindowViewModel">
-  <Border Background="{StaticResource EditorBackgroundBrush}"
-          BorderBrush="{StaticResource EditorBorderSoftBrush}"
-          BorderThickness="0,0,0,1"
-          Height="31">
-    <Grid ColumnDefinitions="Auto,*,Auto">
-      <Menu VerticalAlignment="Center">
-        <MenuItem Header="File">
-          <MenuItem x:Name="NewSceneItem" Header="New Scene" HotKey="Ctrl+N" Command="{Binding NewSceneCommand}" />
-          <MenuItem x:Name="OpenSceneItem" Header="Open Scene" HotKey="Ctrl+O" Command="{Binding OpenSceneCommand}" />
-          <MenuItem x:Name="SaveSceneItem" Header="Save Scene" HotKey="Ctrl+S" Command="{Binding SaveSceneCommand}" />
-          <MenuItem x:Name="SaveSceneAsItem" Header="Save Scene As" Command="{Binding SaveSceneAsCommand}" />
-          <Separator />
-          <MenuItem Header="Import Asset" Command="{Binding ImportAssetCommand}" />
-        </MenuItem>
-        <MenuItem Header="Edit">
-          <MenuItem x:Name="UndoItem" Header="{Binding UndoMenuText}" HotKey="Ctrl+Z" Command="{Binding UndoCommand}" />
-          <MenuItem x:Name="RedoItem" Header="{Binding RedoMenuText}" HotKey="Ctrl+Y" Command="{Binding RedoCommand}" />
-          <Separator />
-          <MenuItem x:Name="DuplicateItem" Header="Duplicate Selection" HotKey="Ctrl+D" Command="{Binding DuplicateSelectionCommand}" />
-          <MenuItem x:Name="DeleteItem" Header="Delete Selection" HotKey="Delete" Command="{Binding DeleteSelectionCommand}" />
-          <MenuItem x:Name="UnparentItem" Header="Unparent Selection" Command="{Binding UnparentSelectionCommand}" />
-          <MenuItem x:Name="MoveUpItem" Header="Move Up" Command="{Binding MoveSelectionUpCommand}" />
-          <MenuItem x:Name="MoveDownItem" Header="Move Down" Command="{Binding MoveSelectionDownCommand}" />
-        </MenuItem>
-        <MenuItem Header="Scene">
-          <MenuItem Header="Add Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
-          <MenuItem Header="Add Camera" Command="{Binding AddNodeCommand}" CommandParameter="Camera" />
-          <MenuItem Header="Add Mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
-          <MenuItem Header="Add Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
-          <MenuItem Header="Add Directional Light" Command="{Binding AddNodeCommand}" CommandParameter="DirectionalLight" />
-        </MenuItem>
-        <MenuItem Header="Network">
-          <MenuItem x:Name="HostItem" Header="Host" Command="{Binding HostPlayCommand}" />
-          <MenuItem x:Name="JoinItem" Header="Join…" Command="{Binding OpenJoinDialogCommand}" />
-          <Separator />
-          <MenuItem x:Name="HostOnSteamItem"
-                    Header="Host on Steam"
-                    Command="{Binding HostOnSteamCommand}"
-                    ToolTip.Tip="{Binding SteamStatusText}"
-                    ToolTip.ShowOnDisabled="True" />
-          <MenuItem x:Name="InviteSteamFriendsItem"
-                    Header="Invite Friends…"
-                    Command="{Binding InviteSteamFriendsCommand}"
-                    ToolTip.Tip="{Binding SteamStatusText}"
-                    ToolTip.ShowOnDisabled="True" />
-          <MenuItem x:Name="JoinSteamLobbyItem"
-                    Header="Join Steam Lobby…"
-                    Command="{Binding OpenSteamJoinDialogCommand}"
-                    ToolTip.Tip="{Binding SteamStatusText}"
-                    ToolTip.ShowOnDisabled="True" />
-        </MenuItem>
-        <MenuItem Header="Window" />
-        <MenuItem Header="Help" />
-      </Menu>
+  <StackPanel>
+    <!-- Roblox Studio Next-Gen Mezzanine: upper-left play/menu, centered tabs, right quick actions -->
+    <Border Background="{StaticResource StudioMezzanineBrush}"
+            BorderBrush="{StaticResource EditorBorderSoftBrush}"
+            BorderThickness="0,0,0,1"
+            Height="40"
+            Padding="8,0">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Menu VerticalAlignment="Center">
+            <MenuItem Header="File">
+              <MenuItem x:Name="NewSceneItem" Header="New Scene" HotKey="Ctrl+N" Command="{Binding NewSceneCommand}" />
+              <MenuItem x:Name="OpenSceneItem" Header="Open Scene" HotKey="Ctrl+O" Command="{Binding OpenSceneCommand}" />
+              <MenuItem x:Name="SaveSceneItem" Header="Save Scene" HotKey="Ctrl+S" Command="{Binding SaveSceneCommand}" />
+              <MenuItem x:Name="SaveSceneAsItem" Header="Save Scene As" Command="{Binding SaveSceneAsCommand}" />
+              <Separator />
+              <MenuItem Header="Import Asset" Command="{Binding ImportAssetCommand}" />
+            </MenuItem>
+            <MenuItem Header="Edit">
+              <MenuItem x:Name="UndoItem" Header="{Binding UndoMenuText}" HotKey="Ctrl+Z" Command="{Binding UndoCommand}" />
+              <MenuItem x:Name="RedoItem" Header="{Binding RedoMenuText}" HotKey="Ctrl+Y" Command="{Binding RedoCommand}" />
+              <Separator />
+              <MenuItem x:Name="DuplicateItem" Header="Duplicate Selection" HotKey="Ctrl+D" Command="{Binding DuplicateSelectionCommand}" />
+              <MenuItem x:Name="DeleteItem" Header="Delete Selection" HotKey="Delete" Command="{Binding DeleteSelectionCommand}" />
+              <MenuItem x:Name="UnparentItem" Header="Unparent Selection" Command="{Binding UnparentSelectionCommand}" />
+              <MenuItem x:Name="MoveUpItem" Header="Move Up" Command="{Binding MoveSelectionUpCommand}" />
+              <MenuItem x:Name="MoveDownItem" Header="Move Down" Command="{Binding MoveSelectionDownCommand}" />
+            </MenuItem>
+            <MenuItem Header="Scene">
+              <MenuItem Header="Add Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
+              <MenuItem Header="Add Camera" Command="{Binding AddNodeCommand}" CommandParameter="Camera" />
+              <MenuItem Header="Add Mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
+              <MenuItem Header="Add Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
+              <MenuItem Header="Add Directional Light" Command="{Binding AddNodeCommand}" CommandParameter="DirectionalLight" />
+            </MenuItem>
+            <MenuItem Header="Network">
+              <MenuItem x:Name="HostItem" Header="Host" Command="{Binding HostPlayCommand}" />
+              <MenuItem x:Name="JoinItem" Header="Join…" Command="{Binding OpenJoinDialogCommand}" />
+              <Separator />
+              <MenuItem x:Name="HostOnSteamItem"
+                        Header="Host on Steam"
+                        Command="{Binding HostOnSteamCommand}"
+                        ToolTip.Tip="{Binding SteamStatusText}"
+                        ToolTip.ShowOnDisabled="True" />
+              <MenuItem x:Name="InviteSteamFriendsItem"
+                        Header="Invite Friends…"
+                        Command="{Binding InviteSteamFriendsCommand}"
+                        ToolTip.Tip="{Binding SteamStatusText}"
+                        ToolTip.ShowOnDisabled="True" />
+              <MenuItem x:Name="JoinSteamLobbyItem"
+                        Header="Join Steam Lobby…"
+                        Command="{Binding OpenSteamJoinDialogCommand}"
+                        ToolTip.Tip="{Binding SteamStatusText}"
+                        ToolTip.ShowOnDisabled="True" />
+            </MenuItem>
+          </Menu>
 
-      <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
-        <Border BorderBrush="{StaticResource EditorAccentBrush}" BorderThickness="0,0,0,2">
-          <TextBlock Classes="workspaceTab activeWorkspace" Text="Layout" />
-        </Border>
-        <TextBlock Classes="workspaceTab" Text="Modeling" />
-        <TextBlock Classes="workspaceTab" Text="Scripting" />
-        <TextBlock Classes="workspaceTab" Text="Animation" />
-        <TextBlock Classes="workspaceTab" Text="Network" />
-        <TextBlock Classes="workspaceTab" Text="+" />
-      </StackPanel>
+          <Border Width="1" Height="18" Background="{StaticResource EditorBorderBrush}" VerticalAlignment="Center" />
 
-      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="0,0,7,0">
-        <Button Classes="run"
-                Content="{Binding PlayButtonText}"
-                Command="{Binding TogglePlayCommand}"
-                MinWidth="54" />
-        <Button Classes="ghost"
-                x:Name="HostButton"
-                Content="{Binding HostButtonText}"
-                Command="{Binding HostPlayCommand}"
-                MinWidth="54" />
-        <Button Classes="ghost"
-                x:Name="JoinButton"
-                Content="Join…"
-                Click="JoinButton_Click"
-                MinWidth="54" />
-        <Button Classes="ghost"
-                Content="{Binding PauseButtonText}"
-                Command="{Binding TogglePauseCommand}"
-                IsEnabled="{Binding CanPause}"
-                MinWidth="54" />
-        <TextBlock Classes="muted" Text="Scene | View Layer" VerticalAlignment="Center" Margin="8,0,0,0" />
-      </StackPanel>
-    </Grid>
-  </Border>
+          <Border Background="{StaticResource EditorInputBrush}"
+                  BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                  BorderThickness="1"
+                  CornerRadius="7"
+                  Padding="3,2">
+            <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+              <Button Classes="run"
+                      Classes.playing="{Binding IsPlaying}"
+                      Command="{Binding TogglePlayCommand}"
+                      Padding="10,3"
+                      MinHeight="24"
+                      CornerRadius="5"
+                      ToolTip.Tip="Play or stop the scene">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Path Width="10" Height="10" Fill="#FFFFFF" Data="M2,1.2 L9,5 L2,8.8 Z" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding PlayButtonText}" Foreground="#FFFFFF" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="iconTool"
+                      Width="26"
+                      Height="24"
+                      MinHeight="24"
+                      Command="{Binding TogglePauseCommand}"
+                      IsEnabled="{Binding CanPause}"
+                      ToolTip.Tip="{Binding PauseButtonText}">
+                <Path Width="11" Height="11" Fill="{StaticResource EditorTextSecondaryBrush}" StrokeThickness="0" Data="M2,1.5 H4.6 V9.5 H2 Z M6.4,1.5 H9 V9.5 H6.4 Z" />
+              </Button>
+              <Button Classes="ghost"
+                      x:Name="HostButton"
+                      Content="{Binding HostButtonText}"
+                      Command="{Binding HostPlayCommand}"
+                      Padding="8,2"
+                      MinHeight="24"
+                      FontSize="11.5" />
+              <Button Classes="ghost"
+                      x:Name="JoinButton"
+                      Content="Join…"
+                      Click="JoinButton_Click"
+                      Padding="8,2"
+                      MinHeight="24"
+                      FontSize="11.5" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Centered Roblox Studio Ribbon Tabs -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="3">
+          <Button x:Name="HomeTabButton" Classes="mezzTab tabActive" Content="Home" Click="RibbonTab_Click" Tag="Home" />
+          <Button x:Name="ModelTabButton" Classes="mezzTab" Content="Model" Click="RibbonTab_Click" Tag="Model" />
+          <Button x:Name="ScriptTabButton" Classes="mezzTab" Content="Script" Click="RibbonTab_Click" Tag="Script" />
+          <Button x:Name="NetworkTabButton" Classes="mezzTab" Content="Network" Click="RibbonTab_Click" Tag="Network" />
+          <Button x:Name="ViewTabButton" Classes="mezzTab" Content="View" Click="RibbonTab_Click" Tag="View" />
+        </StackPanel>
+
+        <!-- Right Quick Actions -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <Button Classes="iconTool" Command="{Binding SaveSceneCommand}" ToolTip.Tip="Save Scene">
+            <Path Width="14" Height="14" Data="M2.5,2 H10.5 L13,4.5 V12.5 H2.5 Z M4.5,2 V5.5 H9.5 V2 M4.5,12.5 V8.5 H10.5 V12.5" />
+          </Button>
+          <Button Classes="iconTool" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoMenuText}">
+            <Path Width="14" Height="14" Data="M3,6 H9 A3.2,3.2 0 1,1 9,12.4 H6.5 M5.2,3.8 L2.6,6 L5.2,8.2" />
+          </Button>
+          <Button Classes="iconTool" Command="{Binding RedoCommand}" ToolTip.Tip="{Binding RedoMenuText}">
+            <Path Width="14" Height="14" Data="M11,6 H5 A3.2,3.2 0 1,0 5,12.4 H7.5 M8.8,3.8 L11.4,6 L8.8,8.2" />
+          </Button>
+          <Border Background="{StaticResource EditorInputBrush}"
+                  BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="9,3"
+                  Margin="4,0,0,0"
+                  VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Ellipse Classes="networkDot" Classes.active="{Binding IsNetworkActive}" Width="7" Height="7" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding NetworkStatusText}" FontSize="11" Foreground="{StaticResource EditorTextSecondaryBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Roblox Studio Compact Ribbon Toolbar -->
+    <Border Background="{StaticResource StudioRibbonBrush}"
+            BorderBrush="#121317"
+            BorderThickness="0,0,0,1"
+            Height="56"
+            Padding="10,4">
+      <Grid>
+        <!-- HOME TAB -->
+        <StackPanel x:Name="HomeRibbon" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+          <!-- Transform Tools with Roblox Studio color-coded icons -->
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsSelectTool}" Command="{Binding SetToolCommand}" CommandParameter="Select" ToolTip.Tip="Select tool">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#ECEEF2" StrokeThickness="1.6" Fill="Transparent" Data="M4,2 L14,9.5 L9.2,10.2 L11.2,15 L9.2,15.9 L7.2,11.1 L4,14 Z" />
+              <TextBlock Text="Select" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsMoveTool}" Command="{Binding SetToolCommand}" CommandParameter="Move" ToolTip.Tip="Move tool">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#F25C54" StrokeThickness="1.75" Fill="Transparent" Data="M9,1.8 V16.2 M1.8,9 H16.2 M9,1.8 L6.4,4.4 M9,1.8 L11.6,4.4 M9,16.2 L6.4,13.6 M9,16.2 L11.6,13.6 M1.8,9 L4.4,6.4 M1.8,9 L4.4,11.6 M16.2,9 L13.6,6.4 M16.2,9 L13.6,11.6" />
+              <TextBlock Text="Move" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsScaleTool}" Command="{Binding SetToolCommand}" CommandParameter="Scale" ToolTip.Tip="Scale tool">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38A3FF" StrokeThickness="1.75" Fill="Transparent" Data="M3,15 L15,3 M15,3 H9.8 M15,3 V8.2 M3,15 H8.2 M3,15 V9.8" />
+              <TextBlock Text="Scale" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsRotateTool}" Command="{Binding SetToolCommand}" CommandParameter="Rotate" ToolTip.Tip="Rotate tool">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#2ECC71" StrokeThickness="1.75" Fill="Transparent" Data="M15.4,9 A6.4,6.4 0 1,1 10.6,2.8 M10.6,2.8 L13.7,2.6 M10.6,2.8 L11.1,5.9" />
+              <TextBlock Text="Rotate" />
+            </StackPanel>
+          </Button>
+
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+
+          <!-- Snapping -->
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsSnapEnabled}" Command="{Binding ToggleSnapCommand}" ToolTip.Tip="Snap moves, rotations and scales">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#60A5FA" StrokeThickness="1.65" Fill="Transparent" Data="M4.5,3 V9.5 A4.5,4.5 0 0,0 13.5,9.5 V3 M4.5,6.2 H7.2 M10.8,6.2 H13.5" />
+              <TextBlock Text="Snap" />
+            </StackPanel>
+          </Button>
+          <StackPanel Spacing="3" VerticalAlignment="Center" Margin="2,0,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <TextBlock Text="Move" FontSize="10.5" Foreground="{StaticResource EditorTextMutedBrush}" Width="34" VerticalAlignment="Center" />
+              <TextBox Classes="field mono" Width="46" MinHeight="20" Height="20" Padding="4,0" FontSize="10.5" Text="{Binding MoveSnapStep}" Watermark="0.5" ToolTip.Tip="Move snap step in units" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <TextBlock Text="Rotate" FontSize="10.5" Foreground="{StaticResource EditorTextMutedBrush}" Width="34" VerticalAlignment="Center" />
+              <TextBox Classes="field mono" Width="46" MinHeight="20" Height="20" Padding="4,0" FontSize="10.5" Text="{Binding RotateSnapDegrees}" Watermark="15" ToolTip.Tip="Rotate snap step in degrees" />
+            </StackPanel>
+          </StackPanel>
+
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="8,0,6,0" VerticalAlignment="Center" />
+
+          <!-- Insert Objects -->
+          <Button Classes="ribbonTool" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" ToolTip.Tip="Insert Mesh Part">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#5CA8FF" StrokeThickness="1.6" Fill="Transparent" Data="M9,1.8 L15.5,5.5 V12.5 L9,16.2 L2.5,12.5 V5.5 Z M9,9 L15.5,5.5 M9,9 L2.5,5.5 M9,9 V16.2" />
+              <TextBlock Text="Part" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" ToolTip.Tip="Insert Sprite">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#FF78B4" StrokeThickness="1.6" Fill="Transparent" Data="M2.5,3 H15.5 V15 H2.5 Z M3,12.4 L7,8.4 L10.2,11.6 L12.6,9.2 L15,12.4" />
+              <TextBlock Text="Sprite" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddNodeCommand}" CommandParameter="DirectionalLight" ToolTip.Tip="Insert Directional Light">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#F6C945" StrokeThickness="1.6" Fill="Transparent" Data="M9,5.8 A3.2,3.2 0 1,0 9,12.2 A3.2,3.2 0 1,0 9,5.8 M9,1.8 V3.8 M9,14.2 V16.2 M1.8,9 H3.8 M14.2,9 H16.2 M3.9,3.9 L5.3,5.3 M12.7,12.7 L14.1,14.1 M14.1,3.9 L12.7,5.3 M5.3,12.7 L3.9,14.1" />
+              <TextBlock Text="Light" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddNodeCommand}" CommandParameter="Camera" ToolTip.Tip="Insert Camera">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#4ED4F0" StrokeThickness="1.6" Fill="Transparent" Data="M2,5.2 H11.4 V12.8 H2 Z M11.4,7.6 L16,5.4 V12.6 L11.4,10.4 Z" />
+              <TextBlock Text="Camera" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddNodeCommand}" CommandParameter="Empty" ToolTip.Tip="Insert Empty Folder">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#A0A7B8" StrokeThickness="1.6" Fill="Transparent" Data="M2,4 H7.2 L9,6 H16 V14 H2 Z" />
+              <TextBlock Text="Empty" />
+            </StackPanel>
+          </Button>
+
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+
+          <!-- Components & Assets -->
+          <Button Classes="ribbonTool" Command="{Binding AddScriptComponentCommand}" ToolTip.Tip="Attach Luau Script to selected object">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#47D19A" StrokeThickness="1.65" Fill="Transparent" Data="M6.2,5 L2.5,9 L6.2,13 M11.8,5 L15.5,9 L11.8,13 M10.2,3.5 L7.8,14.5" />
+              <TextBlock Text="Script" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddPostProcessingComponentCommand}" ToolTip.Tip="Attach Post Processing to selected camera">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#FB923C" StrokeThickness="1.6" Fill="Transparent" Data="M9,1.8 L10.9,7.1 L16.2,9 L10.9,10.9 L9,16.2 L7.1,10.9 L1.8,9 L7.1,7.1 Z" />
+              <TextBlock Text="Post FX" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding ImportAssetCommand}" ToolTip.Tip="Import Asset">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M9,2.5 V11 M5.8,8 L9,11.2 L12.2,8 M3,14.5 H15" />
+              <TextBlock Text="Import" />
+            </StackPanel>
+          </Button>
+
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+
+          <!-- Edit & Viewport -->
+          <Button Classes="ribbonTool" Command="{Binding DuplicateSelectionCommand}" ToolTip.Tip="Duplicate selection">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.5" Fill="Transparent" Data="M6,6 H15 V15 H6 Z M12,6 V3 H3 V12 H6" />
+              <TextBlock Text="Duplicate" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding DeleteSelectionCommand}" ToolTip.Tip="Delete selection">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#F05D5E" StrokeThickness="1.55" Fill="Transparent" Data="M3.5,5 H14.5 M7,5 V3 H11 V5 M5,5 L5.8,15 H12.2 L13,5" />
+              <TextBlock Text="Delete" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowOverlays}" Command="{Binding ToggleOverlaysCommand}" ToolTip.Tip="Show or hide the viewport grid">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#93C5FD" StrokeThickness="1.5" Fill="Transparent" Data="M2.5,6 H15.5 M2.5,12 H15.5 M6,2.5 V15.5 M12,2.5 V15.5" />
+              <TextBlock Text="Grid" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- MODEL TAB -->
+        <StackPanel x:Name="ModelRibbon" IsVisible="False" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsSelectTool}" Command="{Binding SetToolCommand}" CommandParameter="Select">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#ECEEF2" StrokeThickness="1.6" Fill="Transparent" Data="M4,2 L14,9.5 L9.2,10.2 L11.2,15 L9.2,15.9 L7.2,11.1 L4,14 Z" />
+              <TextBlock Text="Select" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsMoveTool}" Command="{Binding SetToolCommand}" CommandParameter="Move">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#F25C54" StrokeThickness="1.75" Fill="Transparent" Data="M9,1.8 V16.2 M1.8,9 H16.2 M9,1.8 L6.4,4.4 M9,1.8 L11.6,4.4 M9,16.2 L6.4,13.6 M9,16.2 L11.6,13.6 M1.8,9 L4.4,6.4 M1.8,9 L4.4,11.6 M16.2,9 L13.6,6.4 M16.2,9 L13.6,11.6" />
+              <TextBlock Text="Move" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsScaleTool}" Command="{Binding SetToolCommand}" CommandParameter="Scale">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38A3FF" StrokeThickness="1.75" Fill="Transparent" Data="M3,15 L15,3 M15,3 H9.8 M15,3 V8.2 M3,15 H8.2 M3,15 V9.8" />
+              <TextBlock Text="Scale" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding IsRotateTool}" Command="{Binding SetToolCommand}" CommandParameter="Rotate">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#2ECC71" StrokeThickness="1.75" Fill="Transparent" Data="M15.4,9 A6.4,6.4 0 1,1 10.6,2.8 M10.6,2.8 L13.7,2.6 M10.6,2.8 L11.1,5.9" />
+              <TextBlock Text="Rotate" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+          <Button Classes="ribbonTool" Command="{Binding UnparentSelectionCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M9,14 V4 M5.5,7.5 L9,4 L12.5,7.5 M3,15 H15" />
+              <TextBlock Text="Unparent" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding MoveSelectionUpCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M9,14 V4 M5,8 L9,4 L13,8" />
+              <TextBlock Text="Move Up" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding MoveSelectionDownCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M9,4 V14 M5,10 L9,14 L13,10" />
+              <TextBlock Text="Move Down" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- SCRIPT TAB -->
+        <StackPanel x:Name="ScriptRibbon" IsVisible="False" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+          <Button Classes="ribbonTool" Command="{Binding AddScriptComponentCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#47D19A" StrokeThickness="1.65" Fill="Transparent" Data="M6.2,5 L2.5,9 L6.2,13 M11.8,5 L15.5,9 L11.8,13 M10.2,3.5 L7.8,14.5" />
+              <TextBlock Text="Add Script" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding AddPostProcessingComponentCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#FB923C" StrokeThickness="1.6" Fill="Transparent" Data="M9,1.8 L10.9,7.1 L16.2,9 L10.9,10.9 L9,16.2 L7.1,10.9 L1.8,9 L7.1,7.1 Z" />
+              <TextBlock Text="Add PostFX" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+          <Button Classes="ribbonTool" Command="{Binding RefreshAssetsCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#60A5FA" StrokeThickness="1.6" Fill="Transparent" Data="M15,9 A6,6 0 1,1 13.2,4.7 M13.2,2.2 V5.2 H10.2" />
+              <TextBlock Text="Refresh" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding ClearConsoleCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.55" Fill="Transparent" Data="M3.5,5 H14.5 M7,5 V3 H11 V5 M5,5 L5.8,15 H12.2 L13,5" />
+              <TextBlock Text="Clear Log" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- NETWORK TAB -->
+        <StackPanel x:Name="NetworkRibbon" IsVisible="False" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+          <Button Classes="ribbonTool" Command="{Binding HostPlayCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#00B06F" StrokeThickness="1.6" Fill="Transparent" Data="M9,3.5 A2.2,2.2 0 1,0 9,7.9 A2.2,2.2 0 1,0 9,3.5 M3.8,14 A2.2,2.2 0 1,0 3.8,18.4 M14.2,14 A2.2,2.2 0 1,0 14.2,18.4 M7.8,7.4 L4.8,12.5 M10.2,7.4 L13.2,12.5" />
+              <TextBlock Text="{Binding HostButtonText}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Click="JoinButton_Click">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#5CA8FF" StrokeThickness="1.6" Fill="Transparent" Data="M3,9 H12 M8.5,5.5 L12,9 L8.5,12.5 M11,3.5 H15 V14.5 H11" />
+              <TextBlock Text="Join" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+          <Button Classes="ribbonTool" Command="{Binding HostOnSteamCommand}" ToolTip.Tip="{Binding SteamStatusText}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#A78BFA" StrokeThickness="1.6" Fill="Transparent" Data="M9,2.5 A6.5,6.5 0 1,0 9,15.5 A6.5,6.5 0 1,0 9,2.5 M6,10.5 L10.5,7.5" />
+              <TextBlock Text="Steam Host" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding InviteSteamFriendsCommand}" ToolTip.Tip="{Binding SteamStatusText}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M6.5,7 A2.5,2.5 0 1,0 6.5,2 A2.5,2.5 0 1,0 6.5,7 M2.5,14.5 C2.5,11.5 10.5,11.5 10.5,14.5 M13,6.5 V11.5 M10.5,9 H15.5" />
+              <TextBlock Text="Invite" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding OpenSteamJoinDialogCommand}" ToolTip.Tip="{Binding SteamStatusText}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M3,5 H15 V13 H3 Z M7,9 H11" />
+              <TextBlock Text="Join Lobby" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- VIEW TAB -->
+        <StackPanel x:Name="ViewRibbon" IsVisible="False" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowOverlays}" Command="{Binding ToggleOverlaysCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#93C5FD" StrokeThickness="1.5" Fill="Transparent" Data="M2.5,6 H15.5 M2.5,12 H15.5 M6,2.5 V15.5 M12,2.5 V15.5" />
+              <TextBlock Text="Grid" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding UseSceneCamera}" Command="{Binding ToggleSceneCameraCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#4ED4F0" StrokeThickness="1.6" Fill="Transparent" Data="M2,5.2 H11.4 V12.8 H2 Z M11.4,7.6 L16,5.4 V12.6 L11.4,10.4 Z" />
+              <TextBlock Text="Scene Cam" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding RefreshAssetsCommand}">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M15,9 A6,6 0 1,1 13.2,4.7 M13.2,2.2 V5.2 H10.2" />
+              <TextBlock Text="Refresh" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </StackPanel>
 </UserControl>

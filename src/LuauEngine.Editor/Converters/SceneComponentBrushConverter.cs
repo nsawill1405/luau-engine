@@ -29,6 +29,7 @@ public sealed class SceneComponentBrushConverter : IValueConverter
             Collider2DComponent => KindPalette.PhysicsBrush,
             AudioSourceComponent => KindPalette.AudioBrush,
             AudioListenerComponent => KindPalette.AudioBrush,
+            PostProcessingComponent => KindPalette.PostBrush,
             _ => KindPalette.CoreBrush
         };
     }

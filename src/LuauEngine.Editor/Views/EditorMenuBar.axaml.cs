@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using LuauEngine.Editor.Input;
 
 namespace LuauEngine.Editor.Views;
@@ -11,12 +12,32 @@ public partial class EditorMenuBar : UserControl
         ShowShortcutGestures(EditorShortcuts.ForCurrentPlatform());
     }
 
-    private void JoinButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    private void JoinButton_Click(object? sender, RoutedEventArgs args)
     {
         if (DataContext is LuauEngine.Editor.Core.ViewModels.MainWindowViewModel viewModel)
         {
             viewModel.OpenJoinDialogCommand.Execute(null);
         }
+    }
+
+    private void RibbonTab_Click(object? sender, RoutedEventArgs args)
+    {
+        if (sender is not Button clicked || clicked.Tag is not string tabName)
+        {
+            return;
+        }
+
+        SetActiveTab(HomeTabButton, HomeRibbon, tabName == "Home");
+        SetActiveTab(ModelTabButton, ModelRibbon, tabName == "Model");
+        SetActiveTab(ScriptTabButton, ScriptRibbon, tabName == "Script");
+        SetActiveTab(NetworkTabButton, NetworkRibbon, tabName == "Network");
+        SetActiveTab(ViewTabButton, ViewRibbon, tabName == "View");
+    }
+
+    private static void SetActiveTab(Button tabButton, Control ribbonContent, bool isActive)
+    {
+        tabButton.Classes.Set("tabActive", isActive);
+        ribbonContent.IsVisible = isActive;
     }
 
     // input gestures on menu items are display only, MainWindow routes the actual keys
