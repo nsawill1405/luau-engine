@@ -25,6 +25,12 @@ public sealed class SceneNodeKindGeometryConverter : IValueConverter
     private static readonly Geometry SpriteIcon = Geometry.Parse(
         "M2,2.5 H14 V13.5 H2 Z M2.5,11.2 L6,7.8 L8.8,10.5 L11,8.5 L13.5,11.2");
 
+    private static readonly Geometry ScreenGuiIcon = Geometry.Parse(
+        "M1.8,2.5 H14.2 V11.2 H1.8 Z M5.5,13.8 H10.5 M8,11.2 V13.8");
+
+    private static readonly Geometry GuiElementIcon = Geometry.Parse(
+        "M2.2,3 H13.8 V13 H2.2 Z M4.5,6.2 H11.5 M4.5,9.5 H9.2");
+
     private static readonly Geometry FolderIcon = Geometry.Parse(
         "M1.8,3.6 H6.4 L8,5.4 H14.2 V12.6 H1.8 Z");
 
@@ -39,6 +45,8 @@ public sealed class SceneNodeKindGeometryConverter : IValueConverter
                 SceneNodeKind.DirectionalLight => LightIcon,
                 SceneNodeKind.Mesh => MeshIcon,
                 SceneNodeKind.Sprite => SpriteIcon,
+                SceneNodeKind.ScreenGui => ScreenGuiIcon,
+                SceneNodeKind.GuiElement => GuiElementIcon,
                 _ => FolderIcon
             };
         }

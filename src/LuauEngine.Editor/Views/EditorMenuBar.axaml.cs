@@ -29,6 +29,7 @@ public partial class EditorMenuBar : UserControl
 
         SetActiveTab(HomeTabButton, HomeRibbon, tabName == "Home");
         SetActiveTab(ModelTabButton, ModelRibbon, tabName == "Model");
+        SetActiveTab(UiTabButton, UiRibbon, tabName == "UI");
         SetActiveTab(ScriptTabButton, ScriptRibbon, tabName == "Script");
         SetActiveTab(NetworkTabButton, NetworkRibbon, tabName == "Network");
         SetActiveTab(ViewTabButton, ViewRibbon, tabName == "View");

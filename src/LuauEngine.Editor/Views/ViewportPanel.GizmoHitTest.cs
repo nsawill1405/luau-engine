@@ -45,8 +45,13 @@ public partial class ViewportPanel
         return worldPerPixel * pixels;
     }
 
-    private static (NumericsVector3 U, NumericsVector3 V) RingBasis(int axis, Matrix4x4 world)
+    private (NumericsVector3 U, NumericsVector3 V) RingBasis(int axis, Matrix4x4 world)
     {
+        if (viewModel is not null && viewModel.UseWorldSpace)
+        {
+            return (AxisDirections[(axis + 1) % 3], AxisDirections[(axis + 2) % 3]);
+        }
+
         NumericsVector3 u = NumericsVector3.TransformNormal(AxisDirections[(axis + 1) % 3], world);
         NumericsVector3 v = NumericsVector3.TransformNormal(AxisDirections[(axis + 2) % 3], world);
         return (NumericsVector3.Normalize(u), NumericsVector3.Normalize(v));
@@ -95,6 +100,15 @@ public partial class ViewportPanel
         }
 
         SceneObject sceneObject = viewModel.SelectedNode.RequireSceneObject();
+        bool isGuiOnly = (sceneObject.GetComponent<ScreenGuiComponent>() is not null
+            || sceneObject.GetComponent<GuiElementComponent>() is not null)
+            && sceneObject.GetComponent<MeshRendererComponent>() is null
+            && sceneObject.GetComponent<SpriteRendererComponent>() is null;
+        if (isGuiOnly)
+        {
+            return -1;
+        }
+
         Matrix4x4 world = SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
         NumericsVector3 center = world.Translation;
         Point? centerScreen = WorldToScreen(center);

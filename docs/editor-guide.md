@@ -1,0 +1,121 @@
+# Editor guide
+
+The Luau Engine editor uses a Studio-style layout built in Avalonia: a top mezzanine bar with play controls and centered ribbon tabs, a single-row ribbon toolbar, a live 3D/2D viewport, Explorer and Properties panels on the right, and an Assets browser plus Output console at the bottom.
+
+## Launching the editor
+
+Run from the repository root with the .NET 8 SDK:
+
+```sh
+dotnet run --project src/LuauEngine.Editor -c Release -- samples/coin-run/assets/scenes/main.scene
+```
+
+If only a newer .NET runtime is installed (for example .NET 9 or .NET 10), prefix the command with `DOTNET_ROLL_FORWARD=Major`.
+
+Passing a `.scene` path opens that scene immediately and loads its nearest parent `assets/` folder as the active project.
+
+## Top bar and ribbon tabs
+
+The upper-left mezzanine holds menus (`File`, `Edit`, `Scene`, `Network`) and the live play cluster (`Play`, `Pause`, `Host`, `Join`). Centered tabs switch the ribbon toolbar:
+
+- **Home.** Select, Move, Scale, and Rotate tools, grid snapping with inline Move/Rotate step fields, object insertion (`Part`, `Sprite`, `Light`, `Camera`, `Empty`), `Script`, `Post FX`, `Duplicate`, `Delete`, `World` space toggle, and `Grid`.
+- **Model.** Transform tools plus hierarchy ordering (`Unparent`, `Move Up`, `Move Down`).
+- **UI.** ScreenGui creation (`ScreenGui`, `Frame`, `TextLabel`, `TextButton`, `Progress`), a 9-point Anchor quick-align grid, and the `UI Preview` toggle. See [ScreenGui and UI](screengui.md).
+- **Script.** Quick `Add Script` and `Add PostFX` actions, `Refresh` assets, and `Clear Log`.
+- **Network.** Host, Join, Steam Host, Invite Friends, and Join Steam Lobby. See [Co-op networking](networking.md).
+- **View.** Toggles for `Grid`, `Gizmos` (colliders, camera frustums, light rays), `UI Preview`, `World` space, `Scene Cam`, `Focus`, and `Reset Cam`.
+
+The upper-right mezzanine provides `Save`, `Undo`, `Redo`, and the live network status chip.
+
+## Viewport navigation and tools
+
+The viewport renders continuously at your display refresh rate with live smoothed FPS and frame-time readouts in the top-right corner.
+
+### Camera controls
+
+| Input | Action |
+| --- | --- |
+| Right-drag or Alt + Left-drag | Smooth orbit / look |
+| Middle-drag or Shift + Right-drag | Pan |
+| Scroll wheel | Smooth zoom toward cursor |
+| W, A, S, D | Fly forward, left, back, right (hold Shift for 3x speed) |
+| Q, E | Fly down, up |
+| F | Frame selected object (or entire scene if none selected) |
+| Double-click row in Explorer | Select and focus camera on that object |
+
+Click any axis on the 3D **XYZ View Selector** in the top-right corner of the viewport to align the camera to that axis. Clicking the active axis again flips to the opposite side. Dragging on the compass orbits around the camera target.
+
+### Selecting and transforming objects
+
+- **Click** an object in the viewport to select it. **Ctrl + Click** adds or removes objects from a multi-selection (parent and descendant cannot be selected together so children do not move twice).
+- **Marquee box-select.** Drag with the left mouse button in Select mode (or on empty viewport space) to draw a selection box and select every object whose center falls inside it. Hold `Ctrl` to add to the current selection.
+- **Move, Rotate, and Scale gizmos.** Drag any RGB axis arrow, planar move square, center free-move ball, depth-cued rotation ring, axis scale cube, or center uniform-scale cube. Hover highlights the active handle in gold.
+- **Local vs World space.** Click the `Local space` / `World space` button in the bottom-left viewport pill (or `World` in the ribbon) to switch Move and Rotate axes between object-local orientation and world axes. Scale stays in local space.
+- **Snapping.** Enable `Snap` in the Home ribbon and enter step values in `Move` (world units, default `0.5`) and `Rotate` (degrees, default `15`).
+
+### Viewport overlay toggles
+
+The top-left viewport pill exposes three quick toggles:
+
+- **Scene Camera.** Switches between the free editor camera and the scene's first `CameraComponent`.
+- **Gizmos.** Toggles wireframe overlays for selected 3D/2D colliders (green), scene camera frustums (cyan), and directional or point light guides (gold).
+- **UI.** Shows or hides `ScreenGui` overlays and 2D UI editing handles in Edit mode.
+
+## Explorer
+
+The Explorer panel shows the scene tree under `Main Scene`.
+
+- **Live search filter.** Type in `Filter workspace` to filter by object name, kind, or attached component name. Matching nodes keep their ancestor chain visible. Click `x` to clear the filter.
+- **Drag and drop.** Drag a row onto the middle of another row to reparent it, onto the top or bottom edge to reorder siblings, or onto `Main Scene` to make it top-level.
+- **Double-click.** Double-clicking any object selects it and focuses the viewport camera on it.
+
+## Inspector and Add Component
+
+Selecting an object displays its Name, Transform (`Position`, `Rotation`, `Scale`), and a card for each attached component. Every edit validates against `SceneValidator` before applying and records an undo step.
+
+Click **`+ Add Component`** at the bottom of the Inspector to open the searchable, categorized component picker covering Rendering, Scripting, Physics, Physics 2D, Audio, Network, and UI. Required companion components attach automatically:
+
+- Adding `Rigidbody` automatically adds `Box Collider` if the object has no 3D collider.
+- Adding `Rigidbody 2D` automatically adds `Box Collider 2D` if the object has no 2D collider.
+- Adding `Network Player` automatically adds `Network Replication` if missing.
+
+Use the trash icon on any non-Transform component card to remove it.
+
+## Assets browser and external IDE setup
+
+The **Assets** tab in the bottom dock provides a two-pane Unity-style file browser backed directly by the project's `assets/` folder:
+
+- Left pane: expandable folder tree (including empty folders).
+- Right pane: icon grid or list view with breadcrumbs, Up button, recursive search, `+ Create` menu (`Folder`, `Luau Script`, `Material`, `Shader`, `Post Effect`), icon size slider, and right-click context menu (`Open`, `Reveal in Finder`, `New ...`).
+
+### Opening scripts and getting Luau IntelliSense
+
+Pick your preferred editor from the **IDE** dropdown in the Assets toolbar (`Auto`, `Cursor`, `VS Code`, `Devin`, `Windsurf`, `Zed`, `Rider`, `Sublime Text`, `Xcode`, or `System Default`). Double-click any `.luau`, `.shader`, `.post`, or `.material` file (or press `Enter` or click `Open`) to open the project workspace and file in your IDE. Double-clicking a `.scene` file opens it in the editor.
+
+Whenever a project opens or a script is launched, the editor generates workspace metadata automatically:
+
+- `.luau-engine/luau-engine.d.luau`. Full Luau type declarations for all 12 runtime namespaces plus dynamic string-literal autocomplete for every `Key`, default input action/axis, entity name in the open scene, and project audio clip GUID.
+- `.luau-engine/luau-engine.docs.json`. Hover documentation for every engine API function.
+- `.luaurc`. Configured for `nonstrict` checking.
+- `.vscode/settings.json` and `.vscode/extensions.json`. Wires `JohnnyMorganz.luau-lsp` in standard mode (`luau-lsp.types.roblox = false`) and associates `*.luau` with Luau, `*.shader`/`*.post` with GLSL, and `*.material`/`*.scene` with JSON.
+- `.vscode/luau-engine.code-snippets`. Snippets `le-script`, `le-fixed`, `le-trigger`, `le-contact`, `le-raycast`, `le-hud`, `le-button`, `le-sync`, `le-shader`, and `le-post`.
+
+## Play mode
+
+Click **Play** to run the scene live in a throwaway copy of the world. Scripts, physics, audio, ScreenGui buttons, and keyboard/mouse input run in the viewport. **Pause** freezes simulation, and **Stop** discards the play world and returns to the exact edited scene without mutating the document.
+
+## Keyboard shortcuts
+
+| Shortcut (macOS) | Action |
+| --- | --- |
+| Cmd + N | New Scene |
+| Cmd + O | Open Scene |
+| Cmd + S | Save Scene |
+| Shift + Cmd + S | Save Scene As |
+| Cmd + Z | Undo (up to 100 steps) |
+| Shift + Cmd + Z | Redo |
+| Cmd + D | Duplicate selection |
+| Delete / Backspace | Delete selection |
+| Alt + Up / Alt + Down | Move selected object up or down among siblings |
+| F | Focus viewport camera on selection |
+| Enter (in Assets) | Open selected folder or file |

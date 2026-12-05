@@ -30,6 +30,8 @@ public sealed class SceneComponentBrushConverter : IValueConverter
             AudioSourceComponent => KindPalette.AudioBrush,
             AudioListenerComponent => KindPalette.AudioBrush,
             PostProcessingComponent => KindPalette.PostBrush,
+            ScreenGuiComponent => KindPalette.ScreenGuiBrush,
+            GuiElementComponent => KindPalette.GuiElementBrush,
             _ => KindPalette.CoreBrush
         };
     }

@@ -81,6 +81,8 @@ public partial class MainWindowViewModel : IComponentFieldHost
         AddComponentFilter = string.Empty;
         RebuildComponentEditors();
         RemoveComponentCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(IsGuiElementSelected));
+        SetSelectedGuiAnchorCommand.NotifyCanExecuteChanged();
         NotifyComponentCommands();
         NotifyHierarchyCommands();
     }

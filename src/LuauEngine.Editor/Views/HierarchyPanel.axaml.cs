@@ -47,6 +47,13 @@ public partial class HierarchyPanel : UserControl
             return;
         }
 
+        if (e.ClickCount == 2 && DataContext is MainWindowViewModel viewModel)
+        {
+            viewModel.SelectedNode = node;
+            viewModel.FrameSelectionCommand.Execute(null);
+            return;
+        }
+
         pressedNode = node;
         pressedPoint = point.Position;
     }

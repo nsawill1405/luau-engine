@@ -42,6 +42,8 @@ public sealed class SceneComponent
             AudioSourceComponent => new SceneComponent("Audio Source", "Audio", component),
             AudioListenerComponent => new SceneComponent("Audio Listener", "Audio", component),
             PostProcessingComponent => new SceneComponent("Post Processing", "Object", component),
+            ScreenGuiComponent => new SceneComponent("ScreenGui", "UI", component),
+            GuiElementComponent => new SceneComponent("Gui Element", "UI", component),
             _ => throw new ArgumentException(
                 $"Component type {component.GetType().Name} cannot be shown in the editor.",
                 nameof(component))

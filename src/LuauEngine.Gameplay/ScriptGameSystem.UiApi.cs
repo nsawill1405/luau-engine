@@ -122,6 +122,8 @@ public sealed partial class ScriptGameSystem
             Hud.AddRect(new HudRect(x, y, width, height, uiColor, anchor));
             return 0;
         });
+
+        RegisterScreenGuiApi();
     }
 
     // ui calls only make sense while update() runs; anywhere else there is no frame being drawn

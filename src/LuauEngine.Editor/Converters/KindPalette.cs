@@ -16,6 +16,8 @@ public static class KindPalette
     public static readonly SolidColorBrush PhysicsBrush = new(Color.Parse("#8B9EF8"));
     public static readonly SolidColorBrush AudioBrush = new(Color.Parse("#E39BD0"));
     public static readonly SolidColorBrush PostBrush = new(Color.Parse("#FB923C"));
+    public static readonly SolidColorBrush ScreenGuiBrush = new(Color.Parse("#38BDF8"));
+    public static readonly SolidColorBrush GuiElementBrush = new(Color.Parse("#A78BFA"));
     public static readonly SolidColorBrush CoreBrush = new(Color.Parse("#6F7789"));
 
     public static SolidColorBrush ForKind(SceneNodeKind kind)
@@ -27,6 +29,8 @@ public static class KindPalette
             SceneNodeKind.DirectionalLight => LightBrush,
             SceneNodeKind.Mesh => MeshBrush,
             SceneNodeKind.Sprite => SpriteBrush,
+            SceneNodeKind.ScreenGui => ScreenGuiBrush,
+            SceneNodeKind.GuiElement => GuiElementBrush,
             _ => EmptyBrush
         };
     }

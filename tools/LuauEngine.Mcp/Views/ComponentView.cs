@@ -19,4 +19,6 @@ namespace LuauEngine.Mcp.Views;
 [JsonDerivedType(typeof(CircleCollider2DView), "circleCollider2d")]
 [JsonDerivedType(typeof(AudioSourceView), "audioSource")]
 [JsonDerivedType(typeof(AudioListenerView), "audioListener")]
+[JsonDerivedType(typeof(ScreenGuiView), "screenGui")]
+[JsonDerivedType(typeof(GuiElementView), "guiElement")]
 public abstract record ComponentView;

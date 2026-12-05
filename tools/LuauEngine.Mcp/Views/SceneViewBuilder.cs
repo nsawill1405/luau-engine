@@ -55,6 +55,27 @@ public static class SceneViewBuilder
             Collider2DComponent collider2D => Physics2DViewBuilder.BuildCollider(collider2D),
             AudioSourceComponent audioSource => AudioViewBuilder.BuildSource(audioSource),
             AudioListenerComponent => new AudioListenerView(),
+            ScreenGuiComponent screenGui => new ScreenGuiView(
+                screenGui.Enabled,
+                screenGui.DisplayOrder,
+                screenGui.ReferenceWidth,
+                screenGui.ReferenceHeight),
+            GuiElementComponent guiElement => new GuiElementView(
+                guiElement.Kind.ToString(),
+                guiElement.Anchor.ToString(),
+                new[] { guiElement.Position.X, guiElement.Position.Y },
+                new[] { guiElement.Size.X, guiElement.Size.Y },
+                guiElement.Visible,
+                guiElement.ZIndex,
+                guiElement.BackgroundColor,
+                guiElement.BackgroundOpacity,
+                guiElement.BorderColor,
+                guiElement.BorderThickness,
+                guiElement.Text,
+                guiElement.TextColor,
+                guiElement.FontSize,
+                guiElement.Progress,
+                guiElement.FillColor),
             _ => throw new InvalidOperationException(
                 "Component type " + component.GetType().Name + " has no scene view.")
         };

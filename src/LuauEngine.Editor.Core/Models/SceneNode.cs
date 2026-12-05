@@ -16,6 +16,9 @@ public partial class SceneNode : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasOwner))]
     private int? ownerPeerId;
 
+    [ObservableProperty]
+    private bool isFilterVisible = true;
+
     public SceneNode(SceneObject sceneObject)
     {
         ArgumentNullException.ThrowIfNull(sceneObject);

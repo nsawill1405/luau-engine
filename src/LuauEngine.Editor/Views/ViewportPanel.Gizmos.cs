@@ -197,6 +197,16 @@ public partial class ViewportPanel
         }
 
         SceneObject sceneObject = viewModel.SelectedNode!.RequireSceneObject();
+        bool isGuiOnly = (sceneObject.GetComponent<ScreenGuiComponent>() is not null
+            || sceneObject.GetComponent<GuiElementComponent>() is not null)
+            && sceneObject.GetComponent<MeshRendererComponent>() is null
+            && sceneObject.GetComponent<SpriteRendererComponent>() is null;
+        if (isGuiOnly)
+        {
+            HideGizmos();
+            return;
+        }
+
         Matrix4x4 world = SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
         edgeCursor = DrawSelectionBox(world, edgeCursor);
         HideUnusedSelectionEdges(edgeCursor);

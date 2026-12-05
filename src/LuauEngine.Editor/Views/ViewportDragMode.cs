@@ -5,5 +5,8 @@ public enum ViewportDragMode
     None,
     Orbit,
     Pan,
-    ToolDrag
+    ToolDrag,
+    MarqueeSelect,
+    GuiMove,
+    GuiResize
 }

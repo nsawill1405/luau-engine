@@ -38,6 +38,9 @@ public partial class ViewportPanel : UserControl
         InitializeComponent();
         InitialiseToolInput();
         InitialiseGizmos();
+        InitialiseSceneGizmos();
+        InitialiseScreenGuiOverlay();
+        InitialiseMarquee();
         InitialiseOrientationGizmo();
     }
 
@@ -143,7 +146,9 @@ public partial class ViewportPanel : UserControl
         double deltaSeconds = Math.Clamp(elapsedSeconds, MinimumFrameDeltaSeconds, MaximumFrameDeltaSeconds);
 
         AdvanceSmoothCamera(deltaSeconds);
+        UpdateSceneGizmos();
         UpdateGizmos();
+        UpdateScreenGuiOverlay();
         UpdateOrientationGizmo();
         double? renderMilliseconds = RenderNow();
         UpdateLiveFrameStats(deltaSeconds, renderMilliseconds);
@@ -152,7 +157,9 @@ public partial class ViewportPanel : UserControl
     // several edits in one dispatcher pass, like a drag or an undo, collapse into one render
     private void QueueRender()
     {
+        UpdateSceneGizmos();
         UpdateGizmos();
+        UpdateScreenGuiOverlay();
         UpdateOrientationGizmo();
         if (frameLoopRunning || renderQueued)
         {
@@ -209,7 +216,8 @@ public partial class ViewportPanel : UserControl
                     overrideCamera,
                     renderSize.Width,
                     renderSize.Height,
-                    viewModel.ShowOverlays);
+                    viewModel.ShowOverlays,
+                    viewModel.ShowScreenGuiPreview);
             }
 
             bitmapWriter.Present(frame.Frame, RendererFrameImage);

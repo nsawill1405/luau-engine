@@ -56,8 +56,9 @@ public partial class ViewportPanel
         }
 
         PointerPointProperties pressProperties = e.GetCurrentPoint(this).Properties;
+        bool toolModifiers = e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control;
         if (pressProperties.IsLeftButtonPressed
-            && e.KeyModifiers == KeyModifiers.None
+            && toolModifiers
             && viewModel.CanEditScene
             && TryBeginToolInteraction(e))
         {
@@ -108,6 +109,22 @@ public partial class ViewportPanel
             return;
         }
 
+        if (dragMode == ViewportDragMode.MarqueeSelect)
+        {
+            UpdateMarquee(point);
+            lastDragPoint = point;
+            e.Handled = true;
+            return;
+        }
+
+        if (dragMode is ViewportDragMode.GuiMove or ViewportDragMode.GuiResize)
+        {
+            ApplyScreenGuiDrag(point);
+            lastDragPoint = point;
+            e.Handled = true;
+            return;
+        }
+
         lastDragPoint = point;
         EditorCamera camera = viewModel.EditorCamera;
         if (dragMode == ViewportDragMode.Orbit)
@@ -147,12 +164,22 @@ public partial class ViewportPanel
             return;
         }
 
+        ViewportDragMode finishedMode = dragMode;
         dragMode = ViewportDragMode.None;
         activeGizmoAxis = -1;
         dragSnapshots = Array.Empty<TransformDragSnapshot>();
+        guiDragNode = null;
+        guiDragHandle = -1;
+        if (finishedMode == ViewportDragMode.MarqueeSelect)
+        {
+            FinishMarquee(e.GetPosition(this));
+        }
+
         e.Pointer.Capture(null);
         UpdateGizmoHover(e.GetPosition(this));
+        UpdateSceneGizmos();
         UpdateGizmos();
+        UpdateScreenGuiOverlay();
         e.Handled = true;
     }
 
@@ -162,8 +189,13 @@ public partial class ViewportPanel
         dragMode = ViewportDragMode.None;
         activeGizmoAxis = -1;
         dragSnapshots = Array.Empty<TransformDragSnapshot>();
+        guiDragNode = null;
+        guiDragHandle = -1;
+        HideMarqueeVisual();
         viewModel?.ReleasePlayMouseButtons();
+        UpdateSceneGizmos();
         UpdateGizmos();
+        UpdateScreenGuiOverlay();
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)

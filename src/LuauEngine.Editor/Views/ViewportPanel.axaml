@@ -18,7 +18,7 @@
                    FontSize="12"
                    Foreground="{StaticResource EditorTextMutedBrush}" />
 
-        <!-- Subtle top-left viewport camera pill (keeps 3D stage clean like Roblox Studio) -->
+        <!-- Subtle top-left viewport camera & overlay pills -->
         <Border HorizontalAlignment="Left"
                 VerticalAlignment="Top"
                 Margin="12,10,0,0"
@@ -41,6 +41,29 @@
                 <Path Width="13" Height="13" Stroke="#4ED4F0" StrokeThickness="1.4" Fill="Transparent" Data="M1.5,3.5 H8.5 V9.5 H1.5 Z M8.5,5.2 L12,3.6 V9.4 L8.5,7.8 Z" VerticalAlignment="Center" />
                 <TextBlock Text="Scene Camera" FontSize="11" VerticalAlignment="Center" />
               </StackPanel>
+            </Button>
+            <Border Width="1" Height="13" Background="#28FFFFFF" VerticalAlignment="Center" />
+            <Button x:Name="SceneGizmosButton"
+                    Classes="ghost"
+                    Classes.toolActive="{Binding ShowSceneGizmos}"
+                    Command="{Binding ToggleSceneGizmosCommand}"
+                    Padding="7,3"
+                    MinHeight="22"
+                    CornerRadius="5"
+                    FontSize="11"
+                    ToolTip.Tip="Show collider wireframes, camera frustums, and light rays">
+              <TextBlock Text="Gizmos" FontSize="11" VerticalAlignment="Center" />
+            </Button>
+            <Button x:Name="ScreenGuiPreviewButton"
+                    Classes="ghost"
+                    Classes.toolActive="{Binding ShowScreenGuiPreview}"
+                    Command="{Binding ToggleScreenGuiPreviewCommand}"
+                    Padding="7,3"
+                    MinHeight="22"
+                    CornerRadius="5"
+                    FontSize="11"
+                    ToolTip.Tip="Show or hide ScreenGui overlay in Edit mode">
+              <TextBlock Text="UI" FontSize="11" VerticalAlignment="Center" />
             </Button>
           </StackPanel>
         </Border>
@@ -83,7 +106,15 @@
           <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <TextBlock Classes="modeText" Classes.running="{Binding IsPlaying}" Text="{Binding ModeText}" FontSize="11" />
             <Border Width="1" Height="11" Background="#30FFFFFF" VerticalAlignment="Center" />
-            <TextBlock Text="Local space" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" />
+            <Button x:Name="GizmoSpaceButton"
+                    Classes="ghost"
+                    Command="{Binding ToggleGizmoSpaceCommand}"
+                    Padding="5,1"
+                    MinHeight="18"
+                    CornerRadius="4"
+                    ToolTip.Tip="Click to switch between Local and World transform axes">
+              <TextBlock Text="{Binding GizmoSpaceText}" FontSize="11" Foreground="{StaticResource EditorTextSecondaryBrush}" />
+            </Button>
             <Border x:Name="RenderWarningSeparator" IsVisible="False" Width="1" Height="11" Background="#30FFFFFF" VerticalAlignment="Center" />
             <TextBlock x:Name="RenderWarningText" IsVisible="False" FontSize="11" Foreground="#F5C542" />
           </StackPanel>

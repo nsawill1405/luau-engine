@@ -15,6 +15,7 @@ public sealed class ComponentCategoryBrushConverter : IValueConverter
             "Physics" or "Physics 2D" => KindPalette.PhysicsBrush,
             "Audio" => KindPalette.AudioBrush,
             "Network" => KindPalette.NetworkBrush,
+            "UI" => KindPalette.GuiElementBrush,
             _ => KindPalette.CoreBrush
         };
     }

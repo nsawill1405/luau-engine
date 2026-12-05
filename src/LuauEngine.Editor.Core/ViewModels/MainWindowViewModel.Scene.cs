@@ -26,6 +26,7 @@ public partial class MainWindowViewModel
         SceneNode node = BuildNodeSubtree(sceneObject);
         parent.Children.Add(node);
         SelectedNode = node;
+        ApplyHierarchyFilter();
         RefreshEntityCount();
         RefreshDirtyState();
         LogInfo("Added " + node.KindText + " '" + node.Name + "'.");
@@ -172,6 +173,7 @@ public partial class MainWindowViewModel
         RootNodes.Clear();
         RootNodes.Add(root);
         SelectedNode = root;
+        ApplyHierarchyFilter();
         RefreshEntityCount();
     }
 
@@ -200,6 +202,7 @@ public partial class MainWindowViewModel
 
     private void OnSceneNodeEdited(object? sender, EventArgs e)
     {
+        ApplyHierarchyFilter();
         RefreshDirtyState();
     }
 

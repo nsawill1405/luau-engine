@@ -24,7 +24,8 @@ public sealed class ViewportRenderSession : IDisposable
         RenderCamera? overrideCamera,
         int width,
         int height,
-        bool drawGrid = true)
+        bool drawGrid = true,
+        bool drawScreenGui = true)
     {
         ArgumentNullException.ThrowIfNull(document);
         Stopwatch stopwatch = Stopwatch.StartNew();
@@ -35,7 +36,8 @@ public sealed class ViewportRenderSession : IDisposable
             overrideCamera,
             width,
             height,
-            drawGrid);
+            drawGrid,
+            drawScreenGui);
         RenderedFrame frame = renderer.Render(request);
         stopwatch.Stop();
         return new ViewportFrame(frame, stopwatch.Elapsed.TotalMilliseconds, request.Warnings);
@@ -63,7 +65,8 @@ public sealed class ViewportRenderSession : IDisposable
             drawGrid);
         if (hud is not null)
         {
-            request = request with { Overlay = LuauEngine.Gameplay.HudLayout.Resolve(hud, width, height) };
+            RenderOverlay scriptHud = LuauEngine.Gameplay.HudLayout.Resolve(hud, width, height);
+            request = request with { Overlay = RenderOverlay.Combine(request.Overlay, scriptHud) };
         }
 
         RenderedFrame frame = renderer.Render(request);

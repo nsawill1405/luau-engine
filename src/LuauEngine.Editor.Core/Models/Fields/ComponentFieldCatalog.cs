@@ -31,6 +31,8 @@ public static partial class ComponentFieldCatalog
             AudioSourceComponent audioSource => AudioSourceFields(audioSource),
             AudioListenerComponent => Array.Empty<ComponentField>(),
             PostProcessingComponent postProcessing => PostProcessingFields(postProcessing),
+            ScreenGuiComponent screenGui => ScreenGuiFields(screenGui),
+            GuiElementComponent guiElement => GuiElementFields(guiElement),
             _ => throw new ArgumentException(
                 $"Component type {component.GetType().Name} has no inspector fields.",
                 nameof(component))

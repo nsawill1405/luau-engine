@@ -24,4 +24,29 @@ public sealed record RenderOverlay(IReadOnlyList<OverlayElement> Elements)
     public static readonly RenderOverlay Empty = new(Array.Empty<OverlayElement>());
 
     public bool IsEmpty => Elements.Count == 0;
+
+    public static RenderOverlay Combine(RenderOverlay? first, RenderOverlay? second)
+    {
+        bool firstEmpty = first is null || first.IsEmpty;
+        bool secondEmpty = second is null || second.IsEmpty;
+        if (firstEmpty && secondEmpty)
+        {
+            return Empty;
+        }
+
+        if (firstEmpty)
+        {
+            return second!;
+        }
+
+        if (secondEmpty)
+        {
+            return first!;
+        }
+
+        List<OverlayElement> merged = new(first!.Elements.Count + second!.Elements.Count);
+        merged.AddRange(first.Elements);
+        merged.AddRange(second.Elements);
+        return new RenderOverlay(merged);
+    }
 }

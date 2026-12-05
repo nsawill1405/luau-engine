@@ -73,6 +73,18 @@ public static class LuauEngineSnippets
               "ui.text(${5:\"Score: 0\"}, ${6:20}, ${7:20}, ${8:28}, \"${9|top_left,center,top_right,bottom_left|}\")"
             ]
           },
+          "Luau Engine ScreenGui Button": {
+            "scope": "luau,lua",
+            "prefix": "le-button",
+            "description": "Handle hover and click on a ScreenGui TextButton entity",
+            "body": [
+              "local hovered = ui.is_hovered(self.entity)",
+              "ui.set_bg_color(self.entity, if hovered then \"#1D8CFF\" else \"#0077FF\")",
+              "if ui.is_clicked(self.entity) then",
+              "\t$0",
+              "end"
+            ]
+          },
           "Luau Engine Net Sync": {
             "scope": "luau,lua",
             "prefix": "le-sync",
