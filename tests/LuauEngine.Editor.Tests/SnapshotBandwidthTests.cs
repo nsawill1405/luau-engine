@@ -64,7 +64,7 @@ public sealed class SnapshotBandwidthTests
         client.MessageReceived += payload => receivedPayload = payload;
         host.Start(port, "max-sequenced-payload-test");
         client.Connect("127.0.0.1", port, "max-sequenced-payload-test");
-        NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected);
+        NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
         var maxPayloadBytes = host.GetMaxSequencedPayloadSize();
         var payload = new byte[maxPayloadBytes];
 

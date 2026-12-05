@@ -164,7 +164,7 @@ public sealed class NetworkOwnershipTests
         var replicationHost = new TransformReplicationHost(host);
         host.Start(RejectedInputPort, "rejected-input-test");
         client.Connect("127.0.0.1", RejectedInputPort, "rejected-input-test");
-        NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected);
+        NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
         var malformedPayload = new byte[]
         {
             TransformReplicationMessages.InputCommandType,

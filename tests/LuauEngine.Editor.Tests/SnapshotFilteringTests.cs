@@ -92,7 +92,7 @@ public sealed class SnapshotFilteringTests
         Assert.True(replicationHost.LastSnapshotStats.IsKeyframe);
 
         client.Connect("127.0.0.1", JoinKeyframePort, "join-keyframe-test");
-        NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected);
+        NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
         replicationHost.SendSnapshot(hostWorld, 2);
 
         Assert.True(replicationHost.LastSnapshotStats.IsKeyframe);
