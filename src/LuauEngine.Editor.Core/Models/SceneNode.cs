@@ -26,6 +26,7 @@ public partial class SceneNode : ObservableObject
 
         this.sceneObject = sceneObject;
         Transform = new TransformState(transform);
+        Transform.Editing += OnTransformEditing;
         Transform.Edited += OnTransformEdited;
         Children = new ObservableCollection<SceneNode>();
         Components = new ObservableCollection<SceneComponent>();
@@ -45,6 +46,8 @@ public partial class SceneNode : ObservableObject
             SceneComponent.Describe(detachedTransform)
         };
     }
+
+    public event EventHandler<SceneNodeEditingEventArgs>? Editing;
 
     public event EventHandler? Edited;
 
@@ -147,9 +150,17 @@ public partial class SceneNode : ObservableObject
             return;
         }
 
+        SceneNodeEditingEventArgs editingArgs = new(SceneNodeEditKind.Rename, nameof(Name));
+        Editing?.Invoke(this, editingArgs);
         sceneObject.Name = newName;
         OnPropertyChanged(nameof(Name));
         Edited?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnTransformEditing(object? sender, PropertyEditingEventArgs e)
+    {
+        SceneNodeEditingEventArgs editingArgs = new(SceneNodeEditKind.Transform, e.PropertyName);
+        Editing?.Invoke(this, editingArgs);
     }
 
     private void OnTransformEdited(object? sender, EventArgs e)

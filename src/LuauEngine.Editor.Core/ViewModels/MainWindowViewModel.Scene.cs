@@ -13,6 +13,7 @@ public partial class MainWindowViewModel
         SceneNode parent = SelectedNode ?? RootNodes[0];
         SceneObjectId? parentId = parent.SceneObject?.Id;
         SceneNodeKind kind = SceneNodeKinds.Parse(kindText);
+        RecordHistory("Add " + SceneNodeKinds.DisplayText(kind));
 
         SceneObject sceneObject = Document.CreateObject(SceneNodeKinds.DefaultName(kind), parentId);
         sceneObject.AddComponent(new TransformComponent());
@@ -22,11 +23,11 @@ public partial class MainWindowViewModel
             sceneObject.AddComponent(kindComponent);
         }
 
-        SceneNode node = SceneNodeTreeBuilder.BuildSubtree(Document, sceneObject, OnSceneNodeEdited);
+        SceneNode node = BuildNodeSubtree(sceneObject);
         parent.Children.Add(node);
         SelectedNode = node;
         RefreshEntityCount();
-        IsDirty = true;
+        RefreshDirtyState();
         LogInfo("Added " + node.KindText + " '" + node.Name + "'.");
     }
 
@@ -45,11 +46,12 @@ public partial class MainWindowViewModel
             return;
         }
 
+        RecordHistory("Delete " + node.Name);
         Document.RemoveObject(node.RequireSceneObject().Id);
         parent.Children.Remove(node);
         SelectedNode = parent;
         RefreshEntityCount();
-        IsDirty = true;
+        RefreshDirtyState();
         LogInfo("Deleted '" + node.Name + "'.");
     }
 
@@ -68,15 +70,16 @@ public partial class MainWindowViewModel
             return;
         }
 
+        RecordHistory("Duplicate " + source.Name);
         string cloneName = MakeUniqueName(parent.Children, source.Name + " Copy");
         SceneObject sourceObject = source.RequireSceneObject();
         SceneObject cloneObject = SceneObjectDuplicator.DuplicateSubtree(Document, sourceObject, cloneName);
-        SceneNode clone = SceneNodeTreeBuilder.BuildSubtree(Document, cloneObject, OnSceneNodeEdited);
+        SceneNode clone = BuildNodeSubtree(cloneObject);
         int insertIndex = parent.Children.IndexOf(source) + 1;
         parent.Children.Insert(insertIndex, clone);
         SelectedNode = clone;
         RefreshEntityCount();
-        IsDirty = true;
+        RefreshDirtyState();
         LogInfo("Duplicated '" + source.Name + "'.");
     }
 
@@ -88,9 +91,10 @@ public partial class MainWindowViewModel
             return;
         }
 
+        RecordHistory("Add Script");
         SelectedNode.AddComponent(new ScriptComponent());
         AddScriptComponentCommand.NotifyCanExecuteChanged();
-        IsDirty = true;
+        RefreshDirtyState();
         LogInfo("Added Luau Script component to '" + SelectedNode.Name + "'.");
     }
 
@@ -112,16 +116,38 @@ public partial class MainWindowViewModel
 
     private void RebuildSceneNodes()
     {
-        SceneNode root = SceneNodeTreeBuilder.BuildRoot(Document, OnSceneNodeEdited);
+        SceneNode root = SceneNodeTreeBuilder.BuildRoot(Document, OnSceneNodeEditing, OnSceneNodeEdited);
         RootNodes.Clear();
         RootNodes.Add(root);
         SelectedNode = root;
         RefreshEntityCount();
     }
 
+    private SceneNode BuildNodeSubtree(SceneObject sceneObject)
+    {
+        return SceneNodeTreeBuilder.BuildSubtree(Document, sceneObject, OnSceneNodeEditing, OnSceneNodeEdited);
+    }
+
+    private void OnSceneNodeEditing(object? sender, SceneNodeEditingEventArgs e)
+    {
+        if (sender is not SceneNode node)
+        {
+            throw new InvalidOperationException("Scene node edits must come from a SceneNode.");
+        }
+
+        Guid objectId = node.RequireSceneObject().Id.Value;
+        if (e.Kind == SceneNodeEditKind.Rename)
+        {
+            RecordHistory("Rename " + node.Name, "rename:" + objectId);
+            return;
+        }
+
+        RecordHistory("Edit Transform", "transform:" + objectId + ":" + e.PropertyName);
+    }
+
     private void OnSceneNodeEdited(object? sender, EventArgs e)
     {
-        IsDirty = true;
+        RefreshDirtyState();
     }
 
     private static string MakeUniqueName(IEnumerable<SceneNode> siblings, string baseName)

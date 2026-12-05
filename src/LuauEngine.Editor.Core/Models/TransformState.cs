@@ -14,6 +14,8 @@ public sealed class TransformState : ObservableObject
         this.component = component;
     }
 
+    public event EventHandler<PropertyEditingEventArgs>? Editing;
+
     public event EventHandler? Edited;
 
     public double PositionX
@@ -77,6 +79,7 @@ public sealed class TransformState : ObservableObject
             return;
         }
 
+        RaiseEditing(propertyName);
         component.Position = position;
         RaiseEdited(propertyName);
     }
@@ -88,6 +91,7 @@ public sealed class TransformState : ObservableObject
             return;
         }
 
+        RaiseEditing(propertyName);
         component.RotationDegrees = rotationDegrees;
         RaiseEdited(propertyName);
     }
@@ -99,8 +103,15 @@ public sealed class TransformState : ObservableObject
             return;
         }
 
+        RaiseEditing(propertyName);
         component.Scale = scale;
         RaiseEdited(propertyName);
+    }
+
+    private void RaiseEditing(string propertyName)
+    {
+        PropertyEditingEventArgs args = new(propertyName);
+        Editing?.Invoke(this, args);
     }
 
     private void RaiseEdited(string propertyName)
