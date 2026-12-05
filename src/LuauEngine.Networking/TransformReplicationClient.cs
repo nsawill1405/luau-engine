@@ -40,6 +40,8 @@ public sealed partial class TransformReplicationClient
 
     public event Action<double>? PredictionCorrected;
 
+    public event Action<IReadOnlyDictionary<string, SharedStateValue>>? SharedStateReceived;
+
     public bool IsSessionReady { get; private set; }
 
     public event Action? SessionReady;
@@ -82,7 +84,7 @@ public sealed partial class TransformReplicationClient
         UpdateSessionReady();
     }
 
-    public void SendInput(Vector3 movement)
+    public void SendInput(Vector3 movement, uint buttons = 0)
     {
         if (!_client.IsConnected)
         {
@@ -94,8 +96,13 @@ public sealed partial class TransformReplicationClient
             throw new ArgumentException("Input movement must be finite.", nameof(movement));
         }
 
+        if (!NetworkButtons.IsValid(buttons))
+        {
+            throw new ArgumentException("Input buttons carry unknown bits.", nameof(buttons));
+        }
+
         _nextInputSequence++;
-        var command = new ClientInputCommand(_nextInputSequence, InputMovement.Clamp(movement));
+        var command = new ClientInputCommand(_nextInputSequence, InputMovement.Clamp(movement)) { Buttons = buttons };
         _client.SendSequenced(TransformReplicationMessages.WriteInputCommand(command));
         _pendingInputs.Add(command);
         while (_pendingInputs.Count > MaxPendingInputs)
@@ -110,6 +117,12 @@ public sealed partial class TransformReplicationClient
     {
         if (payload.Length == 0)
         {
+            return;
+        }
+
+        if (payload[0] == SharedStateMessages.MessageType)
+        {
+            SharedStateReceived?.Invoke(SharedStateMessages.Read(payload));
             return;
         }
 

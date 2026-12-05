@@ -8,7 +8,7 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class ComponentFieldCatalogTests
 {
-    private const int DescribableComponentCount = 16;
+    private const int DescribableComponentCount = 17;
 
     [Fact]
     public void CatalogListsEveryPublicSettablePropertyOfEveryDescribableComponent()

@@ -135,6 +135,17 @@ public sealed partial class TransformReplicationHost
         return hasPeers;
     }
 
+    // engine-owned diff carrier: game code decides which keys changed, networking just ships them
+    public void SendSharedStateToAll(IReadOnlyDictionary<string, SharedStateValue> diff)
+    {
+        _host.Broadcast(SharedStateMessages.Write(diff));
+    }
+
+    public void SendSharedStateTo(int peerId, IReadOnlyDictionary<string, SharedStateValue> fullState)
+    {
+        _host.Send(peerId, SharedStateMessages.Write(fullState));
+    }
+
     public void ApplyQueuedInputs(EcsWorld world, Action<Entity, ClientInputCommand> applyInput)
     {
         _inputProcessor.ApplyQueuedInputs(world, applyInput);

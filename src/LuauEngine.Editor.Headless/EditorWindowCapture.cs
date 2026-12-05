@@ -17,7 +17,8 @@ public static class EditorWindowCapture
         int width,
         int height,
         string outputPngPath,
-        Action<MainWindowViewModel>? prepareViewModel = null)
+        Action<MainWindowViewModel>? prepareViewModel = null,
+        Action<MainWindowViewModel>? cleanupViewModel = null)
     {
         Dispatcher.UIThread.VerifyAccess();
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPngPath);
@@ -67,6 +68,9 @@ public static class EditorWindowCapture
         }
         finally
         {
+            // callers use this to stop play sessions or other state the capture started
+            cleanupViewModel?.Invoke(viewModel);
+
             // detaching the view model skips the unsaved-changes prompt for this throwaway capture
             window.DataContext = null;
             window.Close();

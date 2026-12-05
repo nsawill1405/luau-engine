@@ -52,6 +52,17 @@
                      FontSize="11"
                      VerticalAlignment="Center" />
         </StackPanel>
+        <ToolTip.Tip>
+          <StackPanel Spacing="4" Margin="4">
+            <TextBlock Text="Network session" FontSize="11" />
+            <TextBox Text="{Binding HostJoinCodeText}"
+                     IsReadOnly="True"
+                     FontSize="11"
+                     IsVisible="{Binding !!HostJoinCodeText}"
+                     BorderThickness="0"
+                     MinWidth="180" />
+          </StackPanel>
+        </ToolTip.Tip>
       </Border>
     </Grid>
   </Border>

@@ -20,6 +20,7 @@ public sealed partial class ScriptGameSystem
         RegisterStateApi();
         RegisterRenderApi();
         RegisterUiApi();
+        RegisterNetApi();
         RegisterLogApi();
     }
 

@@ -23,6 +23,7 @@ public static partial class ComponentFieldCatalog
             SpriteRendererComponent sprite => SpriteRendererFields(sprite),
             ScriptComponent script => ScriptFields(script),
             NetworkReplicationComponent replication => NetworkReplicationFields(replication),
+            NetworkPlayerComponent => Array.Empty<ComponentField>(),
             RigidbodyComponent rigidbody => RigidbodyFields(rigidbody),
             ColliderComponent collider => ColliderFields(collider),
             Rigidbody2DComponent rigidbody2D => Rigidbody2DFields(rigidbody2D),
@@ -139,7 +140,12 @@ public static partial class ComponentFieldCatalog
                 "Script",
                 AssetType.Script,
                 () => script.ScriptAssetId,
-                value => script.ScriptAssetId = value)
+                value => script.ScriptAssetId = value),
+            ComponentField.Enum(
+                nameof(ScriptComponent.RunOn),
+                "Run on",
+                () => script.RunOn,
+                value => script.RunOn = value)
         };
     }
 

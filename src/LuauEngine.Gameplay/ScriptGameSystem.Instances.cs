@@ -13,6 +13,11 @@ public sealed partial class ScriptGameSystem
         var candidates = new List<(Entity Entity, ScriptComponent Script)>();
         foreach ((Entity entity, ScriptComponent script) in current.World.Query<ScriptComponent>())
         {
+            if (runOnFilter is not null && script.RunOn != runOnFilter.Value)
+            {
+                continue;
+            }
+
             if (!instances.ContainsKey(entity) && !skippedEntities.Contains(entity))
             {
                 candidates.Add((entity, script));

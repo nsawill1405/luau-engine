@@ -31,6 +31,7 @@ public sealed class SceneComponent
             SpriteRendererComponent => new SceneComponent("Sprite", "Object", component),
             ScriptComponent => new SceneComponent("Luau Script", "Scripting", component),
             NetworkReplicationComponent => new SceneComponent("Network Replication", "Network", component),
+            NetworkPlayerComponent => new SceneComponent("Network Player", "Network", component),
             RigidbodyComponent => new SceneComponent("Rigidbody", "Physics", component),
             BoxColliderComponent => new SceneComponent("Box Collider", "Physics", component),
             SphereColliderComponent => new SceneComponent("Sphere Collider", "Physics", component),

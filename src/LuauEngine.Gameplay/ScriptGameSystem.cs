@@ -28,6 +28,8 @@ public sealed partial class ScriptGameSystem : IGameSystem
     private readonly Dictionary<string, object?> sharedState = new(StringComparer.Ordinal);
     private readonly List<QueuedPhysicsEvent> physicsEvents = new();
     private readonly List<Entity> pendingDestroys = new();
+    private readonly ScriptRunOn? runOnFilter;
+    private readonly NetworkScriptHooks? networkHooks;
     private GameContext? context;
     private ScriptPhase phase = ScriptPhase.None;
     private ScriptInstance? currentInstance;
@@ -39,7 +41,9 @@ public sealed partial class ScriptGameSystem : IGameSystem
         AudioSystem? audio,
         Action<ScriptLogEntry> logSink,
         TimeSpan? callBudget = null,
-        PhysicsWorld2D? physics2D = null)
+        PhysicsWorld2D? physics2D = null,
+        ScriptRunOn? runOnFilter = null,
+        NetworkScriptHooks? networkHooks = null)
     {
         ArgumentNullException.ThrowIfNull(logSink);
         this.assets = assets;
@@ -48,6 +52,8 @@ public sealed partial class ScriptGameSystem : IGameSystem
         this.audio = audio;
         this.logSink = logSink;
         resolveClip = AudioClipResolvers.For(assets);
+        this.runOnFilter = runOnFilter;
+        this.networkHooks = networkHooks;
 
         runtime = new LuauRuntime
         {

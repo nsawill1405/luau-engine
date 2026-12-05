@@ -273,6 +273,7 @@ public sealed partial class ScriptGameSystem
         runtime.Register("state", "set", call =>
         {
             string key = call.GetString(1);
+            SharedStateChanged?.Invoke(key);
             switch (call.GetType(2))
             {
                 case LuauType.Nil:

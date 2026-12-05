@@ -1,5 +1,6 @@
 using LuauEngine.Assets;
 using LuauEngine.Audio;
+using LuauEngine.Networking;
 using LuauEngine.Physics;
 using LuauEngine.Physics.TwoD;
 using LuauEngine.Runtime;
@@ -10,7 +11,7 @@ namespace LuauEngine.Gameplay;
 // owns everything a live run of a scene needs: input, the game loop, physics worlds, audio and scripts.
 // scripts run before physics so fixed_update can steer the step about to happen; contact events generated
 // by a step reach scripts at the start of the next one. RunScene and editor play mode share this wiring.
-public sealed class PlaySession : IDisposable
+public sealed partial class PlaySession : IDisposable
 {
     private static readonly HudFrame EmptyHud = new();
 
@@ -25,20 +26,44 @@ public sealed class PlaySession : IDisposable
         EcsWorld world,
         AssetDatabase? assets,
         AudioOutput audioOutput,
-        Action<ScriptLogEntry> scriptLog)
+        Action<ScriptLogEntry> scriptLog,
+        NetworkPlayOptions? network = null)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(scriptLog);
         World = world;
+        NetworkMode = network?.Mode ?? NetworkPlayMode.Offline;
 
         audio = new AudioSystem(new AudioSettings(Output: audioOutput));
-        physics = ScenePhysicsKinds.Has3D(world) ? new PhysicsWorld() : null;
-        physics2D = ScenePhysicsKinds.Has2D(world) ? new PhysicsWorld2D() : null;
+        bool isClient = NetworkMode == NetworkPlayMode.Client;
+        // clients are pure viewers of the host's physics; their world still carries the components
+        physics = !isClient && ScenePhysicsKinds.Has3D(world) ? new PhysicsWorld() : null;
+        physics2D = !isClient && ScenePhysicsKinds.Has2D(world) ? new PhysicsWorld2D() : null;
+
+        SetupNetworking(network, scriptLog);
 
         List<IGameSystem> systems = new();
+        if (hostInputSystem is not null)
+        {
+            systems.Add(hostInputSystem);
+        }
+
+        if (clientSystem is not null)
+        {
+            systems.Add(clientSystem);
+        }
+
         if (SceneScripting.HasScripts(world))
         {
-            scripts = new ScriptGameSystem(assets, physics, audio, scriptLog, physics2D: physics2D);
+            ScriptRunOn? filter = isClient ? ScriptRunOn.Everyone : null;
+            scripts = new ScriptGameSystem(
+                assets,
+                physics,
+                audio,
+                scriptLog,
+                physics2D: physics2D,
+                runOnFilter: filter,
+                networkHooks: networkHooks);
             systems.Add(scripts);
         }
 
@@ -54,6 +79,15 @@ public sealed class PlaySession : IDisposable
 
         systems.Add(new AudioGameSystem(audio, AudioClipResolvers.For(assets)));
 
+        if (hostReplicationSystem is not null)
+        {
+            // replication runs after physics so snapshots carry the step that just happened
+            hostReplicationSystem.AttachScripts(scripts);
+            systems.Add(hostReplicationSystem);
+        }
+
+        clientSystem?.AttachScripts(scripts);
+
         Input = new InputState();
         loop = new GameLoop(world, systems, Input, InputMap.Default);
         loop.SystemFailed += OnSystemFailed;
@@ -65,14 +99,25 @@ public sealed class PlaySession : IDisposable
 
     public InputState Input { get; }
 
+    public NetworkPlayMode NetworkMode { get; }
+
+    // client-side: the round trip to the host in milliseconds, for the editor status chip
+    public int? NetworkPingMs => clientTransport?.RoundTripTimeMs;
+
+    // fires when a client session ends for any reason; the editor uses it to leave play mode
+    public event Action<NetworkDisconnectReason>? NetworkDisconnected;
+
     // what scripts drew in the most recent update; empty when the scene has no scripts
     public HudFrame Hud => scripts?.Hud ?? EmptyHud;
+
+    public ScriptGameSystem? Scripts => scripts;
 
     public GameContext Context => loop.Context;
 
     public void Start()
     {
         ThrowIfDisposed();
+        StartNetworking();
         loop.Start();
     }
 
@@ -95,6 +140,9 @@ public sealed class PlaySession : IDisposable
             loop.Stop();
         }
 
+        StopNetworking();
+        clientTransport?.Dispose();
+        hostTransport?.Dispose();
         physics?.Dispose();
         audio.Dispose();
     }

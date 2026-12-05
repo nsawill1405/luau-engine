@@ -53,6 +53,16 @@
                 Command="{Binding TogglePlayCommand}"
                 MinWidth="54" />
         <Button Classes="ghost"
+                x:Name="HostButton"
+                Content="{Binding HostButtonText}"
+                Command="{Binding HostPlayCommand}"
+                MinWidth="54" />
+        <Button Classes="ghost"
+                x:Name="JoinButton"
+                Content="Join…"
+                Click="JoinButton_Click"
+                MinWidth="54" />
+        <Button Classes="ghost"
                 Content="{Binding PauseButtonText}"
                 Command="{Binding TogglePauseCommand}"
                 IsEnabled="{Binding CanPause}"

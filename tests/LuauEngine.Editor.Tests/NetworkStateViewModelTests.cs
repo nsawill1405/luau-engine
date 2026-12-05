@@ -23,8 +23,9 @@ public sealed class NetworkStateViewModelTests
         var viewModel = new MainWindowViewModel(new FakeSceneFileDialog());
 
         viewModel.NetworkMode = NetworkSessionMode.Host;
+        viewModel.NetworkPlayerCount = 1;
 
-        Assert.Equal("Hosting", viewModel.NetworkStatusText);
+        Assert.Equal("Hosting · 1 player", viewModel.NetworkStatusText);
         Assert.True(viewModel.IsNetworkActive);
     }
 

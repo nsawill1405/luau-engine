@@ -41,6 +41,11 @@ Only transforms, ownership and spawned entities move across. Game state outside 
 
 Visual correction smoothing, a relay for peers that cannot punch through, and migration of game state remain missing. The introducer has no rate limiting or authentication of its own, and the join code must reach players out of band.
 
+Protocol version 7 adds buttons to client input and replicates the script shared state. `ClientInputCommand` carries a `Buttons` bitfield with named bits in `NetworkButtons` (jump, fire, interact); unknown bits are rejected as malformed input just like bad sequence numbers. The host sends a reliable `SharedStateMessage` carrying the keys of the script shared state that changed in a step — number, string, boolean, or removal — capped at 256 keys and 1 KB per string, with violations throwing on the host. Late joiners receive the full copy right after the entity manifest. The networking layer carries an engine-owned diff dictionary and has no Gameplay dependency.
+
+Gameplay builds sessions on this with `NetworkPlayOptions` on `PlaySession` (offline, host, or client). Scenes mark one object with `NetworkPlayerComponent` as the per-player template: the validator allows at most one and requires `NetworkReplicationComponent` on it, and the template never enters the play world in any mode. A host spawns one owned copy per joining peer (at the template transform, offset +2 on X per player index) and destroys it when the peer leaves, registered in the `NetworkSpawnRegistry` under a key built from the template object. Script components pick their authority with `run_on`: absent or `"authority"` runs offline and on the host, `"everyone"` also runs on clients. Host sessions poll and apply queued peer inputs before scripts and send snapshots plus shared-state diffs after physics each fixed step; client sessions run no physics, run only `everyone` scripts, interpolate remote transforms, apply replicated state into the script `state` table, and send the local `move` axis and jump/fire/interact buttons each fixed step. Scripts read all of this through the `net` API described in [[Script System]].
+
+
 ## Links
 
 - Uses the LiteNetLib behavior validated in [[Architecture Validation]].
