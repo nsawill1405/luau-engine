@@ -158,6 +158,64 @@ public sealed class ViewportCameraUiTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void ClickingOrientationGizmoAxesAlignsAndFlipsTheEditorCamera()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        MainWindow window = HeadlessEditorWindow.Show(viewModel, WindowWidth, WindowHeight);
+        ViewportPanel viewport = FindViewport(window);
+        Canvas gizmo = viewport.FindControl<Canvas>("OrientationGizmoCanvas")!;
+
+        Point xBefore = viewport.GetOrientationHandlePoint("X");
+        ClickGizmo(window, gizmo, xBefore);
+        Assert.Equal(-90.0, viewModel.EditorCamera.YawDegrees, 3);
+        Assert.Equal(0.0, viewModel.EditorCamera.PitchDegrees, 3);
+
+        // handle projection moved after rotating the camera
+        Point xAfter = viewport.GetOrientationHandlePoint("X");
+        Assert.NotEqual(xBefore, xAfter);
+
+        // clicking X again while already aligned flips to -X
+        ClickGizmo(window, gizmo, xAfter);
+        Assert.Equal(90.0, viewModel.EditorCamera.YawDegrees, 3);
+        Assert.Equal(0.0, viewModel.EditorCamera.PitchDegrees, 3);
+
+        // clicking Y snaps to top-down view
+        Point yPoint = viewport.GetOrientationHandlePoint("Y");
+        ClickGizmo(window, gizmo, yPoint);
+        Assert.Equal(EditorCamera.MaximumPitchDegrees, viewModel.EditorCamera.PitchDegrees, 3);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void DraggingOrientationGizmoOrbitsTheEditorCamera()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        MainWindow window = HeadlessEditorWindow.Show(viewModel, WindowWidth, WindowHeight);
+        ViewportPanel viewport = FindViewport(window);
+        Canvas gizmo = viewport.FindControl<Canvas>("OrientationGizmoCanvas")!;
+        Point start = gizmo.TranslatePoint(new Point(38.0, 38.0), window)!.Value;
+        Point end = new(start.X + 40.0, start.Y + 20.0);
+
+        window.MouseDown(start, MouseButton.Left, RawInputModifiers.None);
+        window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+        window.MouseUp(end, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(viewModel.EditorCamera.YawDegrees > 0.0);
+        Assert.True(viewModel.EditorCamera.PitchDegrees > EditorCamera.DefaultPitchDegrees);
+        window.Close();
+    }
+
+    private static void ClickGizmo(MainWindow window, Canvas gizmo, Point localPoint)
+    {
+        Point? windowPoint = gizmo.TranslatePoint(localPoint, window);
+        Assert.NotNull(windowPoint);
+        window.MouseDown(windowPoint.Value, MouseButton.Left, RawInputModifiers.None);
+        window.MouseUp(windowPoint.Value, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private static ViewportPanel FindViewport(MainWindow window)
     {
         return window.GetVisualDescendants().OfType<ViewportPanel>().Single();

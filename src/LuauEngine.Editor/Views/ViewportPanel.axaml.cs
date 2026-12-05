@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -10,35 +11,54 @@ using LuauEngine.Rendering;
 
 namespace LuauEngine.Editor.Views;
 
-// camera input lives in ViewportPanel.CameraInput.cs, play mode pointer forwarding in ViewportPanel.PlayInput.cs
+// camera input lives in ViewportPanel.CameraInput.cs, play mode pointer forwarding in ViewportPanel.PlayInput.cs,
+// and the interactive top-right XYZ orientation compass in ViewportPanel.OrientationGizmo.cs
 public partial class ViewportPanel : UserControl
 {
     private const double MillisecondsPerSecond = 1000.0;
+    private const double MinimumFrameDeltaSeconds = 0.001;
+    private const double MaximumFrameDeltaSeconds = 0.1;
+    private const double StatsUpdateIntervalSeconds = 0.12;
+    private const double StatsSmoothingAlpha = 0.15;
 
     private readonly FrameBitmapWriter bitmapWriter = new();
+    private readonly Stopwatch frameLoopStopwatch = new();
     private ViewportRenderSession? session;
     private MainWindowViewModel? viewModel;
     private bool isAttached;
     private bool renderQueued;
     private bool rendererFailed;
+    private bool frameLoopRunning;
+    private double smoothedFrameIntervalSeconds = 1.0 / 60.0;
+    private double smoothedRenderMilliseconds;
+    private double statsRefreshAccumulator;
 
     public ViewportPanel()
     {
         InitializeComponent();
         InitialiseToolInput();
         InitialiseGizmos();
+        InitialiseOrientationGizmo();
     }
+
+    private static bool IsDesktopRuntime =>
+        Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         isAttached = true;
+        UpdateOrientationGizmo();
+        StartFrameLoopIfDesktop();
         QueueRender();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         isAttached = false;
+        frameLoopRunning = false;
+        frameLoopStopwatch.Reset();
+        ResetSmoothCameraState();
         session?.Dispose();
         session = null;
         RendererFrameImage.Source = null;
@@ -61,6 +81,7 @@ public partial class ViewportPanel : UserControl
         }
 
         ReportPlayViewportSize();
+        UpdateOrientationGizmo();
         QueueRender();
     }
 
@@ -85,39 +106,82 @@ public partial class ViewportPanel : UserControl
         }
     }
 
+    // continuous vsync-locked render loop on desktop so the viewport repaints every frame,
+    // smooth camera motion stays silky, and FPS/ms stays live even when the camera is still
+    private void StartFrameLoopIfDesktop()
+    {
+        if (!IsDesktopRuntime || frameLoopRunning)
+        {
+            return;
+        }
+
+        frameLoopRunning = true;
+        frameLoopStopwatch.Restart();
+        ScheduleNextAnimationFrame();
+    }
+
+    private void ScheduleNextAnimationFrame()
+    {
+        TopLevel? topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is not null && isAttached && frameLoopRunning)
+        {
+            topLevel.RequestAnimationFrame(OnAnimationFrame);
+        }
+    }
+
+    private void OnAnimationFrame(TimeSpan _)
+    {
+        if (!isAttached || !frameLoopRunning)
+        {
+            return;
+        }
+
+        ScheduleNextAnimationFrame();
+
+        double elapsedSeconds = frameLoopStopwatch.Elapsed.TotalSeconds;
+        frameLoopStopwatch.Restart();
+        double deltaSeconds = Math.Clamp(elapsedSeconds, MinimumFrameDeltaSeconds, MaximumFrameDeltaSeconds);
+
+        AdvanceSmoothCamera(deltaSeconds);
+        UpdateGizmos();
+        UpdateOrientationGizmo();
+        double? renderMilliseconds = RenderNow();
+        UpdateLiveFrameStats(deltaSeconds, renderMilliseconds);
+    }
+
     // several edits in one dispatcher pass, like a drag or an undo, collapse into one render
     private void QueueRender()
     {
         UpdateGizmos();
-        if (renderQueued)
+        UpdateOrientationGizmo();
+        if (frameLoopRunning || renderQueued)
         {
             return;
         }
 
         renderQueued = true;
-        Dispatcher.UIThread.Post(RenderNow, DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(() => RenderNow(), DispatcherPriority.Background);
     }
 
-    private void RenderNow()
+    private double? RenderNow()
     {
         renderQueued = false;
         if (!isAttached || viewModel is null || rendererFailed)
         {
-            return;
+            return null;
         }
 
         // headless sessions have no desktop lifetime and may have no gpu, so skip the live renderer
-        bool hasDesktopLifetime = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
-        if (!hasDesktopLifetime)
+        if (!IsDesktopRuntime)
         {
             RendererFrameImage.IsVisible = false;
-            return;
+            return null;
         }
 
         PixelSize renderSize = CurrentRenderSize();
         if (renderSize.Width <= 0 || renderSize.Height <= 0)
         {
-            return;
+            return null;
         }
 
         try
@@ -147,18 +211,54 @@ public partial class ViewportPanel : UserControl
                     renderSize.Height,
                     viewModel.ShowOverlays);
             }
+
             bitmapWriter.Present(frame.Frame, RendererFrameImage);
-            ShowFrameStats(frame);
+            ShowRenderStatus(frame);
+            return frame.RenderMilliseconds;
         }
         catch (RendererUnavailableException exception)
         {
             ShowRendererFailure(exception);
+            return null;
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {
             // scene or asset problems such as a parent cycle or a broken mesh; the next edit tries again
             ShowStatus("Scene could not be drawn: " + exception.Message);
+            return null;
         }
+    }
+
+    private void UpdateLiveFrameStats(double frameDeltaSeconds, double? renderMilliseconds)
+    {
+        smoothedFrameIntervalSeconds +=
+            (frameDeltaSeconds - smoothedFrameIntervalSeconds) * StatsSmoothingAlpha;
+        if (renderMilliseconds is not null)
+        {
+            if (smoothedRenderMilliseconds <= 0.0)
+            {
+                smoothedRenderMilliseconds = renderMilliseconds.Value;
+            }
+            else
+            {
+                smoothedRenderMilliseconds +=
+                    (renderMilliseconds.Value - smoothedRenderMilliseconds) * StatsSmoothingAlpha;
+            }
+        }
+
+        statsRefreshAccumulator += frameDeltaSeconds;
+        if (statsRefreshAccumulator < StatsUpdateIntervalSeconds)
+        {
+            return;
+        }
+
+        statsRefreshAccumulator = 0.0;
+        double framesPerSecond = 1.0 / Math.Max(smoothedFrameIntervalSeconds, MinimumFrameDeltaSeconds);
+        double displayMilliseconds = smoothedRenderMilliseconds > 0.0
+            ? smoothedRenderMilliseconds
+            : smoothedFrameIntervalSeconds * MillisecondsPerSecond;
+        FramesPerSecondText.Text = framesPerSecond.ToString("0", CultureInfo.InvariantCulture) + " FPS";
+        FrameTimeText.Text = displayMilliseconds.ToString("0.0", CultureInfo.InvariantCulture) + " ms";
     }
 
     // null lets the extractor use the scene's own camera
@@ -182,12 +282,8 @@ public partial class ViewportPanel : UserControl
         return new PixelSize(clampedWidth, clampedHeight);
     }
 
-    private void ShowFrameStats(ViewportFrame frame)
+    private void ShowRenderStatus(ViewportFrame frame)
     {
-        double milliseconds = frame.RenderMilliseconds;
-        double framesPerSecond = MillisecondsPerSecond / Math.Max(milliseconds, 0.001);
-        FrameTimeText.Text = milliseconds.ToString("0.0", CultureInfo.InvariantCulture) + " ms";
-        FramesPerSecondText.Text = framesPerSecond.ToString("0", CultureInfo.InvariantCulture) + " FPS";
         RendererStatusText.IsVisible = false;
         RendererFrameImage.IsVisible = true;
 

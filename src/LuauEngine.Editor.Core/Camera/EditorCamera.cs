@@ -76,6 +76,22 @@ public sealed class EditorCamera
         RaiseChanged();
     }
 
+    // snaps the orbit angles directly while keeping Target and Distance unchanged
+    public void SetViewAngles(double yawDegrees, double pitchDegrees)
+    {
+        double yaw = WrapDegrees(yawDegrees);
+        double pitch = Math.Clamp(pitchDegrees, MinimumPitchDegrees, MaximumPitchDegrees);
+        YawDegrees = yaw;
+        PitchDegrees = pitch;
+        RaiseChanged();
+    }
+
+    // shortest signed turn in (-180, 180] from one yaw angle to another
+    public static double ShortestAngleDelta(double fromDegrees, double toDegrees)
+    {
+        return WrapDegrees(toDegrees - fromDegrees);
+    }
+
     // first-person look: the camera stays where it is and only its view direction turns,
     // so the target swings around the camera instead of the camera circling the target
     public void Look(double deltaYawDegrees, double deltaPitchDegrees)
@@ -209,7 +225,10 @@ public sealed class EditorCamera
         }
 
         float aspectRatio = (float)(viewportWidth / viewportHeight);
-        RenderCamera camera = ToRenderCamera(aspectRatio, SceneRenderExtractor.DefaultNearClip, SceneRenderExtractor.DefaultFarClip);
+        RenderCamera camera = ToRenderCamera(
+            aspectRatio,
+            SceneRenderExtractor.DefaultNearClip,
+            SceneRenderExtractor.DefaultFarClip);
         Matrix4x4 viewProjection = camera.View * camera.Projection;
         if (!Matrix4x4.Invert(viewProjection, out Matrix4x4 inverse))
         {
