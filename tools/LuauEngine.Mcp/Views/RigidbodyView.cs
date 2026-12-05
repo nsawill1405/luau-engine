@@ -5,4 +5,5 @@ public sealed record RigidbodyView(
     double Mass,
     double LinearDamping,
     double AngularDamping,
-    bool UseGravity) : ComponentView;
+    bool UseGravity,
+    bool FreezeRotation) : ComponentView;

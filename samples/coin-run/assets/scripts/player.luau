@@ -41,9 +41,6 @@ function player:fixed_update(dt: number)
 		return
 	end
 
-	-- physics would tip the box over, so keep it upright every step
-	transform.set_rotation(self.entity, ZERO)
-
 	local move: vector = input.axis("move")
 	local current: vector = physics.velocity(self.entity)
 	local verticalSpeed: number = current.y

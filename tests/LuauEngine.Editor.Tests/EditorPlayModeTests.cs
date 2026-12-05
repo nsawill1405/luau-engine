@@ -132,6 +132,21 @@ public sealed class EditorPlayModeTests
     }
 
     [Fact]
+    public void ScriptLogsInTheConsoleStartWithTheirFrameNumber()
+    {
+        using StarterProjectCopy project = new();
+        MainWindowViewModel viewModel = OpenStarterScene(project);
+
+        viewModel.TogglePlayCommand.Execute(null);
+
+        // the starter player logs from start(), before the first frame
+        Assert.Contains(viewModel.ConsoleEntries, entry =>
+            entry.Message.StartsWith("[f 0] ") && entry.Message.Contains("player script running as Player"));
+        Assert.Equal("[f 412] ", MainWindowViewModel.FormatFramePrefix(412));
+        viewModel.TogglePlayCommand.Execute(null);
+    }
+
+    [Fact]
     public void InputForwardingIsANoopOutsidePlayMode()
     {
         FakeSceneFileDialog dialog = new();

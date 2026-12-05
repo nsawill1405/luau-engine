@@ -156,6 +156,33 @@ public sealed class InputStateTests
     }
 
     [Fact]
+    public void ScreenSizeIsStoredAndRejectsBadValues()
+    {
+        InputState input = new();
+        Assert.Equal(Vector2.Zero, input.ScreenSize);
+
+        input.SetScreenSize(new Vector2(1280f, 720f));
+
+        Assert.Equal(new Vector2(1280f, 720f), input.ScreenSize);
+        Assert.Throws<ArgumentOutOfRangeException>(() => input.SetScreenSize(new Vector2(-1f, 10f)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => input.SetScreenSize(new Vector2(float.NaN, 10f)));
+    }
+
+    [Fact]
+    public void ReleaseMouseButtonsKeepsKeysHeld()
+    {
+        InputState input = new();
+        input.KeyDown(Key.W);
+        input.MouseButtonDown(MouseButton.Left);
+
+        input.ReleaseMouseButtons();
+
+        Assert.True(input.IsDown(Key.W));
+        Assert.False(input.IsDown(MouseButton.Left));
+        Assert.True(input.WasReleased(MouseButton.Left));
+    }
+
+    [Fact]
     public void FrameCallsMustPair()
     {
         InputState input = new();

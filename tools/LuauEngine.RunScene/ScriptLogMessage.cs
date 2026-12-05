@@ -1,6 +1,12 @@
 namespace LuauEngine.RunScene;
 
-public sealed record ScriptLogMessage(string Level, string Message, string? AssetPath, string? EntityName)
+public sealed record ScriptLogMessage(
+    string Level,
+    string Message,
+    string? AssetPath,
+    string? EntityName,
+    long Frame,
+    long FixedStep)
 {
     public static ScriptLogMessage From(LuauEngine.Gameplay.ScriptLogEntry entry)
     {
@@ -11,6 +17,12 @@ public sealed record ScriptLogMessage(string Level, string Message, string? Asse
             _ => "error"
         };
 
-        return new ScriptLogMessage(level, entry.Message, entry.AssetPath, entry.EntityName);
+        return new ScriptLogMessage(
+            level,
+            entry.Message,
+            entry.AssetPath,
+            entry.EntityName,
+            entry.Frame,
+            entry.FixedStep);
     }
 }

@@ -82,7 +82,7 @@ Scripts are sandboxed: no file or process access, a 50 ms per-call budget, and e
 
 ## Run a scene headlessly
 
-`tools/LuauEngine.RunScene` loads a scene, runs it through the game loop with physics and silent audio for a fixed number of frames, and prints a JSON summary with frame and fixed-step counts, object positions, failed systems and warnings. `--input` replays a JSON list of `{ "frame": 0, "key": "Space", "down": true }` events. `--out` renders the last frame to a PNG. It exits with 1 if any system failed during the run.
+`tools/LuauEngine.RunScene` loads a scene, runs it through the game loop with physics and silent audio for a fixed number of frames, and prints a JSON summary with frame and fixed-step counts, object positions, failed systems and warnings. `--input` replays a JSON list of events. Each event has a `frame` and exactly one of `{ "key": "Space", "down": true }`, `{ "mouse": "left", "down": true }` (left, right or middle), `{ "move": [x, y] }` in pixels from the top-left of the `--width` by `--height` screen, or `{ "wheel": 1 }`. Unknown or extra fields are rejected. Script log entries carry the frame and fixed step they were written in. `--out` renders the last frame to a PNG. It exits with 1 if any system failed during the run.
 
 ```sh
 dotnet run --project tools/LuauEngine.RunScene -c Release -- \

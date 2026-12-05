@@ -84,6 +84,12 @@ internal sealed class BodySynchronizer
             definition.Shape,
             definition.Mass,
             out BodyInertia inertia);
+        if (definition.FreezeRotation)
+        {
+            // zero inverse inertia means no torque or contact can change the angular velocity
+            inertia.InverseInertiaTensor = default;
+        }
+
         RigidPose pose = PoseMath.ToBodyPose(transform.Position, transform.RotationDegrees, definition.ScaledCenter);
         CollidableReference collidable = AddToSimulation(definition.Kind, pose, shape, inertia);
         return new PhysicsBody(entity, definition, collidable, shape)

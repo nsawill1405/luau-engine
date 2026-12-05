@@ -229,6 +229,8 @@ public sealed partial class ScriptGameSystem
             GameContext current = RequireContext();
             return call.Return(current.Input.IsDown(key));
         });
+
+        RegisterMouseApi();
     }
 
     private void RegisterTimeApi()
