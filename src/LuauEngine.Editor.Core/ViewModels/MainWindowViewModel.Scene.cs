@@ -143,7 +143,7 @@ public partial class MainWindowViewModel
             return;
         }
 
-                string keySuffix = isApplyingViewportDrag ? ":drag" : ":" + e.PropertyName;
+        string keySuffix = isApplyingViewportDrag ? ":drag" : ":" + e.PropertyName;
         RecordHistory("Edit Transform", "transform:" + objectId + keySuffix);
     }
 
