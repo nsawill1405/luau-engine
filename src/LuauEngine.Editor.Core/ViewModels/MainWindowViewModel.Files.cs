@@ -14,6 +14,7 @@ public partial class MainWindowViewModel
     private const string DirtyMarker = " •";
 
     private string? scenePath;
+    private string? pendingScenePath;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(WindowTitle))]
@@ -66,7 +67,9 @@ public partial class MainWindowViewModel
     private async Task ConfirmDiscardAsync()
     {
         PendingSceneAction confirmedAction = PendingSceneAction;
+        string? targetScenePath = pendingScenePath;
         PendingSceneAction = PendingSceneAction.None;
+        pendingScenePath = null;
 
         if (confirmedAction == PendingSceneAction.NewScene)
         {
@@ -80,6 +83,16 @@ public partial class MainWindowViewModel
             return;
         }
 
+        if (confirmedAction == PendingSceneAction.OpenSpecificScene)
+        {
+            if (!string.IsNullOrWhiteSpace(targetScenePath))
+            {
+                OpenScenePath(targetScenePath);
+            }
+
+            return;
+        }
+
         if (confirmedAction == PendingSceneAction.CloseWindow)
         {
             ConfirmClose();
@@ -90,6 +103,20 @@ public partial class MainWindowViewModel
     private void CancelDiscard()
     {
         PendingSceneAction = PendingSceneAction.None;
+        pendingScenePath = null;
+    }
+
+    public void RequestOpenScenePath(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (IsDirty)
+        {
+            pendingScenePath = path;
+            PendingSceneAction = PendingSceneAction.OpenSpecificScene;
+            return;
+        }
+
+        OpenScenePath(path);
     }
 
     [RelayCommand(CanExecute = nameof(CanEditScene))]

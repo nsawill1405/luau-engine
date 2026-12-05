@@ -30,11 +30,14 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanPause))]
     [NotifyPropertyChangedFor(nameof(ModeText))]
     [NotifyPropertyChangedFor(nameof(CanEditScene))]
+    [NotifyPropertyChangedFor(nameof(CanOpenAddComponentPicker))]
     [NotifyCanExecuteChangedFor(nameof(UndoCommand))]
     [NotifyCanExecuteChangedFor(nameof(RedoCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveSceneCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveSceneAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveComponentCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleAddComponentPickerCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddComponentCommand))]
     [NotifyCanExecuteChangedFor(nameof(UnparentSelectionCommand))]
     [NotifyCanExecuteChangedFor(nameof(MoveSelectionUpCommand))]
     [NotifyCanExecuteChangedFor(nameof(MoveSelectionDownCommand))]
@@ -71,17 +74,21 @@ public partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(
         ISceneFileDialog sceneFileDialog,
         AudioOutput playAudioOutput = AudioOutput.Silent,
-        Func<SteamPlatform>? steamPlatformFactory = null)
+        Func<SteamPlatform>? steamPlatformFactory = null,
+        IExternalEditorLauncher? externalEditorLauncher = null)
     {
         ArgumentNullException.ThrowIfNull(sceneFileDialog);
 
         this.sceneFileDialog = sceneFileDialog;
         this.playAudioOutput = playAudioOutput;
         this.steamPlatformFactory = steamPlatformFactory;
+        this.externalEditorLauncher = externalEditorLauncher ?? new MacOsExternalEditorLauncher();
         console = new EditorConsole();
         RootNodes = new ObservableCollection<SceneNode>();
         FilteredAssets = new ObservableCollection<AssetItem>();
+        AvailableExternalEditors = new ObservableCollection<ExternalEditorOption>();
         allAssets = new List<AssetItem>();
+        InitializeExternalEditors();
         Document = StarterSceneFactory.Create();
         history = new SceneHistory();
         history.Changed += OnHistoryChanged;

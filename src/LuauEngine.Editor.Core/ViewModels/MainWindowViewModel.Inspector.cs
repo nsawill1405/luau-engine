@@ -40,7 +40,7 @@ public partial class MainWindowViewModel : IComponentFieldHost
         node.RemoveComponent(sceneComponent);
         history.Record("Remove " + sceneComponent.Name, beforeJson, SelectedObjectId);
         RebuildComponentEditors();
-        AddScriptComponentCommand.NotifyCanExecuteChanged();
+        NotifyComponentCommands();
         RefreshDirtyState();
         LogInfo("Removed " + sceneComponent.Name + " from '" + node.Name + "'.");
     }
@@ -77,10 +77,11 @@ public partial class MainWindowViewModel : IComponentFieldHost
 
     partial void OnSelectedNodeChanged(SceneNode? value)
     {
+        IsAddComponentPickerOpen = false;
+        AddComponentFilter = string.Empty;
         RebuildComponentEditors();
         RemoveComponentCommand.NotifyCanExecuteChanged();
-        AddScriptComponentCommand.NotifyCanExecuteChanged();
-        AddPostProcessingComponentCommand.NotifyCanExecuteChanged();
+        NotifyComponentCommands();
         NotifyHierarchyCommands();
     }
 

@@ -29,6 +29,7 @@ public partial class MainWindowViewModel
         string? projectRoot = AssetDatabase.FindProjectRoot(scenePath);
         if (projectRoot is null)
         {
+            assetProjectRoot = null;
             assetDatabase = null;
             ReplaceAssets(Array.Empty<AssetRecord>());
             return;
@@ -101,6 +102,7 @@ public partial class MainWindowViewModel
 
         IsAssetEmptyStateVisible = records.Count == 0;
         UpdateFilteredAssets();
+        RebuildAssetBrowser();
         RebuildComponentEditors();
         AdvanceSceneVersion();
     }
@@ -117,6 +119,11 @@ public partial class MainWindowViewModel
                 FilteredAssets.Add(asset);
             }
         }
+
+        if (HasAssetProject)
+        {
+            RebuildCurrentFolderEntries();
+        }
     }
 
     private static string DisplayNameFor(AssetType type)
@@ -129,6 +136,8 @@ public partial class MainWindowViewModel
             AssetType.Mesh => "Mesh",
             AssetType.Audio => "Audio",
             AssetType.Material => "Material",
+            AssetType.Shader => "Shader",
+            AssetType.PostEffect => "Post Effect",
             _ => type.ToString()
         };
     }

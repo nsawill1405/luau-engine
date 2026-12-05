@@ -116,7 +116,7 @@ public partial class MainWindowViewModel
         RecordHistory("Add Script");
         SelectedNode.AddComponent(new ScriptComponent());
         RebuildComponentEditors();
-        AddScriptComponentCommand.NotifyCanExecuteChanged();
+        NotifyComponentCommands();
         RefreshDirtyState();
         LogInfo("Added Luau Script component to '" + SelectedNode.Name + "'.");
     }
@@ -132,7 +132,7 @@ public partial class MainWindowViewModel
         RecordHistory("Add Post Processing");
         SelectedNode.AddComponent(new PostProcessingComponent());
         RebuildComponentEditors();
-        AddPostProcessingComponentCommand.NotifyCanExecuteChanged();
+        NotifyComponentCommands();
         RefreshDirtyState();
         LogInfo("Added Post Processing component to '" + SelectedNode.Name + "'.");
     }
