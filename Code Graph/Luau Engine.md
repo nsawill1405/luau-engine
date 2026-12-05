@@ -15,6 +15,7 @@ System map for the engine repository.
 
 - [[Editor Shell]]
 - [[Scene Document Model]]
+- [[Scene ECS Model]]
 - [[Editor Styling]]
 - [[Architecture Validation]]
 - [[Runtime Rendering Spike]]
