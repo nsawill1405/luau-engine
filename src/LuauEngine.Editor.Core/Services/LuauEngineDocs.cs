@@ -1,0 +1,107 @@
+using System.Text.Json;
+
+namespace LuauEngine.Editor.Core.Services;
+
+public static class LuauEngineDocs
+{
+    private const string PackagePrefix = "@luau-engine/global/";
+
+    private static readonly IReadOnlyList<(string Symbol, string Doc)> Entries =
+    [
+        ("transform", "Read and modify entity positions, Euler degree rotations, scales, and basis directions."),
+        ("transform.get_position", "Returns the entity's local position as a `vector`."),
+        ("transform.set_position", "Sets the entity's local position (`vector`)."),
+        ("transform.get_rotation", "Returns the entity's Euler rotation in degrees as a `vector`."),
+        ("transform.set_rotation", "Sets the entity's Euler rotation in degrees (`vector`)."),
+        ("transform.get_scale", "Returns the entity's local scale as a `vector`."),
+        ("transform.set_scale", "Sets the entity's local scale (`vector`)."),
+        ("transform.translate", "Adds `offset` (`vector`) to the entity's position."),
+        ("transform.forward", "Returns the entity's normalized world forward direction (+Z)."),
+        ("transform.right", "Returns the entity's normalized world right direction (+X)."),
+        ("transform.up", "Returns the entity's normalized world up direction (+Y)."),
+
+        ("input", "Read local keyboard, mouse, action, and axis input."),
+        ("input.axis", "Returns a 2D input axis (e.g. `\"move\"`) packed into a `vector` (x, y, 0)."),
+        ("input.action_down", "Returns `true` while the named action (e.g. `\"jump\"`) is held."),
+        ("input.action_pressed", "Returns `true` on the frame or fixed step the action was pressed."),
+        ("input.key_down", "Returns `true` while the named key (e.g. `\"W\"`, `\"Space\"`, `\"LeftShift\"`) is held."),
+        ("input.mouse_position", "Returns `(x, y)` mouse position in viewport pixels (origin top-left)."),
+        ("input.mouse_delta", "Returns `(dx, dy)` mouse movement since the previous frame in pixels."),
+        ("input.mouse_down", "Returns `true` while `\"left\"`, `\"right\"`, or `\"middle\"` mouse button is held."),
+        ("input.mouse_pressed", "Returns `true` on the frame or fixed step the mouse button was pressed."),
+        ("input.wheel", "Returns the scroll wheel delta for the current frame."),
+        ("input.screen_size", "Returns `(width, height)` of the game viewport in pixels."),
+
+        ("time", "Read frame delta, fixed timestep delta, elapsed seconds, and frame number."),
+        ("time.delta", "Returns the last variable frame delta time in seconds."),
+        ("time.fixed_delta", "Returns the fixed physics step interval in seconds."),
+        ("time.now", "Returns total elapsed play time in seconds."),
+        ("time.frame", "Returns the current rendered frame number."),
+
+        ("physics", "Interact with the 3D Bepu physics world (velocities, impulses, raycasts)."),
+        ("physics.velocity", "Returns the 3D linear velocity (`vector`) of a rigidbody entity."),
+        ("physics.set_velocity", "Sets the 3D linear velocity (`vector`) of a rigidbody entity."),
+        ("physics.impulse", "Applies an instantaneous 3D impulse (`vector`) to a dynamic rigidbody."),
+        ("physics.raycast", "Casts a 3D ray and returns `(entity, hitPoint, hitNormal, distance)` or `nil`."),
+
+        ("physics2d", "Interact with the 2D physics world (velocities, impulses, raycasts, overlaps)."),
+        ("physics2d.velocity", "Returns the 2D linear velocity of an entity as `vector(vx, vy, 0)`."),
+        ("physics2d.set_velocity", "Sets the 2D linear velocity of an entity using `velocity.x` and `velocity.y`."),
+        ("physics2d.impulse", "Applies an instantaneous 2D impulse using `impulse.x` and `impulse.y`."),
+        ("physics2d.raycast", "Casts a 2D ray and returns `(entity, hitPoint, hitNormal, distance)` or `nil`."),
+        ("physics2d.overlap_box", "Returns an array of entity IDs overlapping the 2D box."),
+        ("physics2d.overlap_circle", "Returns an array of entity IDs overlapping the 2D circle."),
+
+        ("audio", "Play one-shot clips or control AudioSource components on entities."),
+        ("audio.play", "Plays an audio asset by GUID string, optionally at a 3D world `position`. Returns a handle."),
+        ("audio.play_source", "Starts playing the `AudioSourceComponent` attached to `entity`."),
+        ("audio.stop_source", "Stops the `AudioSourceComponent` attached to `entity`."),
+
+        ("scene", "Find, inspect, and destroy entities in the active scene."),
+        ("scene.find", "Returns the first entity ID matching `name`, or `nil` if not found."),
+        ("scene.name", "Returns the name of `entity`, or `nil` if unnamed or missing."),
+        ("scene.exists", "Returns `true` if `entity` is still alive in the world."),
+        ("scene.destroy", "Queues `entity` (and its children) to be destroyed at the end of `update()`."),
+
+        ("state", "Read and write shared key-value game state (automatically replicated in multiplayer)."),
+        ("state.get", "Returns the value stored under `key` (`number | string | boolean | nil`)."),
+        ("state.set", "Stores a `number`, `string`, `boolean`, or `nil` (removes key) in shared state."),
+
+        ("render", "Runtime visual helpers for scene entities."),
+        ("render.set_color", "Tints `entity` with a `'#RRGGBB'` hex color string."),
+
+        ("ui", "Immediate-mode HUD drawing (valid inside `update()` only)."),
+        ("ui.color", "Sets the RGBA (0..1) color used by subsequent `ui.text` and `ui.rect` calls."),
+        ("ui.text", "Draws HUD text at `(x, y)` with optional font `size` (default 32) and `anchor`."),
+        ("ui.rect", "Draws a filled HUD rectangle at `(x, y, width, height)` with optional `anchor`."),
+
+        ("net", "Multiplayer mode, ownership, per-entity input, and state sync across host migration."),
+        ("net.mode", "Returns `\"offline\"`, `\"host\"`, or `\"client\"`."),
+        ("net.owner", "Returns the owning peer ID for `entity`, or `nil` if unowned/server-owned."),
+        ("net.local_entity", "Returns the entity ID controlled by the local player, or `nil`."),
+        ("net.axis", "Reads the named input axis for `entity` (supports remote owners in co-op)."),
+        ("net.action_down", "Reads whether `actionName` is held by `entity`'s owner."),
+        ("net.action_pressed", "Reads whether `actionName` was pressed by `entity`'s owner."),
+        ("net.sync", "Call inside `start()` to replicate value fields on `self` across host migration."),
+        ("net.sync_entity", "Call inside `start()` to replicate entity-handle fields on `self` across migration."),
+
+        ("log", "Write structured messages to the Luau Engine Output panel."),
+        ("log.info", "Logs an informational message to the editor Output panel."),
+        ("log.warn", "Logs a warning message to the editor Output panel."),
+        ("log.error", "Logs an error message to the editor Output panel.")
+    ];
+
+    public static string BuildJson()
+    {
+        Dictionary<string, Dictionary<string, string>> payload = new(StringComparer.Ordinal);
+        foreach ((string symbol, string doc) in Entries)
+        {
+            payload[PackagePrefix + symbol] = new Dictionary<string, string>
+            {
+                ["documentation"] = doc
+            };
+        }
+
+        return JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true }) + "\n";
+    }
+}

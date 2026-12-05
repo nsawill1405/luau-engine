@@ -139,6 +139,17 @@
                             ItemsSource="{Binding AvailableExternalEditors}"
                             SelectedItem="{Binding SelectedExternalEditor, Mode=TwoWay}" />
 
+                  <Button x:Name="OpenSelectedAssetButton"
+                          Classes="ghost"
+                          Padding="7,2"
+                          MinHeight="24"
+                          FontSize="11"
+                          Content="Open"
+                          IsEnabled="{Binding HasSelectedAssetEntry}"
+                          ToolTip.Tip="Open selected file or folder"
+                          Command="{Binding OpenAssetEntryCommand}"
+                          CommandParameter="{Binding SelectedAssetEntry}" />
+
                   <Button Classes="ghost"
                           Padding="7,2"
                           MinHeight="24"

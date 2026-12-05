@@ -117,6 +117,11 @@ public partial class MainWindowViewModel
         string fileName = Path.GetFileName(fullPath);
         if (IsCodeOrTextFile(fullPath, assetKind))
         {
+            if (assetProjectRoot is not null)
+            {
+                LuauWorkspaceConfigurator.EnsureWorkspaceConfigured(assetProjectRoot);
+            }
+
             ExternalEditorLaunchResult codeResult = externalEditorLauncher.OpenCodeFile(
                 fullPath,
                 assetProjectRoot,
