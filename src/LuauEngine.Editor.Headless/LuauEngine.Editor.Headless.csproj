@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Skia" Version="11.3.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LuauEngine.Editor\LuauEngine.Editor.csproj" />
+    <ProjectReference Include="..\LuauEngine.Editor.Core\LuauEngine.Editor.Core.csproj" />
+    <ProjectReference Include="..\LuauEngine.Scene\LuauEngine.Scene.csproj" />
+  </ItemGroup>
+</Project>

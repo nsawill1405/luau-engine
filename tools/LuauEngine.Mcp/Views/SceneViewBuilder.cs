@@ -1,0 +1,56 @@
+using LuauEngine.Scene;
+
+namespace LuauEngine.Mcp.Views;
+
+public static class SceneViewBuilder
+{
+    public static SceneView Build(string relativePath, SceneDocument document)
+    {
+        List<SceneObjectView> objects = new();
+        foreach (SceneObject sceneObject in document.Objects)
+        {
+            objects.Add(BuildObject(sceneObject));
+        }
+
+        return new SceneView(relativePath, objects);
+    }
+
+    public static SceneObjectView BuildObject(SceneObject sceneObject)
+    {
+        List<ComponentView> components = new();
+        foreach (EngineComponent component in sceneObject.Components)
+        {
+            components.Add(BuildComponent(component));
+        }
+
+        string id = sceneObject.Id.Value.ToString();
+        string? parentId = sceneObject.ParentId?.Value.ToString();
+        return new SceneObjectView(id, sceneObject.Name, parentId, components);
+    }
+
+    private static ComponentView BuildComponent(EngineComponent component)
+    {
+        return component switch
+        {
+            TransformComponent transform => new TransformView(
+                ToArray(transform.Position),
+                ToArray(transform.RotationDegrees),
+                ToArray(transform.Scale)),
+            CameraComponent camera => new CameraView(camera.FieldOfViewDegrees, camera.NearClip, camera.FarClip),
+            LightComponent light => new LightView(light.Kind.ToString(), light.Color, light.Intensity),
+            MeshRendererComponent mesh => new MeshRendererView(mesh.MeshAssetId, mesh.MaterialAssetId),
+            SpriteRendererComponent sprite => new SpriteRendererView(sprite.SpriteAssetId, sprite.SortingOrder),
+            ScriptComponent script => new ScriptView(script.ScriptAssetId),
+            NetworkReplicationComponent replication => new NetworkReplicationView(
+                replication.ReplicateTransform,
+                replication.AssignToJoiningPeer),
+            _ => throw new InvalidOperationException(
+                "Component type " + component.GetType().Name + " has no scene view.")
+        };
+    }
+
+    private static double[] ToArray(Vector3 vector)
+    {
+        return new[] { vector.X, vector.Y, vector.Z };
+    }
+}

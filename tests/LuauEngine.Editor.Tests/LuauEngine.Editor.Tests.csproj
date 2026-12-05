@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.3.23" />
     <PackageReference Include="coverlet.collector" Version="6.0.4">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -19,8 +20,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LuauEngine.Editor.Core\LuauEngine.Editor.Core.csproj" />
+    <ProjectReference Include="..\..\src\LuauEngine.Editor.Headless\LuauEngine.Editor.Headless.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Runtime\LuauEngine.Runtime.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Scene\LuauEngine.Scene.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Networking\LuauEngine.Networking.csproj" />
+    <ProjectReference Include="..\..\tools\LuauEngine.Mcp\LuauEngine.Mcp.csproj" />
   </ItemGroup>
 </Project>

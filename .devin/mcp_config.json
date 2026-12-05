@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "luau-engine": {
+      "command": "bash",
+      "args": ["tools/run-mcp.sh"]
+    }
+  }
+}
