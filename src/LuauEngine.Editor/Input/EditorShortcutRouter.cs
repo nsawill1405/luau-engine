@@ -63,6 +63,35 @@ public sealed class EditorShortcutRouter
         return null;
     }
 
+    // the outliner tree treats alt+arrows as plain arrow navigation and handles them itself, so these are
+    // resolved while the key tunnels down, before the focused control sees it. inside a text box alt+arrows
+    // move the caret, so they are left alone there
+    public ICommand? ResolveBeforeFocusedControl(
+        KeyEventArgs keyEvent,
+        MainWindowViewModel viewModel,
+        bool isTextInputFocused)
+    {
+        ArgumentNullException.ThrowIfNull(keyEvent);
+        ArgumentNullException.ThrowIfNull(viewModel);
+
+        if (isTextInputFocused)
+        {
+            return null;
+        }
+
+        if (shortcuts.MoveUp.Matches(keyEvent))
+        {
+            return viewModel.MoveSelectionUpCommand;
+        }
+
+        if (shortcuts.MoveDown.Matches(keyEvent))
+        {
+            return viewModel.MoveSelectionDownCommand;
+        }
+
+        return null;
+    }
+
     private static bool MatchesAny(IReadOnlyList<KeyGesture> gestures, KeyEventArgs keyEvent)
     {
         foreach (KeyGesture gesture in gestures)

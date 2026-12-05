@@ -79,4 +79,32 @@ public sealed class SceneDocumentEditingTests
 
         Assert.Throws<InvalidOperationException>(() => scene.MoveAfter(existing.Id, existing.Id));
     }
+
+    [Fact]
+    public void MoveBeforePlacesObjectDirectlyBeforeAnchor()
+    {
+        SceneDocument scene = new();
+        SceneObject first = scene.CreateObject("First");
+        scene.CreateObject("Second");
+        SceneObject third = scene.CreateObject("Third");
+
+        scene.MoveBefore(third.Id, first.Id);
+
+        List<string> names = scene.GetChildren(null).Select(sceneObject => sceneObject.Name).ToList();
+        Assert.Equal(new[] { "Third", "First", "Second" }, names);
+    }
+
+    [Fact]
+    public void MoveBeforeThrowsForNonSiblingsMissingObjectsOrItself()
+    {
+        SceneDocument scene = new();
+        SceneObject parent = scene.CreateObject("Parent");
+        SceneObject child = scene.CreateObject("Child", parent.Id);
+        SceneObject other = scene.CreateObject("Other");
+
+        Assert.Throws<InvalidOperationException>(() => scene.MoveBefore(child.Id, other.Id));
+        Assert.Throws<InvalidOperationException>(() => scene.MoveBefore(SceneObjectId.New(), other.Id));
+        Assert.Throws<InvalidOperationException>(() => scene.MoveBefore(other.Id, SceneObjectId.New()));
+        Assert.Throws<InvalidOperationException>(() => scene.MoveBefore(other.Id, other.Id));
+    }
 }

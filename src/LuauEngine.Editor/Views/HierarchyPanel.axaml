@@ -49,48 +49,65 @@
         </Grid>
       </Border>
 
-      <TreeView x:Name="OutlinerTree"
-                ItemsSource="{Binding RootNodes}"
-                SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
-                DragDrop.AllowDrop="True"
-                Margin="3">
-        <TreeView.Styles>
-          <Style Selector="TreeViewItem">
-            <Setter Property="IsExpanded" Value="True" />
-          </Style>
-        </TreeView.Styles>
-        <TreeView.ItemTemplate>
-          <TreeDataTemplate DataType="{x:Type models:SceneNode}" ItemsSource="{Binding Children}">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-              <Border Width="8"
-                      Height="8"
-                      Background="{Binding Kind, Converter={StaticResource SceneNodeKindBrushConverter}}"
-                      CornerRadius="2"
-                      Margin="0,0,7,0"
-                      VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12" />
-              <Border Grid.Column="2"
-                      IsVisible="{Binding HasOwner}"
-                      Background="{Binding OwnerPeerId, Converter={StaticResource PeerColorConverter}}"
-                      CornerRadius="7"
-                      Padding="5,1"
-                      Margin="6,0,0,0"
-                      VerticalAlignment="Center">
-                <TextBlock Text="{Binding OwnerBadgeText}"
-                           Foreground="#101418"
+      <Panel>
+        <TreeView x:Name="OutlinerTree"
+                  ItemsSource="{Binding RootNodes}"
+                  SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                  DragDrop.AllowDrop="True"
+                  Margin="3">
+          <TreeView.Styles>
+            <Style Selector="TreeViewItem">
+              <Setter Property="IsExpanded" Value="True" />
+            </Style>
+          </TreeView.Styles>
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate DataType="{x:Type models:SceneNode}" ItemsSource="{Binding Children}">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Border Width="8"
+                        Height="8"
+                        Background="{Binding Kind, Converter={StaticResource SceneNodeKindBrushConverter}}"
+                        CornerRadius="2"
+                        Margin="0,0,7,0"
+                        VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12" />
+                <Border Grid.Column="2"
+                        IsVisible="{Binding HasOwner}"
+                        Background="{Binding OwnerPeerId, Converter={StaticResource PeerColorConverter}}"
+                        CornerRadius="7"
+                        Padding="5,1"
+                        Margin="6,0,0,0"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="{Binding OwnerBadgeText}"
+                             Foreground="#101418"
+                             FontSize="11"
+                             FontWeight="SemiBold" />
+                </Border>
+                <TextBlock Grid.Column="3"
+                           Classes="muted"
+                           Text="{Binding KindText}"
                            FontSize="11"
-                           FontWeight="SemiBold" />
-              </Border>
-              <TextBlock Grid.Column="3"
-                         Classes="muted"
-                         Text="{Binding KindText}"
-                         FontSize="11"
-                         Margin="8,0,0,0"
-                         VerticalAlignment="Center" />
-            </Grid>
-          </TreeDataTemplate>
-        </TreeView.ItemTemplate>
-      </TreeView>
+                           Margin="8,0,0,0"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+
+        <!-- drop feedback drawn over the tree: a line for before/after, a box for dropping into a row -->
+        <Canvas x:Name="DropIndicatorLayer" IsHitTestVisible="False">
+          <Border x:Name="DropLine"
+                  Height="2"
+                  CornerRadius="1"
+                  Background="{StaticResource EditorAccentBrush}"
+                  IsVisible="False" />
+          <Border x:Name="DropBox"
+                  CornerRadius="3"
+                  BorderThickness="1"
+                  BorderBrush="{StaticResource EditorAccentBrush}"
+                  Background="{StaticResource EditorAccentSoftBrush}"
+                  IsVisible="False" />
+        </Canvas>
+      </Panel>
     </DockPanel>
   </Border>
 </UserControl>

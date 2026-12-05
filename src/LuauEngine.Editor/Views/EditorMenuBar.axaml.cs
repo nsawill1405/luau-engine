@@ -30,5 +30,7 @@ public partial class EditorMenuBar : UserControl
         RedoItem.InputGesture = shortcuts.Redo[0];
         DuplicateItem.InputGesture = shortcuts.Duplicate;
         DeleteItem.InputGesture = shortcuts.Delete[0];
+        MoveUpItem.InputGesture = shortcuts.MoveUp;
+        MoveDownItem.InputGesture = shortcuts.MoveDown;
     }
 }

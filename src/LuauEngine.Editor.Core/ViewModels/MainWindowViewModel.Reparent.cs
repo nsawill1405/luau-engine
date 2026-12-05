@@ -5,11 +5,24 @@ using LuauEngine.Scene;
 namespace LuauEngine.Editor.Core.ViewModels;
 
 // moving an object keeps its local transform values as they are, so it may jump in world space
-// when the new parent sits somewhere else; the moved object becomes the new parent's last child
+// when the new parent sits somewhere else. sibling order is the order of objects in the document,
+// which the outliner, the saved file and the runtime world (entity ids follow document order) all share
 public partial class MainWindowViewModel
 {
-    // a null parent or the scene root makes the node top level; returns false when nothing moved
+    // a null parent or the scene root makes the node top level; the node becomes the new parent's last child.
+    // returns false when nothing moved
     public bool ReparentNode(SceneNode node, SceneNode? newParent)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+
+        SceneNode targetParent = newParent ?? RootNodes[0];
+        int lastIndex = targetParent.Children.Count(child => !ReferenceEquals(child, node));
+        return MoveNode(node, targetParent, lastIndex);
+    }
+
+    // index is the node's position among the new parent's children once it has moved, so it runs from 0
+    // to the number of those children not counting the node itself. returns false when nothing moved
+    public bool MoveNode(SceneNode node, SceneNode? newParent, int index)
     {
         ArgumentNullException.ThrowIfNull(node);
 
@@ -34,27 +47,43 @@ public partial class MainWindowViewModel
         }
 
         SceneNode? currentParent = FindParent(root, node);
-        if (currentParent is null || ReferenceEquals(currentParent, targetParent))
+        if (currentParent is null)
         {
             return false;
         }
 
-        RecordHistory("Reparent " + node.Name);
-        SceneObject sceneObject = node.RequireSceneObject();
-        SceneObjectId? parentId = targetParent.SceneObject?.Id;
-        SceneObject? lastSibling = Document.GetChildren(parentId).LastOrDefault();
-        Document.Reparent(sceneObject.Id, parentId);
-        if (lastSibling is not null)
+        List<SceneNode> otherSiblings = targetParent.Children.Where(child => !ReferenceEquals(child, node)).ToList();
+        if (index < 0 || index > otherSiblings.Count)
         {
-            Document.MoveAfter(sceneObject.Id, lastSibling.Id);
+            throw new ArgumentOutOfRangeException(
+                nameof(index),
+                index,
+                "The index must be between 0 and " + otherSiblings.Count + ".");
         }
 
-        currentParent.Children.Remove(node);
-        targetParent.Children.Add(node);
+        bool sameParent = ReferenceEquals(currentParent, targetParent);
+        int currentIndex = currentParent.Children.IndexOf(node);
+        if (sameParent && currentIndex == index)
+        {
+            return false;
+        }
+
+        RecordHistory((sameParent ? "Reorder " : "Reparent ") + node.Name);
+        MoveInDocument(node.RequireSceneObject(), targetParent, otherSiblings, index, sameParent);
+        if (sameParent)
+        {
+            currentParent.Children.Move(currentIndex, index);
+        }
+        else
+        {
+            currentParent.Children.Remove(node);
+            targetParent.Children.Insert(index, node);
+        }
+
         SelectedNode = node;
-        UnparentSelectionCommand.NotifyCanExecuteChanged();
+        NotifyHierarchyCommands();
         RefreshDirtyState();
-        LogInfo("Moved '" + node.Name + "' under '" + targetParent.Name + "'.");
+        LogMove(node, targetParent, sameParent);
         return true;
     }
 
@@ -83,6 +112,45 @@ public partial class MainWindowViewModel
 
         SceneNode? parent = FindParent(RootNodes[0], SelectedNode!);
         return parent is not null && !parent.IsSceneRoot;
+    }
+
+    // siblings are kept in document order, so placing the object next to its new neighbour sets its position
+    private void MoveInDocument(
+        SceneObject sceneObject,
+        SceneNode targetParent,
+        List<SceneNode> otherSiblings,
+        int index,
+        bool sameParent)
+    {
+        if (!sameParent)
+        {
+            SceneObjectId? parentId = targetParent.SceneObject?.Id;
+            Document.Reparent(sceneObject.Id, parentId);
+        }
+
+        if (index < otherSiblings.Count)
+        {
+            SceneObject nextSibling = otherSiblings[index].RequireSceneObject();
+            Document.MoveBefore(sceneObject.Id, nextSibling.Id);
+            return;
+        }
+
+        if (otherSiblings.Count > 0)
+        {
+            SceneObject previousSibling = otherSiblings[^1].RequireSceneObject();
+            Document.MoveAfter(sceneObject.Id, previousSibling.Id);
+        }
+    }
+
+    private void LogMove(SceneNode node, SceneNode targetParent, bool sameParent)
+    {
+        if (sameParent)
+        {
+            LogInfo("Reordered '" + node.Name + "' under '" + targetParent.Name + "'.");
+            return;
+        }
+
+        LogInfo("Moved '" + node.Name + "' under '" + targetParent.Name + "'.");
     }
 
     private static bool IsDescendantOf(SceneNode candidate, SceneNode ancestor)

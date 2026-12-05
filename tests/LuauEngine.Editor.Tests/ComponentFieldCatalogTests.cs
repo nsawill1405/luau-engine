@@ -150,7 +150,18 @@ public sealed class ComponentFieldCatalogTests
             return ComponentFieldKind.Number;
         }
 
-        if (type == typeof(int) || type == typeof(uint))
+        // collider layers are indices and collides-with values are bit masks, each with its own editor
+        if (type == typeof(int) && property.Name == nameof(ColliderComponent.Layer))
+        {
+            return ComponentFieldKind.Layer;
+        }
+
+        if (type == typeof(uint))
+        {
+            return ComponentFieldKind.LayerMask;
+        }
+
+        if (type == typeof(int))
         {
             return ComponentFieldKind.Integer;
         }
@@ -212,6 +223,10 @@ public sealed class ComponentFieldCatalogTests
                 return "#336699";
             case ComponentFieldKind.AssetReference:
                 return AssetId.New().ToString();
+            case ComponentFieldKind.Layer:
+                return ((int)current + 1) % (ColliderComponent.MaximumLayer + 1);
+            case ComponentFieldKind.LayerMask:
+                return (uint)current ^ 0b10110u;
             default:
                 return current + " edited";
         }

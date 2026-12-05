@@ -18,6 +18,8 @@ public sealed class EditorShortcuts
         SaveSceneAs = new KeyGesture(Key.S, commandShift);
         Duplicate = new KeyGesture(Key.D, commandModifiers);
         Delete = new[] { new KeyGesture(Key.Delete), new KeyGesture(Key.Back) };
+        MoveUp = new KeyGesture(Key.Up, KeyModifiers.Alt);
+        MoveDown = new KeyGesture(Key.Down, KeyModifiers.Alt);
     }
 
     public KeyModifiers CommandModifiers { get; }
@@ -37,6 +39,10 @@ public sealed class EditorShortcuts
     public KeyGesture Duplicate { get; }
 
     public IReadOnlyList<KeyGesture> Delete { get; }
+
+    public KeyGesture MoveUp { get; }
+
+    public KeyGesture MoveDown { get; }
 
     public static EditorShortcuts ForCurrentPlatform()
     {

@@ -169,24 +169,11 @@ public static partial class ComponentFieldCatalog
 
     private static ComponentField LayerField(Func<int> getter, Action<int> setter)
     {
-        return ComponentField.Integer(
-            "Layer",
-            "Layer",
-            () => getter(),
-            value => setter((int)value),
-            0,
-            ColliderComponent.MaximumLayer);
+        return ComponentField.Layer("Layer", "Layer", getter, setter);
     }
 
-    // collides-with is a 32-bit layer mask, edited as its plain decimal value
     private static ComponentField CollidesWithField(Func<uint> getter, Action<uint> setter)
     {
-        return ComponentField.Integer(
-            "CollidesWith",
-            "Collides with",
-            () => getter(),
-            value => setter((uint)value),
-            0,
-            uint.MaxValue);
+        return ComponentField.LayerMask("CollidesWith", "Collides with", getter, setter);
     }
 }

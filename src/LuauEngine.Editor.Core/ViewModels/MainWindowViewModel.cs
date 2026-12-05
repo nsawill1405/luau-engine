@@ -35,6 +35,8 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SaveSceneAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveComponentCommand))]
     [NotifyCanExecuteChangedFor(nameof(UnparentSelectionCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MoveSelectionUpCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MoveSelectionDownCommand))]
     private bool isPlaying;
 
     [ObservableProperty]

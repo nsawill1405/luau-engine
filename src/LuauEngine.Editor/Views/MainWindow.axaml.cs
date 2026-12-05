@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using LuauEngine.Editor.Core.ViewModels;
 using LuauEngine.Editor.Input;
@@ -26,6 +27,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         EditorShortcuts shortcuts = EditorShortcuts.ForCurrentPlatform();
         shortcutRouter = new EditorShortcutRouter(shortcuts);
+        AddHandler(KeyDownEvent, OnTunnelKeyDown, RoutingStrategies.Tunnel);
         Closing += OnClosing;
         Deactivated += OnDeactivated;
 
@@ -90,6 +92,27 @@ public partial class MainWindow : Window
     private void OnDeactivated(object? sender, EventArgs e)
     {
         viewModel?.ReleasePlayInput();
+    }
+
+    private void OnTunnelKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (viewModel is null || viewModel.IsPlaying || viewModel.IsDiscardConfirmationVisible)
+        {
+            return;
+        }
+
+        bool isTextInputFocused = FocusManager?.GetFocusedElement() is TextBox;
+        ICommand? command = shortcutRouter.ResolveBeforeFocusedControl(e, viewModel, isTextInputFocused);
+        if (command is null)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

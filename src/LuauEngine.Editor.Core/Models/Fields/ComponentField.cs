@@ -1,4 +1,5 @@
 using LuauEngine.Assets;
+using LuauEngine.Scene;
 using SceneVector2 = LuauEngine.Scene.Vector2;
 using SceneVector3 = LuauEngine.Scene.Vector3;
 
@@ -6,7 +7,7 @@ namespace LuauEngine.Editor.Core.Models;
 
 // one editable property of a component instance; the read and write lambdas close over that instance.
 // values are boxed by kind: Number double, Integer long, Boolean bool, Text/Color/AssetReference string,
-// Enum the enum value, Vector2 and Vector3 the scene vector structs.
+// Enum the enum value, Vector2 and Vector3 the scene vector structs, Layer int, LayerMask uint.
 public sealed class ComponentField
 {
     private readonly Func<object> read;
@@ -193,5 +194,38 @@ public sealed class ComponentField
         {
             AssetType = assetType
         };
+    }
+
+    // a single collider layer index, picked from Options (0 to 31)
+    public static ComponentField Layer(string propertyName, string label, Func<int> getter, Action<int> setter)
+    {
+        List<object> options = new();
+        for (int layer = 0; layer <= ColliderComponent.MaximumLayer; layer += 1)
+        {
+            options.Add(layer);
+        }
+
+        return new ComponentField(
+            ComponentFieldKind.Layer,
+            propertyName,
+            label,
+            () => getter(),
+            value => setter((int)value))
+        {
+            Minimum = 0,
+            Maximum = ColliderComponent.MaximumLayer,
+            Options = options
+        };
+    }
+
+    // a 32-bit mask with one bit per layer, bit n set means layer n is included
+    public static ComponentField LayerMask(string propertyName, string label, Func<uint> getter, Action<uint> setter)
+    {
+        return new ComponentField(
+            ComponentFieldKind.LayerMask,
+            propertyName,
+            label,
+            () => getter(),
+            value => setter((uint)value));
     }
 }

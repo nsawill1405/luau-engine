@@ -10,5 +10,7 @@ public enum ComponentFieldKind
     Vector2,
     Vector3,
     Color,
-    AssetReference
+    AssetReference,
+    Layer,
+    LayerMask
 }

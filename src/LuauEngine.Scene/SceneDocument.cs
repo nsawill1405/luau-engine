@@ -76,6 +76,27 @@ public sealed class SceneDocument
         _objects.Insert(anchorIndex + 1, sceneObject);
     }
 
+    public void MoveBefore(SceneObjectId objectId, SceneObjectId anchorId)
+    {
+        if (objectId == anchorId)
+        {
+            throw new InvalidOperationException("A scene object cannot be moved before itself.");
+        }
+
+        SceneObject sceneObject = FindObject(objectId)
+            ?? throw new InvalidOperationException("Scene object was not found.");
+        SceneObject anchor = FindObject(anchorId)
+            ?? throw new InvalidOperationException("Anchor scene object was not found.");
+        if (sceneObject.ParentId != anchor.ParentId)
+        {
+            throw new InvalidOperationException("A scene object can only be moved before a sibling.");
+        }
+
+        _objects.Remove(sceneObject);
+        int anchorIndex = _objects.IndexOf(anchor);
+        _objects.Insert(anchorIndex, sceneObject);
+    }
+
     internal void AddDeserializedObject(SceneObject sceneObject)
     {
         _objects.Add(sceneObject);

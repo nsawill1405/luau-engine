@@ -24,6 +24,8 @@
           <MenuItem x:Name="DuplicateItem" Header="Duplicate Selection" Command="{Binding DuplicateSelectionCommand}" />
           <MenuItem x:Name="DeleteItem" Header="Delete Selection" Command="{Binding DeleteSelectionCommand}" />
           <MenuItem x:Name="UnparentItem" Header="Unparent Selection" Command="{Binding UnparentSelectionCommand}" />
+          <MenuItem x:Name="MoveUpItem" Header="Move Up" Command="{Binding MoveSelectionUpCommand}" />
+          <MenuItem x:Name="MoveDownItem" Header="Move Down" Command="{Binding MoveSelectionDownCommand}" />
         </MenuItem>
         <MenuItem Header="Scene">
           <MenuItem Header="Add Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />

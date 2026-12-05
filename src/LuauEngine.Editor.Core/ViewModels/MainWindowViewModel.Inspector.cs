@@ -79,7 +79,7 @@ public partial class MainWindowViewModel : IComponentFieldHost
     {
         RebuildComponentEditors();
         RemoveComponentCommand.NotifyCanExecuteChanged();
-        UnparentSelectionCommand.NotifyCanExecuteChanged();
+        NotifyHierarchyCommands();
     }
 
     private void RebuildComponentEditors()
