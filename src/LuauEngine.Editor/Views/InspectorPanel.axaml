@@ -1,13 +1,17 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="using:LuauEngine.Editor.Converters"
-             xmlns:models="using:LuauEngine.Editor.Core.Models"
              xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
              x:Class="LuauEngine.Editor.Views.InspectorPanel"
              x:DataType="vm:MainWindowViewModel">
   <UserControl.Resources>
-    <converters:SceneNodeKindBrushConverter x:Key="SceneNodeKindBrushConverter" />
-    <converters:SceneComponentBrushConverter x:Key="SceneComponentBrushConverter" />
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://LuauEngine.Editor/Views/ComponentFieldTemplates.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <converters:SceneNodeKindBrushConverter x:Key="SceneNodeKindBrushConverter" />
+      <converters:SceneComponentBrushConverter x:Key="SceneComponentBrushConverter" />
+    </ResourceDictionary>
   </UserControl.Resources>
 
   <Border Classes="panel">
@@ -100,24 +104,52 @@
                           Command="{Binding AddScriptComponentCommand}" />
                 </Grid>
 
-                <ItemsControl ItemsSource="{Binding SelectedNode.Components}">
+                <ItemsControl ItemsSource="{Binding SelectedComponents}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type models:SceneComponent}">
+                    <DataTemplate DataType="{x:Type vm:ComponentEditorViewModel}">
                       <Border Background="{StaticResource EditorInputBrush}"
                               BorderBrush="{StaticResource EditorBorderSoftBrush}"
                               BorderThickness="1"
                               CornerRadius="4"
                               Margin="0,1"
                               ClipToBounds="True">
-                        <Grid ColumnDefinitions="3,*,Auto">
-                          <Border Background="{Binding Converter={StaticResource SceneComponentBrushConverter}}" />
-                          <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" Margin="7,5" />
-                          <TextBlock Grid.Column="2"
-                                     Classes="muted"
-                                     Text="{Binding Category}"
-                                     FontSize="11"
-                                     VerticalAlignment="Center"
-                                     Margin="0,5,7,5" />
+                        <Grid ColumnDefinitions="3,*">
+                          <Border Background="{Binding Component, Converter={StaticResource SceneComponentBrushConverter}}" />
+                          <StackPanel Grid.Column="1">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                              <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" Margin="7,5" />
+                              <TextBlock Grid.Column="1"
+                                         Classes="muted"
+                                         Text="{Binding Category}"
+                                         FontSize="11"
+                                         VerticalAlignment="Center"
+                                         Margin="0,5,7,5" />
+                              <Button Grid.Column="2"
+                                      Classes="ghost removeComponent"
+                                      Content="×"
+                                      ToolTip.Tip="Remove component"
+                                      IsVisible="{Binding CanRemove}"
+                                      Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).RemoveComponentCommand}"
+                                      CommandParameter="{Binding Component}" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Fields}"
+                                          IsVisible="{Binding HasFields}"
+                                          Margin="7,0,6,6">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ComponentFieldViewModel}">
+                                  <Grid ColumnDefinitions="100,*" Margin="0,1">
+                                    <TextBlock Classes="muted"
+                                               Text="{Binding Label}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <ContentControl Grid.Column="1"
+                                                    Content="{Binding}"
+                                                    ContentTemplate="{StaticResource ComponentFieldEditor}" />
+                                  </Grid>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
                         </Grid>
                       </Border>
                     </DataTemplate>

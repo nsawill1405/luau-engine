@@ -23,6 +23,7 @@
           <Separator />
           <MenuItem x:Name="DuplicateItem" Header="Duplicate Selection" Command="{Binding DuplicateSelectionCommand}" />
           <MenuItem x:Name="DeleteItem" Header="Delete Selection" Command="{Binding DeleteSelectionCommand}" />
+          <MenuItem x:Name="UnparentItem" Header="Unparent Selection" Command="{Binding UnparentSelectionCommand}" />
         </MenuItem>
         <MenuItem Header="Scene">
           <MenuItem Header="Add Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />

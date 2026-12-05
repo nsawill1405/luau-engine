@@ -93,6 +93,7 @@ public partial class MainWindowViewModel
         {
             allAssets.Add(new AssetItem(
                 record.Id,
+                record.Type,
                 Path.GetFileNameWithoutExtension(record.RelativePath),
                 DisplayNameFor(record.Type),
                 record.RelativePath));
@@ -100,6 +101,7 @@ public partial class MainWindowViewModel
 
         IsAssetEmptyStateVisible = records.Count == 0;
         UpdateFilteredAssets();
+        RebuildComponentEditors();
         AdvanceSceneVersion();
     }
 

@@ -33,6 +33,8 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(RedoCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveSceneCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveSceneAsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveComponentCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UnparentSelectionCommand))]
     private bool isPlaying;
 
     [ObservableProperty]

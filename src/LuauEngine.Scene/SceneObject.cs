@@ -35,6 +35,12 @@ public sealed class SceneObject
         _components.Add(component);
     }
 
+    public bool RemoveComponent(EngineComponent component)
+    {
+        ArgumentNullException.ThrowIfNull(component);
+        return _components.Remove(component);
+    }
+
     public T? GetComponent<T>() where T : EngineComponent
     {
         return _components.OfType<T>().FirstOrDefault();

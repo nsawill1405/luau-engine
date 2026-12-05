@@ -1,0 +1,223 @@
+using LuauEngine.Assets;
+using LuauEngine.Scene;
+
+namespace LuauEngine.Editor.Core.Models;
+
+// hand-written field lists per component type; the transform keeps its own inspector editor and lists none
+public static partial class ComponentFieldCatalog
+{
+    private const double MaximumFieldOfViewDegrees = 180.0;
+    private const double MaximumAudioLevel = 4.0;
+    private const long MaximumAudioPriority = 255;
+
+    public static IReadOnlyList<ComponentField> For(EngineComponent component)
+    {
+        ArgumentNullException.ThrowIfNull(component);
+
+        return component switch
+        {
+            TransformComponent => Array.Empty<ComponentField>(),
+            CameraComponent camera => CameraFields(camera),
+            LightComponent light => LightFields(light),
+            MeshRendererComponent mesh => MeshRendererFields(mesh),
+            SpriteRendererComponent sprite => SpriteRendererFields(sprite),
+            ScriptComponent script => ScriptFields(script),
+            NetworkReplicationComponent replication => NetworkReplicationFields(replication),
+            RigidbodyComponent rigidbody => RigidbodyFields(rigidbody),
+            ColliderComponent collider => ColliderFields(collider),
+            Rigidbody2DComponent rigidbody2D => Rigidbody2DFields(rigidbody2D),
+            Collider2DComponent collider2D => Collider2DFields(collider2D),
+            AudioSourceComponent audioSource => AudioSourceFields(audioSource),
+            AudioListenerComponent => Array.Empty<ComponentField>(),
+            _ => throw new ArgumentException(
+                $"Component type {component.GetType().Name} has no inspector fields.",
+                nameof(component))
+        };
+    }
+
+    private static List<ComponentField> CameraFields(CameraComponent camera)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.Enum(
+                nameof(CameraComponent.Projection),
+                "Projection",
+                () => camera.Projection,
+                value => camera.Projection = value),
+            ComponentField.Number(
+                nameof(CameraComponent.FieldOfViewDegrees),
+                "Field of view",
+                () => camera.FieldOfViewDegrees,
+                value => camera.FieldOfViewDegrees = value,
+                minimum: 0.0,
+                maximum: MaximumFieldOfViewDegrees),
+            ComponentField.Number(
+                nameof(CameraComponent.NearClip),
+                "Near clip",
+                () => camera.NearClip,
+                value => camera.NearClip = value,
+                minimum: 0.0),
+            ComponentField.Number(
+                nameof(CameraComponent.FarClip),
+                "Far clip",
+                () => camera.FarClip,
+                value => camera.FarClip = value,
+                minimum: 0.0),
+            ComponentField.Number(
+                nameof(CameraComponent.OrthographicSize),
+                "Ortho size",
+                () => camera.OrthographicSize,
+                value => camera.OrthographicSize = value,
+                minimum: 0.0)
+        };
+    }
+
+    private static List<ComponentField> LightFields(LightComponent light)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.Enum(nameof(LightComponent.Kind), "Kind", () => light.Kind, value => light.Kind = value),
+            ComponentField.Color(
+                nameof(LightComponent.Color),
+                "Color",
+                () => light.Color,
+                value => light.Color = value),
+            ComponentField.Number(
+                nameof(LightComponent.Intensity),
+                "Intensity",
+                () => light.Intensity,
+                value => light.Intensity = value,
+                minimum: 0.0)
+        };
+    }
+
+    private static List<ComponentField> MeshRendererFields(MeshRendererComponent mesh)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.AssetReference(
+                nameof(MeshRendererComponent.MeshAssetId),
+                "Mesh",
+                AssetType.Mesh,
+                () => mesh.MeshAssetId,
+                value => mesh.MeshAssetId = value),
+            ComponentField.AssetReference(
+                nameof(MeshRendererComponent.MaterialAssetId),
+                "Material",
+                AssetType.Material,
+                () => mesh.MaterialAssetId,
+                value => mesh.MaterialAssetId = value)
+        };
+    }
+
+    private static List<ComponentField> SpriteRendererFields(SpriteRendererComponent sprite)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.AssetReference(
+                nameof(SpriteRendererComponent.SpriteAssetId),
+                "Sprite",
+                AssetType.Texture,
+                () => sprite.SpriteAssetId,
+                value => sprite.SpriteAssetId = value),
+            ComponentField.Integer(
+                nameof(SpriteRendererComponent.SortingOrder),
+                "Sorting order",
+                () => sprite.SortingOrder,
+                value => sprite.SortingOrder = (int)value,
+                int.MinValue,
+                int.MaxValue)
+        };
+    }
+
+    private static List<ComponentField> ScriptFields(ScriptComponent script)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.AssetReference(
+                nameof(ScriptComponent.ScriptAssetId),
+                "Script",
+                AssetType.Script,
+                () => script.ScriptAssetId,
+                value => script.ScriptAssetId = value)
+        };
+    }
+
+    private static List<ComponentField> NetworkReplicationFields(NetworkReplicationComponent replication)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.Boolean(
+                nameof(NetworkReplicationComponent.ReplicateTransform),
+                "Replicate transform",
+                () => replication.ReplicateTransform,
+                value => replication.ReplicateTransform = value),
+            ComponentField.Boolean(
+                nameof(NetworkReplicationComponent.AssignToJoiningPeer),
+                "Assign to joiner",
+                () => replication.AssignToJoiningPeer,
+                value => replication.AssignToJoiningPeer = value)
+        };
+    }
+
+    private static List<ComponentField> AudioSourceFields(AudioSourceComponent source)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.AssetReference(
+                nameof(AudioSourceComponent.ClipAssetId),
+                "Clip",
+                AssetType.Audio,
+                () => source.ClipAssetId,
+                value => source.ClipAssetId = value),
+            ComponentField.Number(
+                nameof(AudioSourceComponent.Volume),
+                "Volume",
+                () => source.Volume,
+                value => source.Volume = value,
+                minimum: 0.0,
+                maximum: MaximumAudioLevel),
+            ComponentField.Number(
+                nameof(AudioSourceComponent.Pitch),
+                "Pitch",
+                () => source.Pitch,
+                value => source.Pitch = value,
+                minimum: 0.0,
+                maximum: MaximumAudioLevel),
+            ComponentField.Boolean(
+                nameof(AudioSourceComponent.Loop),
+                "Loop",
+                () => source.Loop,
+                value => source.Loop = value),
+            ComponentField.Boolean(
+                nameof(AudioSourceComponent.PlayOnStart),
+                "Play on start",
+                () => source.PlayOnStart,
+                value => source.PlayOnStart = value),
+            ComponentField.Boolean(
+                nameof(AudioSourceComponent.Spatial),
+                "Spatial",
+                () => source.Spatial,
+                value => source.Spatial = value),
+            ComponentField.Number(
+                nameof(AudioSourceComponent.MinDistance),
+                "Min distance",
+                () => source.MinDistance,
+                value => source.MinDistance = value,
+                minimum: 0.0),
+            ComponentField.Number(
+                nameof(AudioSourceComponent.MaxDistance),
+                "Max distance",
+                () => source.MaxDistance,
+                value => source.MaxDistance = value,
+                minimum: 0.0),
+            ComponentField.Integer(
+                nameof(AudioSourceComponent.Priority),
+                "Priority",
+                () => source.Priority,
+                value => source.Priority = (int)value,
+                0,
+                MaximumAudioPriority)
+        };
+    }
+}

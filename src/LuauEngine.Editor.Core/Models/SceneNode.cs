@@ -130,6 +130,21 @@ public partial class SceneNode : ObservableObject
         OnPropertyChanged(nameof(KindText));
     }
 
+    public void RemoveComponent(SceneComponent sceneComponent)
+    {
+        ArgumentNullException.ThrowIfNull(sceneComponent);
+        SceneObject target = RequireSceneObject();
+        if (!target.RemoveComponent(sceneComponent.Component))
+        {
+            throw new InvalidOperationException(
+                $"Scene object '{target.Name}' does not have component {sceneComponent.Name}.");
+        }
+
+        Components.Remove(sceneComponent);
+        OnPropertyChanged(nameof(Kind));
+        OnPropertyChanged(nameof(KindText));
+    }
+
     private void Rename(string newName)
     {
         if (sceneObject is null)

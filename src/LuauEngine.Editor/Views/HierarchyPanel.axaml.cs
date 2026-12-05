@@ -1,11 +1,132 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using LuauEngine.Editor.Core.Models;
+using LuauEngine.Editor.Core.ViewModels;
+using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Views;
 
+// dragging an outliner row onto another row reparents it; dropping onto "Main Scene" makes it top level
 public partial class HierarchyPanel : UserControl
 {
+    // the payload is the dragged object's id, resolved back to its node on drop
+    public static readonly DataFormat<string> SceneObjectIdFormat =
+        DataFormat.CreateStringApplicationFormat("LuauEngine.SceneObjectId");
+
+    private const double DragStartDistance = 4.0;
+
+    private SceneNode? pressedNode;
+    private Point pressedPoint;
+
     public HierarchyPanel()
     {
         InitializeComponent();
+        OutlinerTree.AddHandler(PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
+        OutlinerTree.AddHandler(PointerMovedEvent, OnTreePointerMoved, RoutingStrategies.Tunnel);
+        OutlinerTree.AddHandler(PointerReleasedEvent, OnTreePointerReleased, RoutingStrategies.Tunnel);
+        OutlinerTree.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
+        OutlinerTree.AddHandler(DragDrop.DropEvent, OnTreeDrop);
+    }
+
+    private void OnTreePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        pressedNode = null;
+        PointerPoint point = e.GetCurrentPoint(OutlinerTree);
+        if (!point.Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        SceneNode? node = FindNode(e.Source);
+        if (node is null || node.IsSceneRoot)
+        {
+            return;
+        }
+
+        pressedNode = node;
+        pressedPoint = point.Position;
+    }
+
+    private async void OnTreePointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (pressedNode is null)
+        {
+            return;
+        }
+
+        Point position = e.GetPosition(OutlinerTree);
+        Vector travel = position - pressedPoint;
+        if (Math.Abs(travel.X) < DragStartDistance && Math.Abs(travel.Y) < DragStartDistance)
+        {
+            return;
+        }
+
+        SceneObject draggedObject = pressedNode.RequireSceneObject();
+        pressedNode = null;
+        string objectIdText = draggedObject.Id.Value.ToString("D");
+        DataTransfer data = new();
+        data.Add(DataTransferItem.Create(SceneObjectIdFormat, objectIdText));
+        await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Move);
+    }
+
+    private void OnTreePointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        pressedNode = null;
+    }
+
+    private void OnTreeDragOver(object? sender, DragEventArgs e)
+    {
+        SceneNode? draggedNode = FindDraggedNode(e);
+        SceneNode? targetNode = FindNode(e.Source);
+        bool canDrop = draggedNode is not null && targetNode is not null && !ReferenceEquals(draggedNode, targetNode);
+        e.DragEffects = canDrop ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void OnTreeDrop(object? sender, DragEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        SceneNode? draggedNode = FindDraggedNode(e);
+        SceneNode? targetNode = FindNode(e.Source);
+        if (draggedNode is null || targetNode is null)
+        {
+            return;
+        }
+
+        viewModel.ReparentNode(draggedNode, targetNode);
+        e.Handled = true;
+    }
+
+    private SceneNode? FindDraggedNode(DragEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return null;
+        }
+
+        string? objectIdText = e.DataTransfer.TryGetValue(SceneObjectIdFormat);
+        if (objectIdText is null || !Guid.TryParseExact(objectIdText, "D", out Guid objectId))
+        {
+            return null;
+        }
+
+        return viewModel.FindSceneNode(objectId);
+    }
+
+    // every element inside an outliner row inherits that row's SceneNode as its data context
+    private static SceneNode? FindNode(object? source)
+    {
+        if (source is StyledElement element)
+        {
+            return element.DataContext as SceneNode;
+        }
+
+        return null;
     }
 }

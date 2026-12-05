@@ -16,7 +16,8 @@ public static class EditorWindowCapture
         string? scenePath,
         int width,
         int height,
-        string outputPngPath)
+        string outputPngPath,
+        Action<MainWindowViewModel>? prepareViewModel = null)
     {
         Dispatcher.UIThread.VerifyAccess();
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPngPath);
@@ -37,6 +38,9 @@ public static class EditorWindowCapture
             {
                 await viewModel.OpenSceneCommand.ExecuteAsync(null);
             }
+
+            // lets a caller pick a selection or other editor state before the frame is taken
+            prepareViewModel?.Invoke(viewModel);
 
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
