@@ -93,6 +93,7 @@ public partial class MainWindowViewModel
 
         RecordHistory("Add Script");
         SelectedNode.AddComponent(new ScriptComponent());
+        RebuildComponentEditors();
         AddScriptComponentCommand.NotifyCanExecuteChanged();
         RefreshDirtyState();
         LogInfo("Added Luau Script component to '" + SelectedNode.Name + "'.");

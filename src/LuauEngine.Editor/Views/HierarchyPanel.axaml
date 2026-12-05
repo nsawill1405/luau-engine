@@ -44,12 +44,15 @@
           <WrapPanel Grid.Row="1" Margin="0,2,0,0">
             <Button Classes="ghost" Content="Duplicate" Command="{Binding DuplicateSelectionCommand}" />
             <Button Classes="ghost" Content="Delete" Command="{Binding DeleteSelectionCommand}" />
+            <Button Classes="ghost" Content="Unparent" Command="{Binding UnparentSelectionCommand}" />
           </WrapPanel>
         </Grid>
       </Border>
 
-      <TreeView ItemsSource="{Binding RootNodes}"
+      <TreeView x:Name="OutlinerTree"
+                ItemsSource="{Binding RootNodes}"
                 SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                DragDrop.AllowDrop="True"
                 Margin="3">
         <TreeView.Styles>
           <Style Selector="TreeViewItem">

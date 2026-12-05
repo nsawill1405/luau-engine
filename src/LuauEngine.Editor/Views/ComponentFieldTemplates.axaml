@@ -1,0 +1,114 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="using:LuauEngine.Editor.Converters"
+                    xmlns:models="using:LuauEngine.Editor.Core.Models"
+                    xmlns:views="using:LuauEngine.Editor.Views"
+                    xmlns:vm="using:LuauEngine.Editor.Core.ViewModels">
+  <converters:HexColorBrushConverter x:Key="HexColorBrushConverter" />
+
+  <views:ComponentFieldTemplateSelector x:Key="ComponentFieldEditor">
+    <DataTemplate x:Key="Number" DataType="vm:ComponentFieldViewModel">
+      <TextBox Classes="field"
+               IsUndoEnabled="False"
+               Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="Integer" DataType="vm:ComponentFieldViewModel">
+      <TextBox Classes="field"
+               IsUndoEnabled="False"
+               Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="Text" DataType="vm:ComponentFieldViewModel">
+      <TextBox Classes="field"
+               IsUndoEnabled="False"
+               Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="Boolean" DataType="vm:ComponentFieldViewModel">
+      <CheckBox Classes="field" IsChecked="{Binding IsChecked, Mode=TwoWay}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="Enum" DataType="vm:ComponentFieldViewModel">
+      <ComboBox Classes="field"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{Binding Options}"
+                SelectedItem="{Binding SelectedOption, Mode=TwoWay}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="Vector2" DataType="vm:ComponentFieldViewModel">
+      <Grid ColumnDefinitions="12,*,14,*">
+        <TextBlock Classes="muted" Text="X" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1"
+                 Classes="field"
+                 IsUndoEnabled="False"
+                 Text="{Binding XText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+        <TextBlock Grid.Column="2" Classes="muted" Text="Y" VerticalAlignment="Center" HorizontalAlignment="Center" />
+        <TextBox Grid.Column="3"
+                 Classes="field"
+                 IsUndoEnabled="False"
+                 Text="{Binding YText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Vector3" DataType="vm:ComponentFieldViewModel">
+      <Grid ColumnDefinitions="12,*,14,*,14,*">
+        <TextBlock Classes="muted" Text="X" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1"
+                 Classes="field"
+                 IsUndoEnabled="False"
+                 Text="{Binding XText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+        <TextBlock Grid.Column="2" Classes="muted" Text="Y" VerticalAlignment="Center" HorizontalAlignment="Center" />
+        <TextBox Grid.Column="3"
+                 Classes="field"
+                 IsUndoEnabled="False"
+                 Text="{Binding YText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+        <TextBlock Grid.Column="4" Classes="muted" Text="Z" VerticalAlignment="Center" HorizontalAlignment="Center" />
+        <TextBox Grid.Column="5"
+                 Classes="field"
+                 IsUndoEnabled="False"
+                 Text="{Binding ZText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Color" DataType="vm:ComponentFieldViewModel">
+      <Grid ColumnDefinitions="22,*">
+        <Border Width="16"
+                Height="16"
+                CornerRadius="3"
+                BorderBrush="{StaticResource EditorBorderBrush}"
+                BorderThickness="1"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Background="{Binding SwatchHex, Converter={StaticResource HexColorBrushConverter}}" />
+        <TextBox Grid.Column="1"
+                 Classes="field mono"
+                 IsUndoEnabled="False"
+                 Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="AssetReference" DataType="vm:ComponentFieldViewModel">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Classes="field mono"
+                 IsUndoEnabled="False"
+                 Watermark="asset id"
+                 Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+        <ComboBox Grid.Column="1"
+                  Classes="field"
+                  Width="84"
+                  Margin="4,0,0,0"
+                  IsVisible="{Binding HasAssetOptions}"
+                  PlaceholderText="Pick"
+                  ItemsSource="{Binding AssetOptions}"
+                  SelectedItem="{Binding SelectedAsset, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="models:AssetItem">
+              <TextBlock Text="{Binding Name}" FontSize="11" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+    </DataTemplate>
+  </views:ComponentFieldTemplateSelector>
+</ResourceDictionary>
