@@ -23,7 +23,8 @@ public sealed class ViewportRenderSession : IDisposable
         AssetDatabase? assets,
         RenderCamera? overrideCamera,
         int width,
-        int height)
+        int height,
+        bool drawGrid = true)
     {
         ArgumentNullException.ThrowIfNull(document);
         Stopwatch stopwatch = Stopwatch.StartNew();
@@ -34,7 +35,7 @@ public sealed class ViewportRenderSession : IDisposable
             overrideCamera,
             width,
             height,
-            drawGrid: true);
+            drawGrid);
         RenderedFrame frame = renderer.Render(request);
         stopwatch.Stop();
         return new ViewportFrame(frame, stopwatch.Elapsed.TotalMilliseconds, request.Warnings);

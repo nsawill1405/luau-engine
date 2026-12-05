@@ -25,6 +25,7 @@ public partial class ViewportPanel : UserControl
     public ViewportPanel()
     {
         InitializeComponent();
+        InitialiseToolInput();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -139,7 +140,8 @@ public partial class ViewportPanel : UserControl
                     viewModel.ProjectAssets,
                     overrideCamera,
                     renderSize.Width,
-                    renderSize.Height);
+                    renderSize.Height,
+                    viewModel.ShowOverlays);
             }
             bitmapWriter.Present(frame.Frame, RendererFrameImage);
             ShowFrameStats(frame);

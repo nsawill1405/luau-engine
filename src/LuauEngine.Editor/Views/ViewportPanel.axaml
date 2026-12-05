@@ -52,11 +52,8 @@
                         Command="{Binding ToggleSceneCameraCommand}"
                         Content="Scene Camera"
                         ToolTip.Tip="View through the scene's first camera instead of the editor camera" />
-                <Button Classes="ghost" Content="Shaded" />
-                <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" VerticalAlignment="Center" />
-                <Button Classes="ghost" Content="Global" />
-                <Button Classes="ghost" Content="Snap" />
-                <Button Classes="ghost" Content="Overlays" />
+                <Button Classes="ghost" Content="Snap" Classes.toolActive="{Binding IsSnapEnabled}" Command="{Binding ToggleSnapCommand}" ToolTip.Tip="Snap moves to 0.5 units, rotations to 15 degrees" />
+                <Button Classes="ghost" Content="Grid" Classes.toolActive="{Binding ShowOverlays}" Command="{Binding ToggleOverlaysCommand}" ToolTip.Tip="Show or hide the grid" />
               </StackPanel>
             </Border>
 

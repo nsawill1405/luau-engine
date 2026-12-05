@@ -72,7 +72,7 @@ public static class SceneFraming
     }
 
     // scale, then rotation, then translation, then the parent's world, the same order the renderer uses
-    private static Matrix4x4 WorldMatrix(SceneDocument document, SceneObject sceneObject)
+    public static Matrix4x4 WorldMatrix(SceneDocument document, SceneObject sceneObject)
     {
         Matrix4x4 world = LocalMatrix(sceneObject);
         HashSet<SceneObjectId> visited = new() { sceneObject.Id };
