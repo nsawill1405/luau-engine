@@ -45,6 +45,27 @@ Validate the native scripting, rendering, networking, and simulation stack. This
 ./tools/validate-stack.sh
 ```
 
+## MCP server
+
+`tools/LuauEngine.Mcp` is a stdio [MCP](https://modelcontextprotocol.io) server for inspecting and editing scenes from an MCP client, and for seeing the editor without opening a window. It renders the real editor with Avalonia's headless platform, so nothing appears on screen.
+
+`.devin/mcp_config.json` registers it as `luau-engine`. Any other MCP client can run it with `bash tools/run-mcp.sh`. The script builds the server in Release and uses the repository root as the workspace. Every path is relative to that root, and paths that leave it are rejected.
+
+| Tool | What it does |
+| --- | --- |
+| `list_scenes` | Lists `.scene` files, skipping `bin`, `obj`, `.git` and `artifacts`. |
+| `read_scene` | Returns objects in document order with ids, parents and component fields. |
+| `validate_scene` | Parses and validates a scene file and returns the error if there is one. |
+| `create_scene` | Creates an empty scene or one with the editor's starter objects. |
+| `add_object` | Adds an `empty`, `camera`, `light`, `mesh` or `sprite` object. |
+| `remove_object` | Removes an object and its descendants. |
+| `rename_object` | Renames an object. |
+| `set_transform` | Sets position, rotation in degrees, or scale. |
+| `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script` or `network_replication` component. |
+| `render_editor` | Renders the editor to a PNG, optionally with a scene open, and returns the image. |
+
+Each edit loads the file with `SceneSerializer`, changes it, and saves it again, so invalid scenes are never written. `python3 tools/mcp-smoke.py` runs a short session against the server.
+
 ## Direction
 
 - C# and modern .NET for the engine core.

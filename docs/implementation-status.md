@@ -16,6 +16,10 @@ This is the handoff for the next implementation agent. Work one section at a tim
 - Input and ownership (protocol version 2): the host sends each joining peer a welcome with its host-side peer ID, then gives it one unowned entity marked `AssignToJoiningPeer`. Ownership is released and handed to a peer with no entity when the owner disconnects, and bindings are rebroadcast. Clients send one clamped, sequenced input command per fixed step through `TransformReplicationClient.SendInput`. The host rejects stale, duplicate, non-finite and malformed commands and counts them in `RejectedInputCount`. Valid commands are queued per peer, and game code applies at most one per peer per fixed step through `TransformReplicationHost.ApplyQueuedInputs`.
 - Spawn and destroy replication (protocol version 3): host and client register the same templates in a `NetworkSpawnRegistry`. `TransformReplicationHost.Spawn` and `Destroy` create and remove replicated runtime entities. Network IDs are never reused. One reliable entity manifest replaces scene bindings. It carries scene bindings, live spawned entities with their current transform, owners, and destroyed scene objects. The host rebroadcasts it whenever the replicated set or ownership changes, so late joiners get the full state. The client reconciles against the latest manifest, raises `EntitySpawned` and `EntityDestroyed`, and removes spawned entities on disconnect.
 - Snapshot rates and bandwidth: snapshots are split to fit LiteNetLib's unreliable packet limit, sent every `SnapshotSettings.TicksPerSnapshot` ticks through `SendSnapshotIfDue`, and carry only changed transforms between keyframes. `LastSnapshotStats` reports what the last send cost.
+- Reconciliation and prediction (protocol version 4): the host buffers at most 8 inputs per peer and acknowledges the last applied input in every per-peer snapshot. Clients keep unacknowledged `PendingInputs`. With `EnablePrediction`, the owned entity moves on `SendInput` and is corrected to host state plus a replay of pending input when a snapshot includes it. Entities that change are resent for `RedundantSnapshots` snapshots so a lost packet doesn't leave them stale.
+- Interpolation: with `EnableInterpolation`, remote entities render `DelayTicks` behind the newest snapshot and blend between samples. Game code advances it with `AdvanceInterpolation`.
+- Editor scene model: the outliner and inspector edit a real `SceneDocument` through thin observable adapters (`SceneNode`, `TransformState`, `SceneComponent`). Save, Save As and Open go through `SceneSerializer`, with unsaved-changes tracking and a discard confirmation.
+- Engine MCP server: `tools/LuauEngine.Mcp`, registered in `.devin/mcp_config.json`. It reads and edits `.scene` files and renders the real editor window to PNG headlessly through `src/LuauEngine.Editor.Headless`.
 
 ## Main projects
 
@@ -42,7 +46,9 @@ dotnet test LuauEngine.sln --configuration Release --no-build
 python3 ~/repos/agent-vault/tools/style_lint.py <changed-cs-files>
 ```
 
-Current test count before the next section: 70 passing tests.
+Current test count before the next section: 158 passing tests.
+
+Never verify UI by clicking, typing, or opening visible windows on William's machine; he works in the background. Use the headless UI tests (`[AvaloniaFact]` in the test project), the MCP `render_editor` tool, or `EditorSnapshotRenderer`.
 
 If the machine only has a newer .NET runtime than net8.0, run the test and validation commands with `DOTNET_ROLL_FORWARD=Major`. Do not change the target framework for this.
 
@@ -56,23 +62,18 @@ If the machine only has a newer .NET runtime than net8.0, run the test and valid
 6. 🔨 Implement small co-op networking — in progress.
 7. ⬜ Implement assets, physics, and audio foundations.
 8. ⬜ Create playable 2D and 3D vertical slices.
-9. ⬜ Migrate the editor’s temporary `SceneNode` document onto `LuauEngine.Scene`.
+9. ✅ Migrate the editor’s temporary `SceneNode` document onto `LuauEngine.Scene`.
 
 ## Immediate next section: finish small co-op networking
 
-Input commands, ownership, spawn/destroy replication, and snapshot rates and bandwidth control are done. Continue with the list below, starting with input buffering and server reconciliation. Keep host authority final.
+Input, ownership, spawn/destroy, snapshot rates, reconciliation, prediction, and interpolation are done. Continue with structured disconnect reasons, timeouts, and session state. Keep host authority final.
 
-`TransformReplicationHost.cs` is at 299 lines. Split it before adding more, for example by moving snapshot sending into its own class.
-
-Snapshots are split below the unreliable packet limit, sent every `TicksPerSnapshot` fixed ticks, and carry only changed transforms between keyframes. The manifest stays full state and reliable because it is only sent on structural changes. A lost delta packet leaves an entity stale until the next keyframe, about one second at the default settings. Reconciliation work should add acknowledged ticks so this can be tightened.
+Prediction corrections are not smoothed visually yet, and input acks only cover the newest processed sequence. Session work should give the editor's network chip (`MainWindowViewModel.NetworkMode`) a real source.
 
 ### Remaining networking work
 
-1. Input buffering and server reconciliation.
-2. Client prediction for owned entities.
-3. Interpolation for remote entities.
-4. Structured disconnect reasons, timeouts, and session state.
-5. Encryption, NAT traversal, and host migration only after the small-session model works.
+1. Structured disconnect reasons, timeouts, and session state.
+2. Encryption, NAT traversal, and host migration only after the small-session model works.
 
 ## Important invariants
 
@@ -85,17 +86,9 @@ Snapshots are split below the unreliable packet limit, sent every `TicksPerSnaps
 - Unknown scene component types, unsupported versions, and unknown serialized fields must fail loudly.
 - Fixed-step simulation should stay deterministic and explicit. Networking uses explicit `Poll` calls rather than hidden background threads.
 
-## Editor migration notes
+## Editor notes
 
-The editor still uses `SceneNode`, `TransformState`, and `SceneComponent` in `LuauEngine.Editor.Core`. That is temporary UI state. The next editor integration should map or replace it with `SceneDocument` and typed components from `LuauEngine.Scene` instead of growing a parallel scene model.
-
-Useful first slice:
-
-1. Create a default `SceneDocument` behind the editor shell.
-2. Render hierarchy from scene objects.
-3. Keep observable view-model nodes as a thin adapter if needed for Avalonia binding.
-4. Save/open scenes through `SceneSerializer`.
-5. Preserve selection, duplicate/delete behavior, dirty state, and inspector editing.
+The editor is backed by `SceneDocument`. The "Main Scene" root node is display-only and never saved. Object kinds come from components (`SceneNodeKinds`). Still missing: undo/redo, an unsaved-changes prompt when closing the window, component removal, drag-and-drop reparenting, and editing component fields other than the transform.
 
 ## Validation notes
 

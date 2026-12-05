@@ -1,0 +1,104 @@
+using LuauEngine.Mcp.Tools;
+using LuauEngine.Mcp.Views;
+using ModelContextProtocol;
+using Xunit;
+
+namespace LuauEngine.Editor.Tests;
+
+public sealed class McpComponentToolTests
+{
+    private const string ScenePath = "test.scene";
+
+    [Fact]
+    public void SetTransformChangesOnlyGivenValues()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "mesh");
+
+        double[] position = new[] { 1.0, 2.0, 3.0 };
+        double[] scale = new[] { 2.0, 2.0, 2.0 };
+        SceneComponentTools.SetTransform(workspace.Root, ScenePath, id, position: position, scale: scale);
+
+        TransformView transform = ReadTransform(workspace);
+        Assert.Equal(new[] { 1.0, 2.0, 3.0 }, transform.Position);
+        Assert.Equal(new[] { 0.0, 0.0, 0.0 }, transform.RotationDegrees);
+        Assert.Equal(new[] { 2.0, 2.0, 2.0 }, transform.Scale);
+    }
+
+    [Fact]
+    public void SetTransformRejectsNonFiniteAndWrongLength()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "mesh");
+
+        double[] notFinite = new[] { double.NaN, 0.0, 0.0 };
+        double[] tooShort = new[] { 1.0, 2.0 };
+
+        Assert.Throws<McpException>(
+            () => SceneComponentTools.SetTransform(workspace.Root, ScenePath, id, position: notFinite));
+        Assert.Throws<McpException>(
+            () => SceneComponentTools.SetTransform(workspace.Root, ScenePath, id, rotationDegrees: tooShort));
+        Assert.Equal(new[] { 0.0, 0.0, 0.0 }, ReadTransform(workspace).Position);
+    }
+
+    [Fact]
+    public void AddComponentAddsScriptAndReplication()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "empty");
+
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "script");
+        SceneObjectView updated = SceneComponentTools.AddComponent(
+            workspace.Root,
+            ScenePath,
+            id,
+            "network_replication");
+
+        Assert.Equal(3, updated.Components.Count);
+        SceneObjectView saved = SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0];
+        Assert.IsType<ScriptView>(saved.Components[1]);
+        NetworkReplicationView replication = Assert.IsType<NetworkReplicationView>(saved.Components[2]);
+        Assert.True(replication.ReplicateTransform);
+    }
+
+    [Fact]
+    public void AddComponentRejectsDuplicateAndUnknownType()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "camera");
+
+        McpException duplicate = Assert.Throws<McpException>(
+            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "camera"));
+        Assert.Throws<McpException>(
+            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "rigidbody"));
+
+        Assert.Contains("already has a camera component", duplicate.Message);
+        Assert.Equal(2, SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0].Components.Count);
+    }
+
+    [Fact]
+    public void MutatingInvalidSceneFailsWithoutWriting()
+    {
+        using TempWorkspace workspace = new();
+        string invalidJson = "{ \"formatVersion\": 1, \"objects\": null }";
+        workspace.WriteFile(ScenePath, invalidJson);
+
+        McpException exception = Assert.Throws<McpException>(
+            () => SceneObjectTools.AddObject(workspace.Root, ScenePath, "Thing", "mesh"));
+
+        Assert.Contains("is invalid", exception.Message);
+        Assert.Equal(invalidJson, File.ReadAllText(Path.Combine(workspace.DirectoryPath, ScenePath)));
+    }
+
+    private static string CreateSceneWithObject(TempWorkspace workspace, string kind)
+    {
+        SceneFileTools.CreateScene(workspace.Root, ScenePath, withStarterObjects: false);
+        return SceneObjectTools.AddObject(workspace.Root, ScenePath, "Subject", kind).Id;
+    }
+
+    private static TransformView ReadTransform(TempWorkspace workspace)
+    {
+        SceneObjectView sceneObject = SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0];
+        return Assert.IsType<TransformView>(sceneObject.Components[0]);
+    }
+}

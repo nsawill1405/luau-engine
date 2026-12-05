@@ -1,0 +1,26 @@
+---
+title: Engine MCP Server
+type: code-node
+project: Luau Engine
+tags:
+  - code-graph
+  - luau-engine
+---
+
+# Engine MCP Server
+
+`tools/LuauEngine.Mcp` is a stdio MCP server built on `ModelContextProtocol` 2.4.0 and `Microsoft.Extensions.Hosting`. `tools/run-mcp.sh` builds it in Release, sends build output to stderr, and starts it with `--root` set to the repository. `.devin/mcp_config.json` registers it. Stdout carries only the protocol: `Program.cs` points `Console.Out` at stderr and logs to stderr.
+
+- `WorkspaceRoot` resolves every path argument against the root and rejects paths that leave it. Scene paths must end in `.scene` and render output in `.png`.
+- Tools are static classes split by job: `SceneQueryTools` (list, read, validate), `SceneFileTools` (create), `SceneObjectTools` (add, remove, rename), `SceneComponentTools` (transform, components) and `EditorRenderTools`.
+- Every edit goes through `SceneFileStore`, which loads with `SceneSerializer.Deserialize` and saves with `SceneSerializer.Serialize`, so validation always runs. Failures surface as `McpException` tool errors.
+- Kinds and components come from `SceneNodeKinds` and `StarterSceneFactory` in Editor.Core, so objects match what the editor creates. `SceneViewBuilder` maps components to typed view records for `read_scene`.
+
+`src/LuauEngine.Editor.Headless` renders the real `MainWindow`. `EditorSnapshotRenderer` owns one `HeadlessUnitTestSession` per process (Skia drawing, headless windowing). `EditorWindowCapture` builds the window with a `FixedPathSceneFileDialog`, runs the view model's Open command, captures the frame and saves a PNG. It returns the title, entity count and recent console messages, so open errors show up. The viewport's offscreen renderer can fail headlessly. When it does, the panel hides its frame image and shows the placeholder scene.
+
+The editor tests use the same app builder through `[AvaloniaFact]`. They share one non-parallel collection, because Avalonia's services are process-wide statics.
+
+## Links
+
+- Reads and writes the [[Scene ECS Model]] through `SceneSerializer`.
+- Renders the [[Editor Shell]] headlessly and reuses its [[Scene Document Model]] helpers.

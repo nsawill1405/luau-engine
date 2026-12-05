@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+    <PackageReference Include="ModelContextProtocol" Version="2.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LuauEngine.Editor.Core\LuauEngine.Editor.Core.csproj" />
+    <ProjectReference Include="..\..\src\LuauEngine.Editor.Headless\LuauEngine.Editor.Headless.csproj" />
+    <ProjectReference Include="..\..\src\LuauEngine.Scene\LuauEngine.Scene.csproj" />
+  </ItemGroup>
+</Project>
