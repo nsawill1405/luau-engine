@@ -1,0 +1,949 @@
+{
+  "formatVersion": 1,
+  "objects": [
+    {
+      "id": "a1ea4d34-a950-4642-ab0e-954add994b3e",
+      "parentId": null,
+      "name": "Main Camera",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 4,
+              "y": 4,
+              "z": -15
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "camera",
+          "version": 1,
+          "data": {
+            "projection": "orthographic",
+            "orthographicSize": 5.0,
+            "nearClip": 0.1,
+            "farClip": 100
+          }
+        },
+        {
+          "type": "audioListener",
+          "version": 1,
+          "data": {}
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "2a1f2633-441e-4913-914c-4034fd1976e8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2b3e514c-3780-4fac-849a-91542227ecc3",
+      "parentId": null,
+      "name": "Sun",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 10,
+              "z": 0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "light",
+          "version": 1,
+          "data": {
+            "kind": "directional",
+            "color": "#FFF4E0",
+            "intensity": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "0ca7a63e-3582-475b-881b-371b2a10ca09",
+      "parentId": null,
+      "name": "Ground West",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 2,
+              "y": -0.5,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 125,
+              "y": 6.25,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "460c610e-f4ce-405e-991d-7a013fd92b5b",
+            "sortingOrder": 0
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "static"
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "b2465429-f149-42b4-b94c-8d9536a5681d",
+      "parentId": null,
+      "name": "Ground East",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 30,
+              "y": -0.5,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 75,
+              "y": 6.25,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "460c610e-f4ce-405e-991d-7a013fd92b5b",
+            "sortingOrder": 0
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "static"
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "581a4359-5336-4890-8c35-193850337f6c",
+      "parentId": null,
+      "name": "Platform 1",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 9,
+              "y": 1.2,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 31.25,
+              "y": 3.75,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "10e045dd-d4b0-45e3-88b2-99a59961cdca",
+            "sortingOrder": 0
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "static"
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "547e9fc7-9fb8-41af-bce9-bc110a003542",
+      "parentId": null,
+      "name": "Platform 2",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 12,
+              "y": 2.4,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 31.25,
+              "y": 3.75,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "10e045dd-d4b0-45e3-88b2-99a59961cdca",
+            "sortingOrder": 0
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "static"
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "c8093447-3e92-4c91-8e0e-8eaa27b07570",
+      "parentId": null,
+      "name": "Platform 3",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 15,
+              "y": 3.6,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 31.25,
+              "y": 3.75,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "10e045dd-d4b0-45e3-88b2-99a59961cdca",
+            "sortingOrder": 0
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "static"
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "678e2bc4-49a8-4992-a20b-5b0635efa19f",
+      "parentId": null,
+      "name": "Platform 4",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 18,
+              "y": 4.8,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 31.25,
+              "y": 3.75,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "10e045dd-d4b0-45e3-88b2-99a59961cdca",
+            "sortingOrder": 0
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "static"
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ac0c89e2-fdff-4ff1-aa00-bfd7490097c5",
+      "parentId": null,
+      "name": "Platform 5",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 21,
+              "y": 6.0,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 31.25,
+              "y": 3.75,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "10e045dd-d4b0-45e3-88b2-99a59961cdca",
+            "sortingOrder": 0
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "static"
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "f914ccfd-2030-407e-ab6e-0a1f454e4c86",
+      "parentId": null,
+      "name": "Flag Platform",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 26.5,
+              "y": 7.2,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 56.25,
+              "y": 3.75,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "10e045dd-d4b0-45e3-88b2-99a59961cdca",
+            "sortingOrder": 0
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "static"
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "0554a528-6e46-4166-b152-8b581c13694a",
+      "parentId": null,
+      "name": "Player",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 1.5,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 5,
+              "y": 5,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "12a7678d-3c5f-49df-8e08-a27b7166de40",
+            "sortingOrder": 1
+          }
+        },
+        {
+          "type": "rigidbody2d",
+          "version": 1,
+          "data": {
+            "bodyType": "dynamic",
+            "gravityScale": 1.0,
+            "linearDamping": 0.0
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.16,
+              "y": 0.16
+            },
+            "friction": 0.0,
+            "layer": 1,
+            "collidesWith": 4294967293
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "3a6afc2d-f9e9-4cb0-a2f3-a2074ad4404b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "5e8f8f93-fd82-4154-9078-4fc855c63bab",
+      "parentId": null,
+      "name": "Gem 1",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 4,
+              "y": 1.4,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 5,
+              "y": 5,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "227a2cb8-e9e2-42c7-833f-621a54772469",
+            "sortingOrder": 1
+          }
+        },
+        {
+          "type": "circleCollider2d",
+          "version": 1,
+          "data": {
+            "radius": 0.16,
+            "isTrigger": true
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "edd8fc7e-fb5f-494d-885c-68b4072efd9b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "0cb80148-db60-422c-ae32-fe76768d1f9e",
+      "parentId": null,
+      "name": "Gem 2",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 9,
+              "y": 2.6,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 5,
+              "y": 5,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "227a2cb8-e9e2-42c7-833f-621a54772469",
+            "sortingOrder": 1
+          }
+        },
+        {
+          "type": "circleCollider2d",
+          "version": 1,
+          "data": {
+            "radius": 0.16,
+            "isTrigger": true
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "edd8fc7e-fb5f-494d-885c-68b4072efd9b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "11c40c41-416c-4aef-8f34-81e179a3e8e6",
+      "parentId": null,
+      "name": "Gem 3",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 12,
+              "y": 3.8,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 5,
+              "y": 5,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "227a2cb8-e9e2-42c7-833f-621a54772469",
+            "sortingOrder": 1
+          }
+        },
+        {
+          "type": "circleCollider2d",
+          "version": 1,
+          "data": {
+            "radius": 0.16,
+            "isTrigger": true
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "edd8fc7e-fb5f-494d-885c-68b4072efd9b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "71787941-1f37-43b3-a607-7b7c45f173e8",
+      "parentId": null,
+      "name": "Gem 4",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 15,
+              "y": 5.0,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 5,
+              "y": 5,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "227a2cb8-e9e2-42c7-833f-621a54772469",
+            "sortingOrder": 1
+          }
+        },
+        {
+          "type": "circleCollider2d",
+          "version": 1,
+          "data": {
+            "radius": 0.16,
+            "isTrigger": true
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "edd8fc7e-fb5f-494d-885c-68b4072efd9b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2f4e910d-d9aa-4e02-9370-a0698c3dc758",
+      "parentId": null,
+      "name": "Gem 5",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 18,
+              "y": 6.2,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 5,
+              "y": 5,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "227a2cb8-e9e2-42c7-833f-621a54772469",
+            "sortingOrder": 1
+          }
+        },
+        {
+          "type": "circleCollider2d",
+          "version": 1,
+          "data": {
+            "radius": 0.16,
+            "isTrigger": true
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "edd8fc7e-fb5f-494d-885c-68b4072efd9b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "227050bc-9bba-4403-a3ae-37b3b3283917",
+      "parentId": null,
+      "name": "Gem 6",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 21,
+              "y": 7.4,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 5,
+              "y": 5,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "227a2cb8-e9e2-42c7-833f-621a54772469",
+            "sortingOrder": 1
+          }
+        },
+        {
+          "type": "circleCollider2d",
+          "version": 1,
+          "data": {
+            "radius": 0.16,
+            "isTrigger": true
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "edd8fc7e-fb5f-494d-885c-68b4072efd9b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a73253f1-d5a8-4c75-9a46-489a12f81980",
+      "parentId": null,
+      "name": "Goal Flag",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 27,
+              "y": 8.5,
+              "z": 0.0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 6,
+              "y": 6,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "e4efd0ab-a759-45e3-962e-5569e15acd2b",
+            "sortingOrder": 1
+          }
+        },
+        {
+          "type": "boxCollider2d",
+          "version": 1,
+          "data": {
+            "size": {
+              "x": 0.19999999999999998,
+              "y": 0.26666666666666666
+            },
+            "isTrigger": true
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": "082fe2a8-d1d6-4eb1-a886-fca5d8f0e9d6"
+          }
+        }
+      ]
+    }
+  ]
+}
