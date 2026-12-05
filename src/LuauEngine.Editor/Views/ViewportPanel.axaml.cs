@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -59,6 +60,14 @@ return 0.5 - (math.cos(phase * math.pi * 2) * 0.5)
     {
         if (_renderer != null || _rendererFailed)
         {
+            return;
+        }
+
+        // headless sessions have no desktop lifetime and may have no gpu, so skip the live renderer
+        bool hasDesktopLifetime = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
+        if (!hasDesktopLifetime)
+        {
+            RendererFrameImage.IsVisible = false;
             return;
         }
 
