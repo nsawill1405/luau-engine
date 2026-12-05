@@ -23,9 +23,10 @@ public sealed class HostMigrationPlanTests
             plan.Members.Select(member => member.PeerId));
         int?[] expectedPorts = { session.MigrationPorts[0], null, session.MigrationPorts[2] };
         int[] expectedSuccessorPorts = { session.MigrationPorts[0]!.Value, session.MigrationPorts[2]!.Value };
-        Assert.Equal(expectedPorts, plan.Members.Select(member => member.MigrationPort));
-        Assert.Equal(expectedSuccessorPorts, plan.Successors.Select(member => member.MigrationPort!.Value));
-        Assert.All(plan.Members, member => Assert.Equal("127.0.0.1", member.Address));
+        Assert.Equal(expectedPorts, plan.Members.Select(member => member.Endpoint?.Port));
+        Assert.Equal(expectedSuccessorPorts, plan.Successors.Select(member => member.Endpoint!.Port));
+        Assert.All(plan.Successors, member =>
+            Assert.Equal(NetworkEndpoint.Direct("127.0.0.1", member.Endpoint!.Port), member.Endpoint));
         Assert.Equal(session.ReplicationHost.SessionId, plan.SessionId);
 
         // the plan was last sent when the third member joined, before the four avatars spawned
@@ -60,7 +61,8 @@ public sealed class HostMigrationPlanTests
         var hostMember = session.Host.GetMember(session.Host.PeerIds.Single())!;
         Assert.NotEqual(Guid.Empty, firstToken);
         Assert.Equal(firstToken, hostMember.MemberToken);
-        Assert.Equal(session.MigrationPorts[0], hostMember.MigrationPort);
+        var expectedEndpoint = NetworkEndpoint.Direct("127.0.0.1", session.MigrationPorts[0]!.Value);
+        Assert.Equal(expectedEndpoint, hostMember.MigrationEndpoint);
 
         // a fresh connect is a fresh membership so it gets a new token
         member.Client.Stop();
@@ -75,8 +77,8 @@ public sealed class HostMigrationPlanTests
     {
         var members = new[]
         {
-            new MigrationMember(Guid.NewGuid(), 3, "10.0.0.7", 40000),
-            new MigrationMember(Guid.NewGuid(), 0, "::1", null)
+            new MigrationMember(Guid.NewGuid(), 3, NetworkEndpoint.Direct("10.0.0.7", 40000)),
+            new MigrationMember(Guid.NewGuid(), 0, null)
         };
         var plan = new MigrationPlan(Guid.NewGuid(), 9, 42, members);
 

@@ -6,7 +6,7 @@ public sealed partial class TransformReplicationClient
 {
     private const int MaxPendingInputs = 128;
 
-    private readonly NetworkClient _client;
+    private readonly INetworkClientTransport _client;
     private readonly ClientManifestReconciler _manifestReconciler;
     private readonly ClientSnapshotProcessor _snapshotProcessor;
     private readonly List<ClientInputCommand> _pendingInputs = new();
@@ -14,12 +14,12 @@ public sealed partial class TransformReplicationClient
     private uint? _latestTick;
     private uint _nextInputSequence;
 
-    public TransformReplicationClient(NetworkClient client)
+    public TransformReplicationClient(INetworkClientTransport client)
         : this(client, new NetworkSpawnRegistry())
     {
     }
 
-    public TransformReplicationClient(NetworkClient client, NetworkSpawnRegistry spawnRegistry)
+    public TransformReplicationClient(INetworkClientTransport client, NetworkSpawnRegistry spawnRegistry)
     {
         ArgumentNullException.ThrowIfNull(spawnRegistry);
         _client = client;

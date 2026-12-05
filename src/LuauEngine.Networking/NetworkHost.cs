@@ -2,7 +2,7 @@ using LiteNetLib;
 
 namespace LuauEngine.Networking;
 
-public sealed partial class NetworkHost : IDisposable
+public sealed partial class NetworkHost : INetworkHostTransport
 {
     private const int LengthPrefixBytes = 2;
 

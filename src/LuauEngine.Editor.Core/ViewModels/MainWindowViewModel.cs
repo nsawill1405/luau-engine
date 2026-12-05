@@ -5,6 +5,7 @@ using LuauEngine.Assets;
 using LuauEngine.Editor.Core.Models;
 using LuauEngine.Editor.Core.Services;
 using LuauEngine.Audio;
+using LuauEngine.Networking.Steam;
 using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Core.ViewModels;
@@ -37,6 +38,7 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(UnparentSelectionCommand))]
     [NotifyCanExecuteChangedFor(nameof(MoveSelectionUpCommand))]
     [NotifyCanExecuteChangedFor(nameof(MoveSelectionDownCommand))]
+    [NotifyCanExecuteChangedFor(nameof(InviteSteamFriendsCommand))]
     private bool isPlaying;
 
     [ObservableProperty]
@@ -66,12 +68,16 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(EntityCountText))]
     private int entityCount;
 
-    public MainWindowViewModel(ISceneFileDialog sceneFileDialog, AudioOutput playAudioOutput = AudioOutput.Silent)
+    public MainWindowViewModel(
+        ISceneFileDialog sceneFileDialog,
+        AudioOutput playAudioOutput = AudioOutput.Silent,
+        Func<SteamPlatform>? steamPlatformFactory = null)
     {
         ArgumentNullException.ThrowIfNull(sceneFileDialog);
 
         this.sceneFileDialog = sceneFileDialog;
         this.playAudioOutput = playAudioOutput;
+        this.steamPlatformFactory = steamPlatformFactory;
         console = new EditorConsole();
         RootNodes = new ObservableCollection<SceneNode>();
         FilteredAssets = new ObservableCollection<AssetItem>();

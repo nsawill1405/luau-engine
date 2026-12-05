@@ -34,6 +34,26 @@
           <MenuItem Header="Add Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
           <MenuItem Header="Add Directional Light" Command="{Binding AddNodeCommand}" CommandParameter="DirectionalLight" />
         </MenuItem>
+        <MenuItem Header="Network">
+          <MenuItem x:Name="HostItem" Header="Host" Command="{Binding HostPlayCommand}" />
+          <MenuItem x:Name="JoinItem" Header="Join…" Command="{Binding OpenJoinDialogCommand}" />
+          <Separator />
+          <MenuItem x:Name="HostOnSteamItem"
+                    Header="Host on Steam"
+                    Command="{Binding HostOnSteamCommand}"
+                    ToolTip.Tip="{Binding SteamStatusText}"
+                    ToolTip.ShowOnDisabled="True" />
+          <MenuItem x:Name="InviteSteamFriendsItem"
+                    Header="Invite Friends…"
+                    Command="{Binding InviteSteamFriendsCommand}"
+                    ToolTip.Tip="{Binding SteamStatusText}"
+                    ToolTip.ShowOnDisabled="True" />
+          <MenuItem x:Name="JoinSteamLobbyItem"
+                    Header="Join Steam Lobby…"
+                    Command="{Binding OpenSteamJoinDialogCommand}"
+                    ToolTip.Tip="{Binding SteamStatusText}"
+                    ToolTip.ShowOnDisabled="True" />
+        </MenuItem>
         <MenuItem Header="Window" />
         <MenuItem Header="Help" />
       </Menu>

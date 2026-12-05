@@ -18,15 +18,17 @@ public partial class MainWindowViewModel
     {
         get
         {
+            string transportPrefix = IsSteamSession ? "Steam · " : string.Empty;
             if (NetworkMode == NetworkSessionMode.Host)
             {
                 string players = NetworkPlayerCount == 1 ? "1 player" : NetworkPlayerCount + " players";
-                return "Hosting · " + players;
+                return transportPrefix + "Hosting · " + players;
             }
 
             if (NetworkMode == NetworkSessionMode.Client)
             {
-                return NetworkPingMs.HasValue ? $"Client · {NetworkPingMs.Value} ms" : "Client";
+                string client = NetworkPingMs.HasValue ? $"Client · {NetworkPingMs.Value} ms" : "Client";
+                return transportPrefix + client;
             }
 
             return "Offline";

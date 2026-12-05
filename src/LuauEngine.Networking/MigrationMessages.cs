@@ -8,6 +8,8 @@ public static class MigrationMessages
     public const byte HostLeavingType = 21;
     public const int MaxAddressBytes = 64;
 
+    private const byte NoEndpointKind = 0;
+
     public static byte[] WriteMigrationPlan(MigrationPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -23,8 +25,7 @@ public static class MigrationMessages
         {
             writer.Write(member.MemberToken.ToByteArray());
             writer.Write(member.PeerId);
-            WriteAddress(writer, member.Address);
-            writer.Write((ushort)(member.MigrationPort ?? 0));
+            WriteEndpoint(writer, member.Endpoint);
         }
 
         return stream.ToArray();
@@ -43,10 +44,8 @@ public static class MigrationMessages
             {
                 var memberToken = ReplicationWire.ReadGuid(reader);
                 var peerId = reader.ReadInt32();
-                var address = ReadAddress(reader);
-                var port = reader.ReadUInt16();
-                int? migrationPort = port == 0 ? null : port;
-                members.Add(new MigrationMember(memberToken, peerId, address, migrationPort));
+                var endpoint = ReadEndpoint(reader);
+                members.Add(new MigrationMember(memberToken, peerId, endpoint));
             }
 
             return new MigrationPlan(sessionId, generation, nextNetworkId, members);
@@ -61,6 +60,62 @@ public static class MigrationMessages
     public static void ReadHostLeaving(byte[] payload)
     {
         ReplicationWire.ReadMessage(payload, HostLeavingType, _ => true);
+    }
+
+    private static void WriteEndpoint(BinaryWriter writer, NetworkEndpoint? endpoint)
+    {
+        // kind zero means the member cannot take over as host
+        if (endpoint == null)
+        {
+            writer.Write(NoEndpointKind);
+            return;
+        }
+
+        writer.Write((byte)endpoint.Kind);
+        if (endpoint.Kind == NetworkEndpointKind.Steam)
+        {
+            writer.Write(endpoint.SteamId);
+            return;
+        }
+
+        WriteAddress(writer, endpoint.Host);
+        writer.Write((ushort)endpoint.Port);
+    }
+
+    private static NetworkEndpoint? ReadEndpoint(BinaryReader reader)
+    {
+        var kind = reader.ReadByte();
+        if (kind == NoEndpointKind)
+        {
+            return null;
+        }
+
+        if (kind == (byte)NetworkEndpointKind.Steam)
+        {
+            var steamId = reader.ReadUInt64();
+            return steamId == 0 ? throw InvalidEndpoint() : NetworkEndpoint.Steam(steamId);
+        }
+
+        if (kind != (byte)NetworkEndpointKind.Direct && kind != (byte)NetworkEndpointKind.Introducer)
+        {
+            throw new NetworkReplicationException($"Unknown member endpoint kind {kind}.");
+        }
+
+        var host = ReadAddress(reader);
+        var port = reader.ReadUInt16();
+        if (port == 0 || string.IsNullOrWhiteSpace(host))
+        {
+            throw InvalidEndpoint();
+        }
+
+        return kind == (byte)NetworkEndpointKind.Direct
+            ? NetworkEndpoint.Direct(host, port)
+            : NetworkEndpoint.Introducer(host, port);
+    }
+
+    private static NetworkReplicationException InvalidEndpoint()
+    {
+        return new NetworkReplicationException("Member endpoint is incomplete.");
     }
 
     private static void WriteAddress(BinaryWriter writer, string address)

@@ -11,9 +11,9 @@ public sealed partial class PlaySession
     // the session key is constant because the join code is the real secret; it only scopes handshakes
     private const string NetworkConnectionKey = "luau-engine";
 
-    private NetworkHost? hostTransport;
+    private INetworkHostTransport? hostTransport;
     private TransformReplicationHost? hostReplication;
-    private NetworkClient? clientTransport;
+    private INetworkClientTransport? clientTransport;
     private TransformReplicationClient? clientReplication;
     private NetworkInputState? remoteInputState;
     private NetworkScriptHooks? networkHooks;
@@ -34,7 +34,7 @@ public sealed partial class PlaySession
     public int? HostPeerCount => hostTransport?.PeerIds.Count;
 
     // the port the host socket really bound, which differs from the options when they asked for port 0
-    public int? HostPort => hostTransport is { IsRunning: true } runningHost ? runningHost.Port : null;
+    public int? HostPort => hostTransport is NetworkHost { IsRunning: true } runningHost ? runningHost.Port : null;
 
     private void SetupNetworking(NetworkPlayOptions? network, Action<ScriptLogEntry> scriptLog)
     {
@@ -45,10 +45,7 @@ public sealed partial class PlaySession
             return;
         }
 
-        int? migrationPort = network.Mode == NetworkPlayMode.Client ? network.MigrationListenPort : null;
-        NetworkSettings settings = network.SettingsOverride is { } custom
-            ? custom with { JoinCode = network.JoinCode, MigrationListenPort = migrationPort }
-            : new NetworkSettings { JoinCode = network.JoinCode, MigrationListenPort = migrationPort };
+        NetworkSettings settings = CreateNetworkSettings(network);
         NetworkSpawnRegistry registry = new();
         if (network.PlayerTemplate is not null)
         {
@@ -64,7 +61,7 @@ public sealed partial class PlaySession
 
         if (network.Mode == NetworkPlayMode.Host)
         {
-            hostTransport = new NetworkHost(settings);
+            hostTransport = CreateHostTransport(network, settings, scriptLog);
             hostReplication = new TransformReplicationHost(hostTransport, registry);
             hostReplication.ConfigureOwnerValidation(fixedStepSeconds);
             ApplyHostAuthorityRules();
@@ -79,14 +76,15 @@ public sealed partial class PlaySession
             return;
         }
 
-        clientTransport = new NetworkClient(settings);
+        clientTransport = CreateClientTransport(network, settings);
         clientReplication = new TransformReplicationClient(clientTransport, registry);
         clientReplication.EnableInterpolation(new InterpolationSettings());
         TransformReplicationClient replicationForHooks = clientReplication;
         networkHooks.LocalPeerIdValue = () => replicationForHooks.LocalPeerId;
-        if (network.MigrationListenPort is not null)
+        if (WantsMigration(network))
         {
-            migrator = new HostMigrator(clientReplication, World, registry);
+            migrator = new HostMigrator(
+                clientReplication, World, registry, new SnapshotSettings(), CreateMigrationFactory(network));
             migrator.MigrationCompleted += becameHost =>
             {
                 if (becameHost)
@@ -153,18 +151,13 @@ public sealed partial class PlaySession
 
         if (networkOptions.Mode == NetworkPlayMode.Host)
         {
-            hostTransport!.Start(
-                networkOptions.Port, NetworkConnectionKey, TransformReplicationMessages.ProtocolVersion);
+            StartHostTransport(networkOptions);
             hostReplication!.BindScene(World);
             return;
         }
 
         clientReplication!.AttachWorld(World);
-        clientTransport!.Connect(
-            networkOptions.Address,
-            networkOptions.Port,
-            NetworkConnectionKey,
-            TransformReplicationMessages.ProtocolVersion);
+        StartClientTransport(networkOptions);
     }
 
     // host migration: this session keeps its world and becomes the host in place. physics worlds

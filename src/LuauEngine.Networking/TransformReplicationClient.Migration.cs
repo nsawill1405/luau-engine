@@ -11,7 +11,7 @@ public sealed partial class TransformReplicationClient
 
     public bool IsMigrating { get; private set; }
 
-    internal NetworkClient Client => _client;
+    internal INetworkClientTransport Client => _client;
 
     internal EcsWorld? World => _manifestReconciler.World;
 

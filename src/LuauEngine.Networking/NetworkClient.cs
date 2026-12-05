@@ -2,7 +2,7 @@ using LiteNetLib;
 
 namespace LuauEngine.Networking;
 
-public sealed partial class NetworkClient : IDisposable
+public sealed partial class NetworkClient : INetworkClientTransport
 {
     private readonly EventBasedNetListener _listener = new();
     private readonly NetworkSettings _settings;

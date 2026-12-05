@@ -11,6 +11,8 @@ public sealed partial class NetworkHost
 
     private readonly EventBasedNatPunchListener _natListener = new();
     private IPEndPoint? _introducerEndPoint;
+    private string? _introducerHost;
+    private int _introducerPort;
     private long _lastIntroducerRefresh;
 
     public bool IsRegisteredWithIntroducer => _introducerEndPoint != null;
@@ -29,6 +31,8 @@ public sealed partial class NetworkHost
         }
 
         _introducerEndPoint = NetUtils.MakeEndPoint(host, port);
+        _introducerHost = host;
+        _introducerPort = port;
         _manager.NatPunchEnabled = true;
         _manager.NatPunchModule.Init(_natListener);
         SendIntroducerRegistration();
@@ -63,6 +67,8 @@ public sealed partial class NetworkHost
     private void ClearIntroducer()
     {
         _introducerEndPoint = null;
+        _introducerHost = null;
+        _introducerPort = 0;
         _lastIntroducerRefresh = 0;
     }
 }

@@ -6,7 +6,8 @@ namespace LuauEngine.Networking;
 public sealed class HostMigrator : IDisposable
 {
     private readonly TransformReplicationClient _replicationClient;
-    private readonly NetworkClient _client;
+    private readonly INetworkClientTransport _client;
+    private readonly IMigrationTransportFactory _transportFactory;
     private readonly EcsWorld _world;
     private readonly NetworkSpawnRegistry _spawnRegistry;
     private readonly SnapshotSettings _snapshotSettings;
@@ -31,17 +32,29 @@ public sealed class HostMigrator : IDisposable
         EcsWorld world,
         NetworkSpawnRegistry spawnRegistry,
         SnapshotSettings snapshotSettings)
+        : this(replicationClient, world, spawnRegistry, snapshotSettings, CreateDefaultFactory(replicationClient))
+    {
+    }
+
+    public HostMigrator(
+        TransformReplicationClient replicationClient,
+        EcsWorld world,
+        NetworkSpawnRegistry spawnRegistry,
+        SnapshotSettings snapshotSettings,
+        IMigrationTransportFactory transportFactory)
     {
         ArgumentNullException.ThrowIfNull(replicationClient);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(spawnRegistry);
         ArgumentNullException.ThrowIfNull(snapshotSettings);
+        ArgumentNullException.ThrowIfNull(transportFactory);
         _replicationClient = replicationClient;
         _client = replicationClient.Client;
+        _transportFactory = transportFactory;
         _world = world;
         _spawnRegistry = spawnRegistry;
         _snapshotSettings = snapshotSettings;
-        _settings = _client.Settings;
+        _settings = transportFactory.Settings;
         _replicationClient.IsMigrationEnabled = true;
         _replicationClient.MigrationRequested += HandleMigrationRequested;
     }
@@ -56,7 +69,7 @@ public sealed class HostMigrator : IDisposable
 
     public bool IsMigrating => Phase == HostMigrationPhase.Migrating;
 
-    public NetworkHost? Host { get; private set; }
+    public INetworkHostTransport? Host { get; private set; }
 
     public TransformReplicationHost? ReplicationHost { get; private set; }
 
@@ -112,7 +125,7 @@ public sealed class HostMigrator : IDisposable
             var candidate = _successors[_candidateIndex];
             if (candidate.MemberToken == _client.MemberToken)
             {
-                BecomeHost();
+                BecomeHost(candidate);
                 return;
             }
 
@@ -136,7 +149,7 @@ public sealed class HostMigrator : IDisposable
 
             if (_client.IsRunning)
             {
-                _client.Stop();
+                _transportFactory.CancelAttempt(_client);
             }
 
             _candidateIndex++;
@@ -146,7 +159,7 @@ public sealed class HostMigrator : IDisposable
 
     private void EnsureConnecting(MigrationMember candidate)
     {
-        if (_client.IsRunning || candidate.MigrationPort is not { } port)
+        if (_client.IsRunning || candidate.Endpoint is not { } endpoint)
         {
             return;
         }
@@ -158,32 +171,28 @@ public sealed class HostMigrator : IDisposable
         }
 
         _lastAttemptAt = Stopwatch.GetTimestamp();
-        _client.ReconnectAsMember(candidate.Address, port);
+        _transportFactory.ReconnectAsMember(_client, endpoint);
     }
 
-    private void BecomeHost()
+    private void BecomeHost(MigrationMember self)
     {
         if (_plan == null ||
             _manifest == null ||
-            _settings.MigrationListenPort is not { } port ||
+            self.Endpoint is not { } ownEndpoint ||
             !ReferenceEquals(_replicationClient.World, _world))
         {
             Fail();
             return;
         }
 
-        var host = new NetworkHost(_settings);
-        var replicationHost = new TransformReplicationHost(host, _spawnRegistry, _snapshotSettings);
-        try
+        var host = _transportFactory.StartHost(ownEndpoint);
+        if (host == null)
         {
-            host.Start(port, _client.ConnectionKey, _client.ProtocolVersion);
-        }
-        catch (InvalidOperationException)
-        {
-            host.Dispose();
             Fail();
             return;
         }
+
+        var replicationHost = new TransformReplicationHost(host, _spawnRegistry, _snapshotSettings);
 
         // the window covers every earlier slot so the slowest member can still reach us
         var reconnectWindowMs = (_successors.Count + 1) * (double)_settings.MigrationCandidateTimeoutMs;
@@ -214,8 +223,21 @@ public sealed class HostMigrator : IDisposable
         Phase = HostMigrationPhase.Client;
         ClearMigration();
         _replicationClient.EndMigration(becameHost: false);
-        _client.ReportMigrationFailed();
+        _transportFactory.ReportMigrationFailed(_client);
         MigrationFailed?.Invoke();
+    }
+
+    private static IMigrationTransportFactory CreateDefaultFactory(TransformReplicationClient replicationClient)
+    {
+        ArgumentNullException.ThrowIfNull(replicationClient);
+        if (replicationClient.Client is not NetworkClient networkClient)
+        {
+            throw new ArgumentException(
+                "Pass a migration transport factory for clients that are not a NetworkClient.",
+                nameof(replicationClient));
+        }
+
+        return new LiteNetLibMigrationTransportFactory(networkClient);
     }
 
     private void ClearMigration()

@@ -8,7 +8,7 @@ namespace LuauEngine.Gameplay;
 // shared remote-input state, and spawns or destroys the per-player template as peers come and go
 public sealed class NetworkHostInputSystem : IGameSystem
 {
-    private readonly NetworkHost host;
+    private readonly INetworkHostTransport host;
     private readonly TransformReplicationHost replication;
     private readonly NetworkInputState remoteInput;
     private readonly NetworkPlayerTemplate? playerTemplate;
@@ -18,7 +18,7 @@ public sealed class NetworkHostInputSystem : IGameSystem
     private EcsWorld? world;
 
     public NetworkHostInputSystem(
-        NetworkHost host,
+        INetworkHostTransport host,
         TransformReplicationHost replication,
         NetworkInputState remoteInput,
         NetworkPlayerTemplate? playerTemplate,

@@ -5,20 +5,26 @@ namespace LuauEngine.Networking;
 
 public sealed partial class NetworkHost
 {
-    private readonly Dictionary<int, NetworkMember> _members = new();
+    private readonly Dictionary<int, RecordedMember> _members = new();
 
-    internal NetworkMember? GetMember(int peerId)
+    public NetworkMember? GetMember(int peerId)
     {
-        if (!_peers.ContainsKey(peerId))
+        if (!_peers.ContainsKey(peerId) || !_members.TryGetValue(peerId, out var member))
         {
             return null;
         }
 
-        return _members.TryGetValue(peerId, out var member) ? member : null;
+        return new NetworkMember(member.MemberToken, GetMigrationEndpoint(member));
+    }
+
+    // liteNetLib members reach a successor by address or through the introducer so nothing needs preparing
+    public void PrepareHandOver(MigrationPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
     }
 
     // sends one reliable payload to every peer and polls until each one acks it or the timeout runs out
-    internal void BroadcastAndFlush(byte[] payload, TimeSpan timeout)
+    public void BroadcastAndFlush(byte[] payload, TimeSpan timeout)
     {
         ArgumentNullException.ThrowIfNull(payload);
         if (_manager == null || _peers.Count == 0)
@@ -84,6 +90,24 @@ public sealed partial class NetworkHost
     private void RecordMember(NetPeer peer, Guid memberToken, int? migrationPort)
     {
         var address = peer.Address.ToString();
-        _members[peer.Id] = new NetworkMember(memberToken, address, migrationPort);
+        _members[peer.Id] = new RecordedMember(memberToken, address, migrationPort);
     }
+
+    // a session found through an introducer stays findable that way, so successors register there too
+    private NetworkEndpoint? GetMigrationEndpoint(RecordedMember member)
+    {
+        if (member.MigrationPort is not { } port)
+        {
+            return null;
+        }
+
+        if (_introducerHost != null)
+        {
+            return NetworkEndpoint.Introducer(_introducerHost, _introducerPort);
+        }
+
+        return NetworkEndpoint.Direct(member.Address, port);
+    }
+
+    private sealed record RecordedMember(Guid MemberToken, string Address, int? MigrationPort);
 }

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Steamworks.NET.AnyCPU" Version="2026.165.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LuauEngine.Networking\LuauEngine.Networking.csproj" />
+  </ItemGroup>
+</Project>

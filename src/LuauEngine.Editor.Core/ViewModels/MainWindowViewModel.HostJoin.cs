@@ -148,7 +148,8 @@ public partial class MainWindowViewModel
             NetworkMode = Models.NetworkSessionMode.Host;
             NetworkPingMs = null;
             NetworkPlayerCount = (playSession.HostPeerCount ?? 0) + 1;
-            LogInfo("The host left; this session became host. The join code is unchanged.");
+            string unchanged = IsSteamSession ? "The Steam lobby is unchanged." : "The join code is unchanged.";
+            LogInfo("The host left; this session became host. " + unchanged);
         }
 
         if (NetworkMode == Models.NetworkSessionMode.Client)
@@ -160,6 +161,8 @@ public partial class MainWindowViewModel
         {
             NetworkPlayerCount = playSession.HostPeerCount.Value + 1;
         }
+
+        RefreshSteamStatus();
     }
 
     internal void ResetNetworkStatus()
@@ -168,6 +171,7 @@ public partial class MainWindowViewModel
         NetworkPingMs = null;
         NetworkPlayerCount = 0;
         HostJoinCodeText = null;
+        ResetSteamStatus();
     }
 }
 

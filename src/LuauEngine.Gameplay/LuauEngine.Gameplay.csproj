@@ -5,6 +5,7 @@
     <ProjectReference Include="..\LuauEngine.Physics\LuauEngine.Physics.csproj" />
     <ProjectReference Include="..\LuauEngine.Rendering\LuauEngine.Rendering.csproj" />
     <ProjectReference Include="..\LuauEngine.Networking\LuauEngine.Networking.csproj" />
+    <ProjectReference Include="..\LuauEngine.Networking.Steam\LuauEngine.Networking.Steam.csproj" />
     <ProjectReference Include="..\LuauEngine.Runtime\LuauEngine.Runtime.csproj" />
     <ProjectReference Include="..\LuauEngine.Scene\LuauEngine.Scene.csproj" />
     <ProjectReference Include="..\LuauEngine.Scripting\LuauEngine.Scripting.csproj" />

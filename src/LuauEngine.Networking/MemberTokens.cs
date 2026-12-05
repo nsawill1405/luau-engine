@@ -22,6 +22,19 @@ internal static class MemberTokens
         writer.Put(advertisedPort);
     }
 
+    public static byte[] EncodeMembership(Guid memberToken, int? migrationPort)
+    {
+        var writer = new NetDataWriter();
+        WriteMembership(writer, memberToken, migrationPort);
+        return writer.CopyData();
+    }
+
+    public static bool TryDecodeMembership(byte[] membership, out Guid memberToken, out int? migrationPort)
+    {
+        var reader = new NetDataReader(membership);
+        return TryReadMembership(reader, out memberToken, out migrationPort);
+    }
+
     public static bool TryReadMembership(
         NetDataReader reader,
         out Guid memberToken,
