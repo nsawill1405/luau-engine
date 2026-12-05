@@ -50,8 +50,8 @@ public sealed class InterpolationReplicationTests
             () => ownerClient.IsConnected &&
                 remoteClient.IsConnected &&
                 host.PeerIds.Count == 2 &&
-                ownerReplicationClient.OwnedNetworkId != null &&
-                remoteReplicationClient.LocalPeerId != null);
+                ownerReplicationClient.IsSessionReady &&
+                remoteReplicationClient.IsSessionReady);
 
         replicationHost.SendSnapshot(hostWorld, 1);
         NetworkTestHelpers.PumpUntil(
@@ -103,7 +103,7 @@ public sealed class InterpolationReplicationTests
         NetworkTestHelpers.PumpUntil(
             host,
             client,
-            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.OwnedNetworkId != null);
+            () => client.IsConnected && host.PeerIds.Count == 1 && replicationClient.IsSessionReady);
         replicationHost.SendSnapshot(hostWorld, 1);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LatestTick == 1);
 

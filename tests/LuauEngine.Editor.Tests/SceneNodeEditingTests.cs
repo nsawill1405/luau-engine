@@ -154,6 +154,18 @@ public sealed class SceneNodeEditingTests
     }
 
     [Fact]
+    public void ComponentsDescribeAudioComponents()
+    {
+        SceneComponent audioSource = SceneComponent.Describe(new AudioSourceComponent());
+        SceneComponent audioListener = SceneComponent.Describe(new AudioListenerComponent());
+
+        Assert.Equal("Audio Source", audioSource.Name);
+        Assert.Equal("Audio", audioSource.Category);
+        Assert.Equal("Audio Listener", audioListener.Name);
+        Assert.Equal("Audio", audioListener.Category);
+    }
+
+    [Fact]
     public void SceneNodeRequiresATransformComponent()
     {
         SceneObject sceneObject = new(SceneObjectId.New(), "Bare");

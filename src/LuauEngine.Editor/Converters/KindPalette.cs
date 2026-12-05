@@ -14,6 +14,7 @@ public static class KindPalette
     public static readonly SolidColorBrush ScriptBrush = new(Color.Parse("#B48CFF"));
     public static readonly SolidColorBrush NetworkBrush = new(Color.Parse("#3FCF8E"));
     public static readonly SolidColorBrush PhysicsBrush = new(Color.Parse("#7FA8B8"));
+    public static readonly SolidColorBrush AudioBrush = new(Color.Parse("#E39BD0"));
     public static readonly SolidColorBrush CoreBrush = new(Color.Parse("#6B7480"));
 
     public static SolidColorBrush ForKind(SceneNodeKind kind)
