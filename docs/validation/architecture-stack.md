@@ -34,7 +34,7 @@ The script builds the pinned native Luau bridge, builds the validator, and runs 
 
 ## Rendering integration decision
 
-The first editor viewport should render offscreen through the renderer abstraction, copy the frame to CPU memory, and display it through an Avalonia bitmap. This avoids fragile native child-window embedding and keeps the editor viewport portable. The validation proves the GPU-to-CPU readback half of that path; Avalonia bitmap display is still a thin integration task rather than a proven end-to-end viewport.
+The first editor viewport should render offscreen through the renderer abstraction, copy the frame to CPU memory, and display it through an Avalonia bitmap. This avoids fragile native child-window embedding and keeps the editor viewport portable. The runtime/rendering spike now proves this path end to end in the editor: a fixed-timestep probe simulation drives an offscreen Veldrid frame, the frame is copied to CPU memory, and Avalonia displays it behind the viewport overlays.
 
 Use direct native surface embedding only if readback bandwidth or frame latency becomes a real measured problem.
 
@@ -60,7 +60,7 @@ Use direct native surface embedding only if readback bandwidth or frame latency 
 
 ## Not validated yet
 
-- Real Avalonia bitmap presentation of renderer frames.
+- Renderer resize behavior and frame pacing in the Avalonia viewport.
 - Metal rendering on physical macOS hardware rather than CI infrastructure.
 - Physics and audio libraries.
 - glTF mesh import.

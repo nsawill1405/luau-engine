@@ -1,3 +1,5 @@
+using LuauEngine.Runtime;
+
 namespace LuauEngine.StackValidation;
 
 internal static class FixedTimestepValidation
@@ -6,19 +8,19 @@ internal static class FixedTimestepValidation
     {
         const double fixedDeltaSeconds = 1.0 / 60.0;
         const double speed = 6.0;
+        var loop = new FixedTimestepLoop(fixedDeltaSeconds);
         double position = 0.0;
-        double accumulator = 0.0;
         var steps = 0;
 
         foreach (var frameSeconds in new[] { 0.016, 0.031, 0.008, 0.022, 0.019, 0.904 })
         {
-            accumulator += frameSeconds;
-            while (accumulator + 0.000000001 >= fixedDeltaSeconds)
-            {
-                position += speed * fixedDeltaSeconds;
-                accumulator -= fixedDeltaSeconds;
-                steps++;
-            }
+            steps += loop.Advance(
+                frameSeconds,
+                fixedDelta =>
+                {
+                    position += speed * fixedDelta;
+                },
+                maximumSteps: 128);
         }
 
         var expectedPosition = steps * speed * fixedDeltaSeconds;
