@@ -120,6 +120,8 @@ Each edit loads the file with `SceneSerializer`, changes it, and saves it again,
 
 `samples/starter` is a small asset project. It has the starter scene, a player movement Luau script, a cube mesh, a material, and the sidecar `.meta` files that keep asset ids stable. Open `samples/starter/assets/scenes/main.scene` in the editor to see the Assets panel use the real project database.
 
+`samples/sky-hop` is a playable 2D platformer: hop up a staircase of platforms, collect six gems and reach the flag. It uses 2D physics, sprite rendering, an orthographic camera and a headless playtest. See [samples/sky-hop/README.md](samples/sky-hop/README.md).
+
 `samples/coin-run` is a playable 3D game: move a box with WASD, jump with Space, and collect eight coins to win. It uses physics, triggers, Luau scripts, shared state and audio, and ships a RunScene playtest that wins headlessly. See [samples/coin-run/README.md](samples/coin-run/README.md).
 
 ## Direction

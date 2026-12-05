@@ -79,7 +79,7 @@ Scripting, input, 2D physics and editor play mode are merged. What remains is th
 1. ✅ Gameplay scripting: `ScriptComponent` scripts run `start`, `update(dt)`, `fixed_update(dt)` and physics callbacks against the sandboxed engine API (`transform`, `input`, `time`, `physics`, `physics2d`, `audio`, `scene`, `state`, `render`, `log`).
 2. ✅ Input: keyboard and mouse state with named actions and axes, tunneled into play mode from the editor window.
 3. ✅ Play mode: the editor runs a copy of the scene through `PlaySession` (fixed-step scripts and physics, rendering, audio) and throws it away on stop; the document is never mutated.
-4. ✅ Coin Run 3D sample with a headless playtest in `samples/coin-run`. Next: the 2D slice.
+4. ✅ Coin Run 3D sample in `samples/coin-run` and Sky Hop 2D platformer in `samples/sky-hop`, each with a headless playtest.
 
 Known follow-ups: OBJ files exported from right-handed tools may need an X flip on import, as Unity does. The starter scene's camera and sun have zero rotation, so the render looks flat. The editor camera has no orbit controls yet. The network chip has no live session behind it.
 
