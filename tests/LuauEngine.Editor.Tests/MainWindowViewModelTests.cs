@@ -254,17 +254,6 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.IsDirty);
     }
 
-    [Fact]
-    public void AssetFilterMatchesNamesAndPaths()
-    {
-        var viewModel = CreateViewModel();
-
-        viewModel.AssetFilter = "movement";
-
-        Assert.Single(viewModel.FilteredAssets);
-        Assert.Equal("Player Movement", viewModel.FilteredAssets[0].Name);
-    }
-
     private static MainWindowViewModel CreateViewModel()
     {
         return new MainWindowViewModel(new FakeSceneFileDialog());

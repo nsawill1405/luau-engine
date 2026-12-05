@@ -220,6 +220,7 @@ public partial class MainWindowViewModel
         }
 
         SceneFileName = Path.GetFileName(path);
+        UpdateAssetProjectFromScenePath(path);
     }
 
     private static int AddMissingTransforms(SceneDocument document)

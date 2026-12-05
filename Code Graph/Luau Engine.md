@@ -21,5 +21,6 @@ System map for the engine repository.
 - [[Runtime Rendering Spike]]
 - [[Luau Scripting]]
 - [[Co-op Networking]]
+- [[Asset Pipeline]]
 - [[Physics]]
 - [[Engine MCP Server]]

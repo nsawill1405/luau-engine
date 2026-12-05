@@ -79,6 +79,29 @@ public sealed class EditorWindowUiTests
         HeadlessEditorWindow.CloseDiscardingChanges(window);
     }
 
+
+    [AvaloniaFact]
+    public void AssetsTabShowsEmptyStateOutsideProject()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        MainWindow window = HeadlessEditorWindow.Show(viewModel, WindowWidth, WindowHeight);
+        TabControl tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
+        tabs.SelectedIndex = 1;
+        Dispatcher.UIThread.RunJobs();
+
+        List<string> texts = window.GetVisualDescendants()
+            .OfType<TextBlock>()
+            .Select(textBlock => textBlock.Text)
+            .Where(text => text is not null)
+            .Cast<string>()
+            .ToList();
+
+        Assert.Contains(
+            "No project. Save the scene inside a folder with an assets/ directory.",
+            texts);
+        window.Close();
+    }
+
     private static List<string> ReadTexts(TreeViewItem item)
     {
         List<string> texts = new();

@@ -65,8 +65,15 @@ Validate the native scripting, rendering, networking, physics, and simulation st
 | `set_transform` | Sets position, rotation in degrees, or scale. |
 | `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script`, `network_replication`, `rigidbody`, `box_collider`, `sphere_collider` or `capsule_collider` component. |
 | `render_editor` | Renders the editor to a PNG, optionally with a scene open, and returns the image. |
+| `list_assets` | Refreshes and lists assets under the workspace `assets/` folder. |
+| `refresh_assets` | Creates missing meta files and returns added, moved, orphaned, conflicting, and invalid assets. |
 
 Each edit loads the file with `SceneSerializer`, changes it, and saves it again, so invalid scenes are never written. `python3 tools/mcp-smoke.py` runs a short session against the server.
+
+
+## Sample project
+
+`samples/starter` is a small asset project. It has the starter scene, a player movement Luau script, a cube mesh, a material, and the sidecar `.meta` files that keep asset ids stable. Open `samples/starter/assets/scenes/main.scene` in the editor to see the Assets panel use the real project database.
 
 ## Direction
 

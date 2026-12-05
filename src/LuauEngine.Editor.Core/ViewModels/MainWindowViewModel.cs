@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LuauEngine.Assets;
 using LuauEngine.Editor.Core.Models;
 using LuauEngine.Editor.Core.Services;
 using LuauEngine.Scene;
@@ -12,6 +13,8 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly EditorConsole console;
     private readonly ISceneFileDialog sceneFileDialog;
     private readonly List<AssetItem> allAssets;
+    private AssetDatabase? assetDatabase;
+    private string? assetProjectRoot;
     private string assetFilter = string.Empty;
 
     [ObservableProperty]
@@ -61,7 +64,7 @@ public partial class MainWindowViewModel : ObservableObject
         console = new EditorConsole();
         RootNodes = new ObservableCollection<SceneNode>();
         FilteredAssets = new ObservableCollection<AssetItem>();
-        allAssets = CreateStarterAssets();
+        allAssets = new List<AssetItem>();
         Document = StarterSceneFactory.Create();
         history = new SceneHistory();
         history.Changed += OnHistoryChanged;

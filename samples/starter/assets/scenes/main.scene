@@ -1,0 +1,194 @@
+{
+  "formatVersion": 1,
+  "objects": [
+    {
+      "id": "10340518-6f35-4580-9ccd-986b75942a97",
+      "parentId": null,
+      "name": "Main Camera",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 4,
+              "z": -8
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "camera",
+          "version": 1,
+          "data": {
+            "fieldOfViewDegrees": 60,
+            "nearClip": 0.1,
+            "farClip": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "ee1a9c8d-7856-47e2-a170-8dbed766fbc1",
+      "parentId": null,
+      "name": "Sun",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "light",
+          "version": 1,
+          "data": {
+            "kind": "directional",
+            "color": "#FFFFFF",
+            "intensity": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "8e966042-4299-457d-8f3a-297a08420548",
+      "parentId": null,
+      "name": "Ground",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 12,
+              "y": 1,
+              "z": 12
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "",
+            "materialAssetId": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "a9811e93-9a84-4d0e-acbc-5e7ecdfbd5ab",
+      "parentId": null,
+      "name": "Player",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "meshRenderer",
+          "version": 1,
+          "data": {
+            "meshAssetId": "",
+            "materialAssetId": ""
+          }
+        },
+        {
+          "type": "script",
+          "version": 1,
+          "data": {
+            "scriptAssetId": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "e90eefa2-28a9-42ef-ae67-d03c75f236a4",
+      "parentId": null,
+      "name": "HUD",
+      "components": [
+        {
+          "type": "transform",
+          "version": 1,
+          "data": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationDegrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "spriteRenderer",
+          "version": 1,
+          "data": {
+            "spriteAssetId": "",
+            "sortingOrder": 0
+          }
+        }
+      ]
+    }
+  ]
+}
