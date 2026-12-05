@@ -1,5 +1,5 @@
-using LiteNetLib;
-using LiteNetLib.Utils;
+using System.Text;
+using LuauEngine.Networking;
 
 namespace LuauEngine.StackValidation;
 
@@ -12,54 +12,35 @@ internal static class LiteNetLibValidation
     {
         try
         {
-            var serverListener = new EventBasedNetListener();
-            var clientListener = new EventBasedNetListener();
-            var server = new NetManager(serverListener);
-            var client = new NetManager(clientListener);
-            string? echoed = null;
-            var connected = false;
+            using var host = new NetworkHost();
+            using var client = new NetworkClient();
+            byte[]? echoed = null;
 
-            serverListener.ConnectionRequestEvent += request => request.AcceptIfKey(Key);
-            clientListener.PeerConnectedEvent += peer => connected = true;
-            serverListener.NetworkReceiveEvent += (peer, reader, channel, deliveryMethod) =>
-            {
-                var writer = new NetDataWriter();
-                writer.Put($"echo:{reader.GetString()}");
-                peer.Send(writer, DeliveryMethod.ReliableOrdered);
-                reader.Recycle();
-            };
-            clientListener.NetworkReceiveEvent += (peer, reader, channel, deliveryMethod) =>
-            {
-                echoed = reader.GetString();
-                reader.Recycle();
-            };
+            host.MessageReceived += (peerId, payload) => host.Send(peerId, payload);
+            client.MessageReceived += payload => echoed = payload;
 
-            server.Start(Port);
-            client.Start();
-            var serverPeer = client.Connect("127.0.0.1", Port, Key);
+            host.Start(Port, Key);
+            client.Connect("127.0.0.1", Port, Key);
+
             var deadline = DateTime.UtcNow.AddSeconds(3);
             var sent = false;
             while (echoed == null && DateTime.UtcNow < deadline)
             {
-                server.PollEvents();
-                client.PollEvents();
-                if (connected && !sent)
+                host.Poll();
+                client.Poll();
+                if (client.IsConnected && !sent)
                 {
-                    var writer = new NetDataWriter();
-                    writer.Put("ping");
-                    serverPeer.Send(writer, DeliveryMethod.ReliableOrdered);
+                    client.Send(Encoding.UTF8.GetBytes("ping"));
                     sent = true;
                 }
 
                 Thread.Sleep(5);
             }
 
-            client.Stop();
-            server.Stop();
-
-            return echoed == "echo:ping"
+            var echoText = echoed == null ? null : Encoding.UTF8.GetString(echoed);
+            return echoText == "ping"
                 ? ValidationResult.Pass("LiteNetLib loopback", "reliable ordered ping round trip completed")
-                : ValidationResult.Fail("LiteNetLib loopback", $"Expected echo:ping, got '{echoed ?? "nothing"}'.");
+                : ValidationResult.Fail("LiteNetLib loopback", $"Expected ping, got '{echoText ?? "nothing"}'.");
         }
         catch (Exception exception)
         {
