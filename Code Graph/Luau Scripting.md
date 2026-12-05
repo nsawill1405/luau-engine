@@ -21,7 +21,7 @@ Every module or method call runs under the configured instruction-time budget. T
 
 The scripting project builds `libluau_bridge.dylib` with CMake when the native output is missing or stale. The library is copied as project output and travels through project references, so tests and stack validation can load it from their own output directories. The resolver also accepts `LUAU_BRIDGE_PATH` and the repository's `artifacts/luau-bridge-build` copy as fallbacks.
 
-Engine namespaces such as transform, input, physics, and the ECS script system are not part of this layer yet. They build on `LuauRuntime.Register`, instance field seeding, and lifecycle method calls.
+The gameplay namespaces (transform, input, physics, audio and the rest) and the ECS script lifecycle live in [[Script System]], built on `LuauRuntime.Register`, instance field seeding, and lifecycle method calls. The ABI also grows one array helper there: `luau_bridge_call_push_number_array` pushes a Lua list table for overlap queries.
 
 ## Links
 

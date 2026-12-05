@@ -1,0 +1,64 @@
+---
+title: Script System
+type: code-node
+project: Luau Engine
+tags:
+  - code-graph
+  - luau-engine
+---
+
+# Script System
+
+`ScriptGameSystem` in `src/LuauEngine.Gameplay` runs the Luau scripts attached to entities through `ScriptComponent`. It owns one sealed `LuauRuntime` (see [[Luau Scripting]]), caches one `LuauModule` per script asset id, and creates one instance per entity with `self.entity` (the numeric id) and `self.name` seeded. Scripts are plain Lua tables; every lifecycle method is optional.
+
+## Lifecycle
+
+| Method | When it runs |
+| --- | --- |
+| `start()` | once when the instance appears, before its first update |
+| `update(dt)` | every rendered frame, in entity-id order |
+| `fixed_update(dt)` | every fixed step, in entity-id order, before the physics step |
+| `destroy()` | when the entity leaves the world, and once more never again |
+| `on_contact_began(other)` etc | queued during the physics step, dispatched at the start of the next `FixedUpdate` |
+
+System order is Script, then physics, then Audio, so `fixed_update` can steer the step about to happen. Contact and trigger callbacks (`on_contact_began`, `on_contact_ended`, `on_trigger_entered`, `on_trigger_exited`) fire on both entities' instances with the other entity id. 2D physics events route to the same callbacks.
+
+Errors never escape the loop: a `LuauScriptException` disables only that instance and goes to the log sink with the asset path, entity name, and the `chunk:line` traceback. A missing or invalid script asset is logged once and the entity is skipped. The call budget (50 ms default) stops runaway loops the same way. `scene.destroy` is deferred to the end of the current update; the instance's `destroy()` runs first and children are destroyed through `HierarchyComponent`.
+
+## Engine API
+
+Entity arguments are numbers. Vectors are Luau vectors. Type errors name the function and argument index.
+
+| Namespace | Functions |
+| --- | --- |
+| `transform` | `get_position` `set_position` `get_rotation` `set_rotation` `get_scale` `set_scale` `translate` `forward` `right` `up` |
+| `input` | `axis(name)` `action_down(name)` `action_pressed(name)` `key_down(key)` |
+| `time` | `delta()` `fixed_delta()` `now()` `frame()` |
+| `physics` | `velocity` `set_velocity` `impulse` `raycast(origin, direction, maxDistance [, mask])` |
+| `physics2d` | `velocity` `set_velocity` `impulse` `raycast` `overlap_box(center, size [, mask])` `overlap_circle(center, radius [, mask])` |
+| `audio` | `play(clipId [, position])` `play_source(e)` `stop_source(e)` |
+| `scene` | `find(name)` `name(e)` `exists(e)` `destroy(e)` |
+| `state` | `get(key)` `set(key, value)` for number, string, boolean or nil |
+| `render` | `set_color(e, "#RRGGBB")` |
+| `log` | `info(msg)` `warn(msg)` `error(msg)`; `print` also reaches the sink |
+
+Details worth knowing:
+
+- `input.action_pressed` is phase-aware: inside `fixed_update` it reads the fixed-step latch, inside `update` the frame edge, so a tap between fixed steps is seen exactly once in each.
+- `transform.forward` follows the world convention (left-handed, +Z forward, +X right) through `Rotation.FromEulerDegrees`.
+- `physics` functions error when no `PhysicsWorld` is running; `physics2d` does the same for `PhysicsWorld2D`. 2D vectors use x and y; z is ignored. `raycast` returns entity, point, normal, distance or nil. Overlaps return a Lua list of entity ids.
+- `audio.play` returns the voice id, or 0 when voice limiting rejects it. The script system primes `AudioSystem.Update` in its own `Start`, so `play_source` works inside `start()`.
+- `state` is shared by every script in the world and cleared on `Stop`.
+- `render.set_color` writes the runtime-only `ColorTintComponent`, which [[Rendering]]'s extractor multiplies into the base color. The scene validator rejects it in saved scenes.
+- Script tables are number arrays at the ABI level through `luau_bridge_call_push_number_array`.
+
+## Runner integration
+
+`SceneSimulation` adds the system when the world has any `ScriptComponent`, passing the asset database, whichever physics worlds the scene uses, and the silent audio system. Script logs land in the RunScene JSON as `scriptLogs`; error-level entries are repeated under `scriptErrors`. Script errors never change the exit code. MCP `run_scene` returns the same shape.
+
+## Links
+
+- Builds on the sandboxed runtime in [[Luau Scripting]].
+- Driven by the [[Game Loop and Input]] fixed-step order.
+- Reads input through the same latch [[Game Loop and Input]] documents.
+- Steps alongside [[Physics]] and [[Audio]].

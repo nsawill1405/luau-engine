@@ -5,5 +5,6 @@
     <ProjectReference Include="..\LuauEngine.Physics\LuauEngine.Physics.csproj" />
     <ProjectReference Include="..\LuauEngine.Runtime\LuauEngine.Runtime.csproj" />
     <ProjectReference Include="..\LuauEngine.Scene\LuauEngine.Scene.csproj" />
+    <ProjectReference Include="..\LuauEngine.Scripting\LuauEngine.Scripting.csproj" />
   </ItemGroup>
 </Project>

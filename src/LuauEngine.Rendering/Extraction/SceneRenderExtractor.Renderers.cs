@@ -69,8 +69,18 @@ public static partial class SceneRenderExtractor
         }
 
         MaterialChoice material = ResolveMaterial(context, objectName, renderer.MaterialAssetId);
+        Vector4 baseColor = material.BaseColor;
+        if (context.World.TryGetComponent(entity, out ColorTintComponent? tint))
+        {
+            baseColor = new Vector4(
+                baseColor.X * (float)tint.Color.X,
+                baseColor.Y * (float)tint.Color.Y,
+                baseColor.Z * (float)tint.Color.Z,
+                baseColor.W);
+        }
+
         WorldPose pose = context.Poses[entity];
-        return new RenderItem(meshKey, mesh, pose.World, material.BaseColor, material.TextureKey, material.Texture);
+        return new RenderItem(meshKey, mesh, pose.World, baseColor, material.TextureKey, material.Texture);
     }
 
     private static MaterialChoice ResolveMaterial(ExtractionContext context, string objectName, string materialIdText)

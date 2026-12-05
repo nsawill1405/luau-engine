@@ -109,3 +109,20 @@ LUAU_BRIDGE_API void luau_bridge_call_push_vector(void* call, float x, float y, 
     lua_pushvector(static_cast<lua_State*>(call), x, y, z);
 #endif
 }
+
+LUAU_BRIDGE_API void luau_bridge_call_push_number_array(void* call, const double* values, int count)
+{
+    auto* state = static_cast<lua_State*>(call);
+    if (count < 0 || (values == nullptr && count > 0))
+    {
+        lua_pushnil(state);
+        return;
+    }
+
+    lua_createtable(state, count, 0);
+    for (int index = 0; index < count; index++)
+    {
+        lua_pushnumber(state, values[index]);
+        lua_rawseti(state, -2, index + 1);
+    }
+}

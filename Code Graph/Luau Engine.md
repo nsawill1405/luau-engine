@@ -26,4 +26,5 @@ System map for the engine repository.
 - [[Physics]]
 - [[Audio]]
 - [[Game Loop and Input]]
+- [[Script System]]
 - [[Engine MCP Server]]
