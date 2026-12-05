@@ -61,6 +61,7 @@
 
         <Border Grid.Column="1" Background="{StaticResource ViewportBackgroundBrush}" ClipToBounds="True">
           <Grid>
+            <Image x:Name="RendererFrameImage" Stretch="Fill" Opacity="0.72" />
             <Viewbox Stretch="Fill">
               <Canvas Width="1320" Height="760" ClipToBounds="True">
               <Line StartPoint="0,0" EndPoint="1320,0" Stroke="#30302D" StrokeThickness="1" Opacity="0.42" />

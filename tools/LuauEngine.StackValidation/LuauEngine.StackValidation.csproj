@@ -6,7 +6,11 @@
 
   <ItemGroup>
     <PackageReference Include="LiteNetLib" Version="2.1.5" />
-    <PackageReference Include="Veldrid" Version="4.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LuauEngine.Rendering\LuauEngine.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\LuauEngine.Runtime\LuauEngine.Runtime.csproj" />
   </ItemGroup>
 
 </Project>
