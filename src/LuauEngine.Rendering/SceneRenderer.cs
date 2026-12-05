@@ -20,6 +20,7 @@ public sealed partial class SceneRenderer : IDisposable
     private readonly uint _gridVertexCount;
     private readonly Texture _flushTexture;
     private readonly DeviceBuffer _skyVertexBuffer;
+    private readonly ShadowMap _shadowMap;
     private readonly Framebuffer _flushFramebuffer;
     private readonly Matrix4x4 _clipCorrection;
     private RenderTargets _targets;
@@ -63,6 +64,7 @@ public sealed partial class SceneRenderer : IDisposable
                 _device.IsClipSpaceYInverted,
                 _device.IsDepthRangeZeroToOne);
             _targets = new RenderTargets(_device, width, height);
+            _shadowMap = new ShadowMap(_device, _pipelines.ShadowLayout);
         }
         catch
         {
@@ -95,12 +97,53 @@ public sealed partial class SceneRenderer : IDisposable
         _targets = new RenderTargets(_device, width, height);
     }
 
+    // fits an orthographic camera looking along the sun around everything the frame draws, so the
+    // depth pass covers the whole scene; the extent never collapses for tiny or empty scenes
+    private static RenderCamera? FitShadowCamera(IReadOnlyList<RenderItem> items, DirectionalLight? sun, out float shadowTexelSize)
+    {
+        shadowTexelSize = 0f;
+        // shadows are off until the metal multi-texture binding in the lit shader is resolved:
+        // the depth pass renders correctly but sampling it alongside the base texture misbehaves
+        const bool shadowsEnabled = false;
+        if (!shadowsEnabled || sun is null || items.Count == 0)
+        {
+            return null;
+        }
+
+        Vector3 center = Vector3.Zero;
+        foreach (RenderItem item in items)
+        {
+            center += item.World.Translation;
+        }
+
+        center /= items.Count;
+        float radius = 5f;
+        foreach (RenderItem item in items)
+        {
+            float scaleBound = new Vector3(item.World.M11, item.World.M12, item.World.M13).Length();
+            float distance = Vector3.Distance(item.World.Translation, center) + scaleBound;
+            radius = Math.Max(radius, distance);
+        }
+
+        float extent = radius * 1.2f;
+        shadowTexelSize = extent * 2f / ShadowMap.Size;
+        Vector3 direction = Vector3.Normalize(sun.Direction);
+        float distance_back = radius * 2f + 20f;
+        Vector3 position = center - direction * distance_back;
+        float yaw = MathF.Atan2(direction.X, direction.Z);
+        float pitch = -MathF.Asin(Math.Clamp(direction.Y, -1f, 1f));
+        Quaternion rotation = Quaternion.CreateFromYawPitchRoll(yaw, pitch, 0f);
+        float farClip = distance_back + radius * 2.5f;
+        return RenderCamera.Orthographic(position, rotation, extent * 2f, 1f, 0.1f, farClip);
+    }
+
     public RenderedFrame Render(RenderFrameRequest request)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(request);
 
-        DrawUniforms frame = DrawUniformsBuilder.BuildFrame(request.Camera, request.Lights, _clipCorrection);
+        RenderCamera? shadowCamera = FitShadowCamera(request.Items, request.Lights.Sun, out float shadowTexelSize);
+        DrawUniforms frame = DrawUniformsBuilder.BuildFrame(request.Camera, request.Lights, _clipCorrection, shadowCamera, shadowTexelSize);
         List<RenderSprite> sortedSprites = SpriteOrder.BackToFront(request.Sprites, request.Camera.Position);
         List<DrawUniforms> draws = BuildDrawUniforms(frame, request.Items, sortedSprites);
         OverlayPackResult overlayPack = OverlayPacker.Pack(request.Overlay);
@@ -121,11 +164,36 @@ public sealed partial class SceneRenderer : IDisposable
             draws.Add(slot);
         }
 
+        int shadowSlotBase = draws.Count;
+        if (shadowCamera is not null)
+        {
+            foreach (RenderItem item in request.Items)
+            {
+                DrawUniforms shadowSlot = frame;
+                shadowSlot.View = shadowCamera.View;
+                shadowSlot.Projection = shadowCamera.Projection * _clipCorrection;
+                shadowSlot.World = item.World;
+                draws.Add(shadowSlot);
+            }
+        }
+
         _drawUniforms.Write(draws);
         List<PreparedDraw> prepared = PrepareDraws(request.Items, sortedSprites);
         PrepareOverlayTextures(overlayPack);
         int itemCount = request.Items.Count;
         int firstOverlaySlot = draws.Count - overlayPack.Spans.Count;
+
+        // the depth pass submits on its own: switching framebuffers mid-list interacts badly
+        // with deferred clears on metal, and the extra submit costs next to nothing
+        if (shadowCamera is not null)
+        {
+            _commands.Begin();
+            _commands.SetFramebuffer(_shadowMap.Framebuffer);
+            _commands.ClearDepthStencil(1f);
+            RecordDraws(prepared, 0, request.Items.Count, _pipelines.Shadow, null, uniformSlotBase: shadowSlotBase, bindTexture: false);
+            _commands.End();
+            _device.SubmitCommands(_commands);
+        }
 
         _commands.Begin();
         _commands.SetFramebuffer(_targets.Framebuffer);
@@ -133,13 +201,14 @@ public sealed partial class SceneRenderer : IDisposable
         _commands.ClearColorTarget(0, clearColor);
         _commands.ClearDepthStencil(1f);
         RecordSky(gridDrawIndex: draws.Count - 1);
-        RecordDraws(prepared, 0, itemCount, _pipelines.Lit);
+        // veldrid requires every layout in the pipeline bound even when the shader never samples it
+        RecordDraws(prepared, 0, itemCount, _pipelines.Lit, _shadowMap.TextureSet);
         if (request.DrawGrid)
         {
             RecordGrid(gridDrawIndex: draws.Count - 1);
         }
 
-        RecordDraws(prepared, itemCount, sortedSprites.Count, _pipelines.Sprite);
+        RecordDraws(prepared, itemCount, sortedSprites.Count, _pipelines.Sprite, null);
         RecordOverlay(overlayPack, firstOverlaySlot);
 
         // Veldrid queues clears until a render pass starts; switching framebuffers flushes them even when nothing drew
@@ -168,6 +237,7 @@ public sealed partial class SceneRenderer : IDisposable
         _flushTexture.Dispose();
         _gridVertexBuffer.Dispose();
         _skyVertexBuffer.Dispose();
+        _shadowMap.Dispose();
         _textures.Dispose();
         _meshes.Dispose();
         _drawUniforms.Dispose();

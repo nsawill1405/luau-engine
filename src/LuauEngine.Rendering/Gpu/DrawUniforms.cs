@@ -7,7 +7,7 @@ namespace LuauEngine.Rendering;
 [StructLayout(LayoutKind.Sequential)]
 internal struct DrawUniforms
 {
-    public const uint SizeInBytes = 480;
+    public const uint SizeInBytes = 608;
 
     public Matrix4x4 View;
     public Matrix4x4 Projection;
@@ -21,4 +21,6 @@ internal struct DrawUniforms
     public PointLightArray PointPositions;
     public PointLightArray PointColors;
     public Vector4 LightCounts;
+    public Matrix4x4 LightView;
+    public Matrix4x4 LightProjection;
 }
