@@ -11,8 +11,13 @@ public sealed class TransformReplicationTests
     {
         var objectId = SceneObjectId.New();
         var bindings = new[] { new NetworkEntityBinding(7, objectId, null) };
-        var bindingPayload = TransformReplicationMessages.WriteSceneBinding(bindings);
-        var binding = Assert.Single(TransformReplicationMessages.ReadSceneBinding(bindingPayload));
+        var manifest = new NetworkEntityManifest(
+            bindings,
+            Array.Empty<NetworkSpawnEntry>(),
+            Array.Empty<SceneObjectId>());
+        var manifestPayload = TransformReplicationMessages.WriteEntityManifest(manifest);
+        var roundTrippedManifest = TransformReplicationMessages.ReadEntityManifest(manifestPayload);
+        var binding = Assert.Single(roundTrippedManifest.SceneBindings);
         Assert.Equal((uint)7, binding.NetworkId);
         Assert.Equal(objectId, binding.SceneObjectId);
 

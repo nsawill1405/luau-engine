@@ -36,6 +36,7 @@ public static class SceneValidator
                 if (component is NameComponent ||
                     component is HierarchyComponent ||
                     component is NetworkIdentityComponent ||
+                    component is NetworkSpawnComponent ||
                     component is SceneObjectReferenceComponent)
                 {
                     throw new SceneSerializationException(
