@@ -21,7 +21,7 @@ Veldrid is provisional rather than final. It works and supports the required bac
 | Editor shell | The Avalonia editor launches and the merged Workbench UI supports selection, node editing, play state, and tool state | Accepted |
 | Renderer | Veldrid created a headless Vulkan device on the NVIDIA Tesla T4 and a Metal device on macOS CI, cleared an offscreen target, copied it to staging memory, and produced the expected red and alpha channels | Provisionally accepted |
 | Luau | Official Luau 0.749 compiled into `luau_bridge`; C# executed `return 6 * 7` through P/Invoke and received `42`; invalid source returned a compile error; a prepared script kept Luau state across repeated calls | Accepted |
-| Networking | LiteNetLib completed a reliable ordered loopback ping round trip | Accepted |
+| Networking | LiteNetLib completed a reliable ordered loopback ping round trip through the engine-owned host/client transport | Accepted |
 | Simulation loop | The fixed-timestep validation ran exactly 60 steps across variable frame times and reached the expected position | Accepted |
 
 Run it with:
@@ -55,7 +55,7 @@ Use direct native surface embedding only if readback bandwidth or frame latency 
 
 ### LiteNetLib
 
-- The loopback check proves package compatibility and basic reliable ordered delivery, not internet robustness.
+- The loopback check proves package compatibility and basic reliable ordered delivery through the engine-owned transport, not internet robustness.
 - NAT traversal, host migration, large-message fragmentation policy, encryption, timeouts, and replication bandwidth still need design work.
 
 ## Not validated yet

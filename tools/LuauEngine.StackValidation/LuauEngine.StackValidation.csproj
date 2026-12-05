@@ -12,6 +12,7 @@
     <ProjectReference Include="..\..\src\LuauEngine.Rendering\LuauEngine.Rendering.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Runtime\LuauEngine.Runtime.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Scripting\LuauEngine.Scripting.csproj" />
+    <ProjectReference Include="..\..\src\LuauEngine.Networking\LuauEngine.Networking.csproj" />
   </ItemGroup>
 
 </Project>
