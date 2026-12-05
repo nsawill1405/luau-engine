@@ -6,8 +6,11 @@ local coin = {}
 
 --Functions
 -- every coin counts itself in, so the total follows the scene instead of a hard-coded number.
--- the flag survives host migration, so a restarted authority script never counts twice
+-- the shared-state flag guards the counting because synced fields restore after start() runs,
+-- while shared state is already in place; collected syncs so the flag survives migration too
 function coin:start()
+	net.sync(self, "collected")
+
 	local key: string = "counted_" .. self.name
 	if not state.get(key) then
 		state.set(key, true)
@@ -15,7 +18,7 @@ function coin:start()
 		state.set("coins_total", total + 1)
 	end
 
-	self.collected = false
+	self.collected = self.collected or false
 end
 
 function coin:update(dt: number)

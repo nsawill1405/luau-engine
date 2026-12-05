@@ -67,7 +67,7 @@ public sealed partial class ScriptGameSystem
         }
 
         LuauInstance handle = runtime.CreateInstance(module);
-        var instance = new ScriptInstance(entity, handle, assetPath, entityName, script.RunOn);
+        var instance = new ScriptInstance(entity, handle, assetPath, entityName, script.RunOn, script.ScriptAssetId);
         runtime.SetNumber(handle, "entity", entity.Id);
         if (entityName is not null)
         {
@@ -76,6 +76,7 @@ public sealed partial class ScriptGameSystem
 
         instances[entity] = instance;
         CallLifecycle(instance, "start", null);
+        RestoreSyncedState(instance);
     }
 
     // resolution problems are logged once per entity; the entity is then skipped for good
@@ -252,6 +253,7 @@ public sealed partial class ScriptGameSystem
         }
 
         currentInstance = instance;
+        currentLifecycleMethod = method;
         uiColor = LuauEngine.Rendering.Vector4Color.White;
         try
         {
@@ -265,6 +267,7 @@ public sealed partial class ScriptGameSystem
         finally
         {
             currentInstance = null;
+            currentLifecycleMethod = null;
         }
     }
 
@@ -331,18 +334,32 @@ public sealed partial class ScriptGameSystem
 
     private sealed class ScriptInstance
     {
-        public ScriptInstance(Entity entity, LuauInstance handle, string? assetPath, string? entityName, ScriptRunOn runOn = ScriptRunOn.Authority)
+        public ScriptInstance(
+            Entity entity,
+            LuauInstance handle,
+            string? assetPath,
+            string? entityName,
+            ScriptRunOn runOn = ScriptRunOn.Authority,
+            string scriptAssetId = "")
         {
             Entity = entity;
             Handle = handle;
             AssetPath = assetPath;
             EntityName = entityName;
             RunOn = runOn;
+            ScriptAssetId = scriptAssetId;
         }
+
+        public string ScriptAssetId { get; }
 
         public Entity Entity { get; }
 
         public ScriptRunOn RunOn { get; }
+
+        // declared through net.sync / net.sync_entity during start; extraction reads them each step
+        public HashSet<string> SyncedValueFields { get; } = new(StringComparer.Ordinal);
+
+        public HashSet<string> SyncedEntityFields { get; } = new(StringComparer.Ordinal);
 
         public LuauInstance Handle { get; }
 

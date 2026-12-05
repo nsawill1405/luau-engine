@@ -213,6 +213,110 @@ LUAU_BRIDGE_API int luau_bridge_instance_set_vector(
     return 1;
 }
 
+LUAU_BRIDGE_API int luau_bridge_instance_get_field(
+    void* vm_pointer,
+    int instance_ref,
+    const char* key,
+    int* out_type,
+    double* out_number,
+    float* out_vector,
+    char* string_buffer,
+    int string_buffer_length,
+    int* out_string_length)
+{
+    auto* vm = static_cast<LuauBridgeVm*>(vm_pointer);
+    if (vm == nullptr || key == nullptr || out_type == nullptr)
+    {
+        return 0;
+    }
+
+    *out_type = 0;
+    if (out_string_length != nullptr)
+    {
+        *out_string_length = 0;
+    }
+
+    lua_State* state = vm->state;
+    const int initial_top = lua_gettop(state);
+    lua_getref(state, instance_ref);
+    if (!lua_istable(state, -1))
+    {
+        lua_settop(state, initial_top);
+        return 0;
+    }
+
+    // raw lookup: synced fields live on the instance itself, and a metamethod could raise outside a pcall
+    lua_pushstring(state, key);
+    lua_rawget(state, -2);
+    switch (lua_type(state, -1))
+    {
+    case LUA_TNIL:
+        *out_type = 0;
+        break;
+    case LUA_TBOOLEAN:
+        *out_type = 1;
+        if (out_number != nullptr)
+        {
+            *out_number = lua_toboolean(state, -1) != 0 ? 1.0 : 0.0;
+        }
+        break;
+    case LUA_TNUMBER:
+        *out_type = 2;
+        if (out_number != nullptr)
+        {
+            *out_number = lua_tonumberx(state, -1, nullptr);
+        }
+        break;
+    case LUA_TSTRING:
+    {
+        *out_type = 3;
+        size_t string_length = 0;
+        const char* value = lua_tolstring(state, -1, &string_length);
+        if (out_string_length != nullptr)
+        {
+            *out_string_length = static_cast<int>(string_length);
+        }
+
+        if (string_buffer != nullptr && string_buffer_length > 0 && value != nullptr)
+        {
+            const size_t copy_length = string_length < static_cast<size_t>(string_buffer_length - 1)
+                ? string_length
+                : static_cast<size_t>(string_buffer_length - 1);
+            memcpy(string_buffer, value, copy_length);
+            string_buffer[copy_length] = '\0';
+        }
+        break;
+    }
+    case LUA_TVECTOR:
+    {
+        *out_type = 4;
+        const LUA_VECTOR_TYPE* vector = lua_tovector(state, -1);
+        if (out_vector != nullptr && vector != nullptr)
+        {
+            out_vector[0] = static_cast<float>(vector[0]);
+            out_vector[1] = static_cast<float>(vector[1]);
+            out_vector[2] = static_cast<float>(vector[2]);
+        }
+        break;
+    }
+    case LUA_TTABLE:
+        *out_type = 5;
+        break;
+    case LUA_TFUNCTION:
+        *out_type = 6;
+        break;
+    case LUA_TUSERDATA:
+        *out_type = 7;
+        break;
+    default:
+        *out_type = 8;
+        break;
+    }
+
+    lua_settop(state, initial_top);
+    return 1;
+}
+
 LUAU_BRIDGE_API void luau_bridge_release_ref(void* vm_pointer, int reference)
 {
     auto* vm = static_cast<LuauBridgeVm*>(vm_pointer);

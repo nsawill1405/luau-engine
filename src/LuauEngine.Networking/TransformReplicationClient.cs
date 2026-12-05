@@ -45,6 +45,9 @@ public sealed partial class TransformReplicationClient
     // the host clamped an over-fast owner update; gameplay teleports the entity and rewrites velocity
     public event Action<OwnerCorrection>? OwnerCorrectionReceived;
 
+    // synced script instance fields; clients store them for a possible migration, never apply them
+    public event Action<IReadOnlyList<ScriptInstanceStateUpdate>>? ScriptStateReceived;
+
     public bool IsSessionReady { get; private set; }
 
     public event Action? SessionReady;
@@ -138,6 +141,12 @@ public sealed partial class TransformReplicationClient
         if (payload[0] == SharedStateMessages.MessageType)
         {
             SharedStateReceived?.Invoke(SharedStateMessages.Read(payload));
+            return;
+        }
+
+        if (payload[0] == ScriptStateMessages.MessageType)
+        {
+            ScriptStateReceived?.Invoke(ScriptStateMessages.Read(payload));
             return;
         }
 

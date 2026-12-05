@@ -150,6 +150,17 @@ public sealed partial class TransformReplicationHost
         _host.Send(peerId, SharedStateMessages.Write(fullState));
     }
 
+    // reliable script-state replication: diffs to everyone, full copies to late joiners
+    public void SendScriptStateToAll(IReadOnlyList<ScriptInstanceStateUpdate> updates)
+    {
+        _host.Broadcast(ScriptStateMessages.Write(updates));
+    }
+
+    public void SendScriptStateTo(int peerId, IReadOnlyList<ScriptInstanceStateUpdate> fullState)
+    {
+        _host.Send(peerId, ScriptStateMessages.Write(fullState));
+    }
+
     public void ApplyQueuedInputs(EcsWorld world, Action<Entity, ClientInputCommand> applyInput)
     {
         _inputProcessor.ApplyQueuedInputs(world, applyInput);

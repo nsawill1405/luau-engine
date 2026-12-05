@@ -98,6 +98,7 @@ public sealed partial class PlaySession
 
         clientSystem = new NetworkClientGameSystem(clientTransport, clientReplication, migrator);
         clientSystem.Disconnected += reason => NetworkDisconnected?.Invoke(reason);
+        clientSystem.AttachScriptStateStore(networkHooks.ScriptStates);
         clientSystem.ConfigureOwnerSimulation(() => physics, () => physics2D);
 
         // owner-authoritative simulation: snapshots never overwrite entities this client owns,
@@ -109,7 +110,8 @@ public sealed partial class PlaySession
         clientReplication.SkipSnapshotNetworkIds = networkId =>
         {
             Entity? entity = replicationForRules.GetEntityForNetworkId(networkId);
-            return entity is not null && NetworkAuthorityRules.IsLocallyOwnerDriven(worldForRules, entity.Value, LocalPeer());
+            return entity is not null &&
+                NetworkAuthorityRules.IsLocallyOwnerDriven(worldForRules, entity.Value, LocalPeer());
         };
         PhysicsWorld? physics3D = physics;
         PhysicsWorld2D? physics2DWorld = physics2D;
@@ -203,7 +205,8 @@ public sealed partial class PlaySession
 
         // entities this client owned before migration become host-local: ownership clears so the
         // host simulates and drives them like any other unowned entity
-        foreach ((Entity ownedEntity, NetworkIdentityComponent ownedIdentity) in World.Query<NetworkIdentityComponent>())
+        foreach ((Entity ownedEntity, NetworkIdentityComponent ownedIdentity) in
+            World.Query<NetworkIdentityComponent>())
         {
             if (ownedIdentity.OwnerPeerId is not null &&
                 hostReplication.HostNetworkIds.Contains(ownedIdentity.NetworkId.Value))

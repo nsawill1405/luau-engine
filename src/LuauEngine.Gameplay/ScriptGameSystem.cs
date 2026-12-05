@@ -42,6 +42,7 @@ public sealed partial class ScriptGameSystem : IGameSystem
     private GameContext? context;
     private ScriptPhase phase = ScriptPhase.None;
     private ScriptInstance? currentInstance;
+    private string? currentLifecycleMethod;
     private bool stopped;
 
     public ScriptGameSystem(

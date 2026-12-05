@@ -47,6 +47,13 @@ public sealed class NetworkClientGameSystem : IGameSystem
         scripts = scriptSystem;
     }
 
+    // clients never apply synced script state to running instances; they store it so a migration
+    // can hand it back to the instances that restart here
+    public void AttachScriptStateStore(ScriptStateStore store)
+    {
+        replication.ScriptStateReceived += store.Apply;
+    }
+
     public event Action<NetworkDisconnectReason>? Disconnected;
 
     // owner-authoritative simulation needs the local physics worlds to read and write velocities;

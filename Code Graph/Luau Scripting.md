@@ -28,3 +28,7 @@ The gameplay namespaces (transform, input, physics, audio and the rest) and the 
 - Builds on the pinned native bridge validated in [[Architecture Validation]].
 - Will attach scripts to entities in the [[Scene ECS Model]].
 - Loads scripts produced by the [[Asset Pipeline]].
+
+## Instance field reads
+
+`luau_bridge_instance_get_field` reads one field off an instance table with its type tag (the same ids as call argument types) and payload: number in a double, vector in three floats, strings into a caller buffer with the full length reported. The managed wrapper `LuauRuntime.GetInstanceField` returns a `LuauInstanceField` record; synced script state replication is built on it.
