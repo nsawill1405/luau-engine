@@ -1,6 +1,6 @@
 # Architecture stack validation
 
-Status: initial validation passing on Linux. The same validation workflow runs on Linux and macOS in CI.
+Status: initial validation passing on Linux and macOS CI.
 
 ## Result
 
@@ -19,7 +19,7 @@ Veldrid is provisional rather than final. It works and supports the required bac
 | Area | Evidence | Decision |
 | --- | --- | --- |
 | Editor shell | The Avalonia editor launches and the merged Workbench UI supports selection, node editing, play state, and tool state | Accepted |
-| Renderer | Veldrid created a headless Vulkan device on the NVIDIA Tesla T4, cleared an offscreen target, copied it to staging memory, and produced the expected pixel `255,127,0,255` | Provisionally accepted |
+| Renderer | Veldrid created a headless Vulkan device on the NVIDIA Tesla T4 and a Metal device on macOS CI, cleared an offscreen target, copied it to staging memory, and produced the expected red and alpha channels | Provisionally accepted |
 | Luau | Official Luau 0.749 compiled into `luau_bridge`; C# executed `return 6 * 7` through P/Invoke and received `42`; invalid source returned a compile error | Accepted |
 | Networking | LiteNetLib completed a reliable ordered loopback ping round trip | Accepted |
 | Simulation loop | The fixed-timestep validation ran exactly 60 steps across variable frame times and reached the expected position | Accepted |
@@ -45,7 +45,7 @@ Use direct native surface embedding only if readback bandwidth or frame latency 
 - Veldrid 4.9.0 works on modern .NET 8, but the transitive `vk` package expects `libdl` on Linux. Modern glibc exposes `libdl.so.2` instead. The validator registers a small assembly resolver before creating the Vulkan device. If Linux becomes a supported development platform, the runtime needs the same compatibility shim in one central startup location.
 - Veldrid queues framebuffer clears until a render pass begins. The validator forces the pass by switching to a second framebuffer before reading the target. Real rendering will normally begin a pass by drawing, so this is mainly a validation-harness concern.
 - Veldrid's author no longer publishes regular public updates. This is acceptable only because the renderer is isolated. Do not expose Veldrid types through scene, script, editor, or gameplay APIs.
-- Metal support exists in Veldrid, but this VM cannot prove it. The macOS CI leg is the first real check.
+- Metal support passed in macOS CI. Physical Apple hardware, window resize behavior, and frame pacing still need real-device validation.
 
 ### Luau
 
@@ -61,7 +61,7 @@ Use direct native surface embedding only if readback bandwidth or frame latency 
 ## Not validated yet
 
 - Real Avalonia bitmap presentation of renderer frames.
-- Metal rendering on physical macOS hardware.
+- Metal rendering on physical macOS hardware rather than CI infrastructure.
 - Physics and audio libraries.
 - glTF mesh import.
 - Network behavior outside loopback.
