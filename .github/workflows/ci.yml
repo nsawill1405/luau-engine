@@ -27,5 +27,13 @@ jobs:
       - name: Build
         run: dotnet build LuauEngine.sln --configuration Release --no-restore
 
+      - name: Diagnose OpenAL
+        run: |
+          lib=tests/LuauEngine.Editor.Tests/bin/Release/net8.0/runtimes/linux-x64/native/libopenal.so
+          ls -la "$lib"
+          ldd "$lib" || true
+          python3 -c "import ctypes,sys; ctypes.CDLL(sys.argv[1]); print('dlopen ok')" "$lib" || true
+          dotnet --info | grep -i rid || true
+
       - name: Test
         run: dotnet test LuauEngine.sln --configuration Release --no-build --verbosity normal
