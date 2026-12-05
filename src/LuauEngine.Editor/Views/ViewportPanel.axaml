@@ -61,32 +61,15 @@
           </StackPanel>
         </Border>
 
-        <!-- Roblox Studio style View Selector compass -->
-        <Border HorizontalAlignment="Right"
+        <!-- Interactive 3D XYZ View Selector orientation gizmo -->
+        <Canvas x:Name="OrientationGizmoCanvas"
+                HorizontalAlignment="Right"
                 VerticalAlignment="Top"
-                Margin="0,46,14,0"
-                Width="60"
-                Height="60">
-          <Grid>
-            <Ellipse Fill="#99191A1F" Stroke="#2CFFFFFF" StrokeThickness="1" />
-            <Path Width="60" Height="60" Stroke="#4ADE80" StrokeThickness="1.8" Data="M30,30 L30,13" />
-            <Path Width="60" Height="60" Stroke="#F25C54" StrokeThickness="1.8" Data="M30,30 L45,33" />
-            <Path Width="60" Height="60" Stroke="#38A3FF" StrokeThickness="1.8" Data="M30,30 L17,41" />
-            <Grid Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,4,0,0">
-              <Ellipse Fill="#2ECC71" />
-              <TextBlock Text="Y" Foreground="#0B1F12" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Grid>
-            <Grid Width="15" Height="15" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,6,4,0">
-              <Ellipse Fill="#F25C54" />
-              <TextBlock Text="X" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Grid>
-            <Grid Width="15" Height="15" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,0,9">
-              <Ellipse Fill="#38A3FF" />
-              <TextBlock Text="Z" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Grid>
-            <Ellipse Width="6" Height="6" Fill="#ECEEF2" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Grid>
-        </Border>
+                Margin="0,44,12,0"
+                Width="76"
+                Height="76"
+                Background="Transparent"
+                ToolTip.Tip="Click an axis to align camera, or drag to orbit" />
 
         <!-- Bottom-left mode & render warning pill -->
         <Border HorizontalAlignment="Left"
