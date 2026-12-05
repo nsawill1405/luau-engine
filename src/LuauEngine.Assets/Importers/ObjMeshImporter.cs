@@ -2,6 +2,9 @@ using System.Globalization;
 
 namespace LuauEngine.Assets.Importers;
 
+// OBJ files come from right-handed tools like Blender, and the engine world is left-handed.
+// like Unity, the importer negates X on positions and normals and reverses each triangle's winding,
+// so models are not mirrored and their faces still wind clockwise on screen when seen from outside.
 internal static partial class ObjMeshImporter
 {
     private static readonly HashSet<string> IgnoredDirectives = new(StringComparer.Ordinal)
@@ -39,7 +42,8 @@ internal static partial class ObjMeshImporter
             if (directive == "v")
             {
                 RequireCount(parts, 4, path, lineNumber);
-                sourcePositions.Add(ParseFloat(parts[1], path, lineNumber));
+                float positionX = ParseFloat(parts[1], path, lineNumber);
+                sourcePositions.Add(-positionX);
                 sourcePositions.Add(ParseFloat(parts[2], path, lineNumber));
                 sourcePositions.Add(ParseFloat(parts[3], path, lineNumber));
                 continue;
@@ -60,7 +64,8 @@ internal static partial class ObjMeshImporter
             if (directive == "vn")
             {
                 RequireCount(parts, 4, path, lineNumber);
-                sourceNormals.Add(ParseFloat(parts[1], path, lineNumber));
+                float normalX = ParseFloat(parts[1], path, lineNumber);
+                sourceNormals.Add(-normalX);
                 sourceNormals.Add(ParseFloat(parts[2], path, lineNumber));
                 sourceNormals.Add(ParseFloat(parts[3], path, lineNumber));
                 continue;

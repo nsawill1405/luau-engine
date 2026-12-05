@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LuauEngine.Gameplay\LuauEngine.Gameplay.csproj" />
+    <ProjectReference Include="..\..\src\LuauEngine.Rendering\LuauEngine.Rendering.csproj" />
+  </ItemGroup>
+</Project>

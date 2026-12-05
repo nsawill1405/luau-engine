@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LuauEngine.Editor.Core.ViewModels"
              x:Class="LuauEngine.Editor.Views.ViewportPanel"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainWindowViewModel"
+             Focusable="True">
   <Border Background="{StaticResource EditorPanelBrush}">
     <Border Background="{StaticResource ViewportBackgroundBrush}" ClipToBounds="True">
       <Grid>
@@ -45,7 +46,12 @@
                   <Path Width="15" Height="15" Data="M1,5 H4 L5.5,3 H8.5 L10,5 H13 V12 H1 Z M7,10.2 A2.4,2.4 0 1,0 7,5.8 A2.4,2.4 0 0,0 7,10.2" />
                 </Button>
                 <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" VerticalAlignment="Center" />
-                <Button Classes="ghost" Content="Perspective" />
+                <Button x:Name="SceneCameraButton"
+                        Classes="ghost"
+                        Classes.toolActive="{Binding UseSceneCamera}"
+                        Command="{Binding ToggleSceneCameraCommand}"
+                        Content="Scene Camera"
+                        ToolTip.Tip="View through the scene's first camera instead of the editor camera" />
                 <Button Classes="ghost" Content="Shaded" />
                 <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" VerticalAlignment="Center" />
                 <Button Classes="ghost" Content="Global" />

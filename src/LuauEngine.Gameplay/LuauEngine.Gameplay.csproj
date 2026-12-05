@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\LuauEngine.Assets\LuauEngine.Assets.csproj" />
+    <ProjectReference Include="..\LuauEngine.Audio\LuauEngine.Audio.csproj" />
+    <ProjectReference Include="..\LuauEngine.Physics\LuauEngine.Physics.csproj" />
+    <ProjectReference Include="..\LuauEngine.Runtime\LuauEngine.Runtime.csproj" />
+    <ProjectReference Include="..\LuauEngine.Scene\LuauEngine.Scene.csproj" />
+  </ItemGroup>
+</Project>

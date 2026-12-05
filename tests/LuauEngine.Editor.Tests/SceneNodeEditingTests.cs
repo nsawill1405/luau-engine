@@ -1,4 +1,5 @@
 using LuauEngine.Editor.Core.Models;
+using LuauEngine.Editor.Core.Services;
 using LuauEngine.Editor.Core.ViewModels;
 using LuauEngine.Scene;
 using Xunit;
@@ -50,7 +51,8 @@ public sealed class SceneNodeEditingTests
         camera.Transform.ScaleZ = 3.0;
 
         Assert.Equal(new Vector3(2.5, 4.0, -8.0), transform.Position);
-        Assert.Equal(new Vector3(0.0, 45.0, 0.0), transform.RotationDegrees);
+        double starterPitch = StarterSceneFactory.CameraPitchDegrees();
+        Assert.Equal(new Vector3(starterPitch, 45.0, 0.0), transform.RotationDegrees);
         Assert.Equal(new Vector3(1.0, 1.0, 3.0), transform.Scale);
         Assert.True(viewModel.IsDirty);
     }

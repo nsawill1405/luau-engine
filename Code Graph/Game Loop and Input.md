@@ -1,0 +1,42 @@
+---
+title: Game Loop and Input
+type: code-node
+project: Luau Engine
+tags:
+  - code-graph
+  - luau-engine
+---
+
+# Game Loop and Input
+
+`LuauEngine.Runtime` owns engine input and the game loop. It references only `LuauEngine.Scene` and has no platform or library types.
+
+## Input
+
+- `Key` (letters, digits, arrows, Space, Enter, Escape, Tab, Backspace, shifts, controls, alts, F1 to F12, `Unknown`) and `MouseButton` (Left, Right, Middle).
+- `InputState` takes host events (`KeyDown`, `KeyUp`, `MouseMove`, `MouseButtonDown` and `Up`, `MouseWheel`, `ReleaseAll` on focus loss) and answers `IsDown`, `WasPressed`, `WasReleased`, mouse position, delta and wheel. `Key.Unknown` is ignored; undefined enum values throw. Key auto-repeat does not press again.
+- Frame edges last until `EndFrame`. A press and release inside one frame reports both.
+- Fixed-step latch: `ButtonEdges<T>` keeps a second set of press and release edges that only `EndFixedStep` clears. `GameLoop` calls it after every fixed step. A tap in a frame with no fixed step stays latched until the next fixed step reads `WasPressedSinceLastFixedStep`, and only that one step sees it.
+- `InputMap` is immutable and built from `InputAction` and `InputAxis` lists, so a future `.inputmap` file only needs to produce those lists. `InputBinding` is a key or a mouse button. `ActionDown`, `ActionPressed`, `ActionReleased`, `ActionPressedSinceLastFixedStep` and `Axis` (clamped to length 1) throw `KeyNotFoundException` with the name for unknown actions or axes. `InputMap.Default` has `move` (WASD and arrows), `jump` (Space), `fire` (left mouse), `interact` (E) and `pause` (Escape).
+- `AvaloniaInputMapper` in the editor maps Avalonia keys and pointer updates onto these types. The viewport isn't wired to it yet; play mode will do that.
+
+## Game loop
+
+- `IGameSystem` has `Start`, `FixedUpdate`, `Update` and `Stop`, all no-ops by default.
+- `GameContext` holds the `EcsWorld`, `InputState`, `InputMap` and `GameTime` (total and delta seconds, fixed delta, 1-based frame and fixed-step numbers).
+- `GameLoop(world, systems, input, inputMap, GameLoopOptions)` defaults to a 1/60 s fixed step and at most 5 steps per frame. `Tick(frameSeconds)` runs input `BeginFrame`, the fixed steps through `FixedTimestepLoop` (each system's `FixedUpdate`, then `EndFixedStep`), `Update` on every system, then `EndFrame`. Systems run in registration order. The loop has no clock, so the same frame times and input give the same result.
+- A system that throws is disabled and reported through `SystemFailed`. The other systems keep running.
+
+## Gameplay adapters
+
+`src/LuauEngine.Gameplay` references Runtime, Physics, Audio, Assets and Scene. The script system will live here. `PhysicsGameSystem` syncs on `Start` and steps `PhysicsWorld` in `FixedUpdate`. `AudioGameSystem` calls `AudioSystem.Update` each frame with a clip resolver from `AudioClipResolvers.For(assets)`. Callers own and dispose the wrapped worlds.
+
+## Headless runner
+
+`tools/LuauEngine.RunScene` loads a scene into a world, runs `PhysicsGameSystem` and `AudioGameSystem` (always on the silent device) for `--frames` frames at `1 / --fps` seconds, replays an optional strict JSON input script (`[{ "frame", "key", "down" }]`, applied before that frame's tick), and can render the last frame to a PNG through `SceneRenderExtractor.Extract(world, ...)`. It prints a JSON summary with frame and fixed-step counts, entity count, object positions, failed systems and warnings, and exits 1 if a system failed. MCP `run_scene` in [[Engine MCP Server]] calls the same `SceneRunner`.
+
+## Links
+
+- Steps [[Physics]] and [[Audio]] against the [[Scene ECS Model]].
+- Renders running worlds through [[Rendering]].
+- Builds on `FixedTimestepLoop` from the [[Runtime Rendering Spike]].
