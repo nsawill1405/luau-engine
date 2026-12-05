@@ -28,6 +28,16 @@ internal sealed class ClientManifestReconciler
         _spawnedEntities.Clear();
     }
 
+    public Entity? GetEntity(uint networkId)
+    {
+        if (_world == null || !_entities.TryGetValue(networkId, out var entity))
+        {
+            return null;
+        }
+
+        return entity;
+    }
+
     public TransformComponent? GetTransform(uint networkId)
     {
         if (_world == null || !_entities.TryGetValue(networkId, out var entity))

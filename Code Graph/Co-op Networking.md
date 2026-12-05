@@ -17,11 +17,13 @@ Protocol version 4 adds ownership, client input, runtime entity spawning, and pe
 
 The host gives one unowned entity marked `AssignToJoiningPeer` to a peer that owns nothing, and reassigns that entity when the owner disconnects or the entity is destroyed. Clients send clamped sequenced input commands with monotonically increasing sequence numbers. `HostInputProcessor` queues at most eight valid commands per peer, counts stale or malformed input as rejected, and counts overflow as dropped. Game code applies at most one queued command per peer in each fixed step through `ApplyQueuedInputs`. Every dequeued command becomes that peer's last processed input sequence, even when the peer currently owns no entity. Empty queues apply nothing, so input never repeats by accident.
 
-Each snapshot header carries the last processed input sequence for the receiving peer. `SnapshotBroadcaster` writes packets separately for every peer because those acknowledgements differ. The client keeps sent commands in `PendingInputs` until a snapshot acknowledges them, records `LastAcknowledgedInput`, ignores acknowledgements beyond the highest sequence it sent, and clears the buffer on disconnect. This is the replay buffer for client prediction later.
+Each snapshot header carries the last processed input sequence for the receiving peer. `SnapshotBroadcaster` writes packets separately for every peer because those acknowledgements differ. The client keeps sent commands in `PendingInputs` until a snapshot acknowledges them, records `LastAcknowledgedInput`, ignores acknowledgements beyond the highest sequence it sent, and clears the buffer on disconnect.
+
+Client prediction is opt-in through `EnablePrediction`. The client applies each input to its owned entity immediately with the same movement callback the host uses. When a snapshot contains that entity, `OwnedEntityPredictor` restores the authoritative transform, replays the unacknowledged inputs, measures `LastPredictionError`, and raises `PredictionCorrected` for corrections above a tiny epsilon. Snapshot packets that omit the owned entity leave the predicted transform alone. Remote entities still snap directly to snapshot state.
 
 Wire writing is split by message family: `EntityManifestMessages`, `TransformSnapshotMessages`, and `ReplicationWire` for shared binary helpers. `ClientManifestReconciler` owns client-side manifest reconciliation. Snapshots are unreliable sequenced packets, so `TransformSnapshotMessages.WriteSnapshotPackets` splits them below the LiteNetLib single-packet limit. `SnapshotChangeTracker` sends keyframes on the first snapshot, at the configured interval, and after peer joins. Other snapshots contain entries whose transforms changed within the configured redundant snapshot window, so one lost packet does not leave a stopped entity stale until the next keyframe. `SnapshotStats` sums packets and bytes across all peers for the last send.
 
-Interpolation and prediction remain missing.
+Interpolation and visual correction smoothing remain missing.
 
 ## Links
 

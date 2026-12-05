@@ -10,6 +10,7 @@ public sealed class TransformReplicationClient
     private readonly ClientManifestReconciler _manifestReconciler;
     private readonly List<ClientInputCommand> _pendingInputs = new();
     private NetworkEntityManifest? _manifest;
+    private OwnedEntityPredictor? _predictor;
     private uint? _latestTick;
     private uint _nextInputSequence;
 
@@ -35,6 +36,8 @@ public sealed class TransformReplicationClient
 
     public event Action<uint>? EntityDestroyed;
 
+    public event Action<double>? PredictionCorrected;
+
     public uint? LatestTick => _latestTick;
 
     public int? LocalPeerId { get; private set; }
@@ -43,7 +46,14 @@ public sealed class TransformReplicationClient
 
     public uint? LastAcknowledgedInput { get; private set; }
 
+    public double LastPredictionError { get; private set; }
+
     public IReadOnlyList<ClientInputCommand> PendingInputs => _pendingInputs;
+
+    public void EnablePrediction(Action<Entity, ClientInputCommand> applyInput)
+    {
+        _predictor = new OwnedEntityPredictor(applyInput);
+    }
 
     public void AttachWorld(EcsWorld world)
     {
@@ -71,6 +81,15 @@ public sealed class TransformReplicationClient
         while (_pendingInputs.Count > MaxPendingInputs)
         {
             _pendingInputs.RemoveAt(0);
+        }
+
+        if (_predictor != null && OwnedNetworkId != null)
+        {
+            var ownedEntity = _manifestReconciler.GetEntity(OwnedNetworkId.Value);
+            if (ownedEntity != null)
+            {
+                _predictor.Apply(ownedEntity.Value, command);
+            }
         }
     }
 
@@ -116,6 +135,12 @@ public sealed class TransformReplicationClient
                 continue;
             }
 
+            if (_predictor != null && OwnedNetworkId == entry.NetworkId)
+            {
+                CorrectOwnedEntity(entry, transform);
+                continue;
+            }
+
             transform.Position = entry.Position;
             transform.RotationDegrees = entry.RotationDegrees;
             transform.Scale = entry.Scale;
@@ -123,6 +148,25 @@ public sealed class TransformReplicationClient
 
         _latestTick = snapshot.Tick;
         SnapshotApplied?.Invoke(snapshot.Tick);
+    }
+
+    private void CorrectOwnedEntity(TransformSnapshotEntry entry, TransformComponent transform)
+    {
+        var ownedEntity = _manifestReconciler.GetEntity(entry.NetworkId);
+        if (ownedEntity == null || _predictor == null)
+        {
+            return;
+        }
+
+        LastPredictionError = _predictor.CorrectAndReplay(
+            ownedEntity.Value,
+            transform,
+            entry,
+            _pendingInputs);
+        if (LastPredictionError > 1e-6)
+        {
+            PredictionCorrected?.Invoke(LastPredictionError);
+        }
     }
 
     private void AcknowledgeInput(uint acknowledgedSequence)
@@ -185,6 +229,7 @@ public sealed class TransformReplicationClient
         _manifest = null;
         _pendingInputs.Clear();
         LastAcknowledgedInput = null;
+        LastPredictionError = 0.0;
         LocalPeerId = null;
         OwnedNetworkId = null;
         _nextInputSequence = 0;
