@@ -68,3 +68,7 @@ Steam shows both players as playing Spacewar while the editor has Steam running.
 ## Not implemented yet
 
 - Migration of game state outside replication, a relay for LiteNetLib peers that cannot punch through, fragmentation policy, and bandwidth control. Prediction and server reconciliation still need game-facing integration and hardening.
+
+## Owner-authoritative replication
+
+`NetworkReplicationComponent.Authority` (`host` or `owner`, default `host`) decides who simulates a replicated entity. With `owner`, the client that owns the entity runs its scripts and simulates it as the only dynamic body in its local physics world, streaming position, rotation and velocity to the host every fixed step. The host treats the entity as kinematic — contacts still push other bodies and triggers still fire — validates the travel against `MaxOwnerSpeed` (default 20 m/s, plus half a metre of slack, scaled by elapsed host steps), clamps over-fast updates onto the movement direction and corrects the owner with a teleport. Everything else on the client is kinematic and follows replication, so the overlap between the two simulations stays exact. Unowned or host-owned entities behave exactly like host authority.

@@ -56,6 +56,13 @@ Protocol version 7 adds buttons to client input and replicates the script shared
 Gameplay builds sessions on this with `NetworkPlayOptions` on `PlaySession` (offline, host, or client). Scenes mark one object with `NetworkPlayerComponent` as the per-player template: the validator allows at most one and requires `NetworkReplicationComponent` on it, and the template never enters the play world in any mode. A host spawns one owned copy per joining peer (at the template transform, offset +2 on X per player index) and destroys it when the peer leaves, registered in the `NetworkSpawnRegistry` under a key built from the template object. Script components pick their authority with `run_on`: absent or `"authority"` runs offline and on the host, `"everyone"` also runs on clients. Host sessions poll and apply queued peer inputs before scripts and send snapshots plus shared-state diffs after physics each fixed step; client sessions run no physics, run only `everyone` scripts, interpolate remote transforms, apply replicated state into the script `state` table, and send the local `move` axis and jump/fire/interact buttons each fixed step. Scripts read all of this through the `net` API described in [[Script System]].
 
 
+## Owner-authoritative replication
+
+- `NetworkReplicationComponent.Authority` (`host` default, `owner`) picks who simulates an entity. Owner-authoritative entities a remote peer owns do not run scripts on the host and are kinematic in host physics; the owning client runs their scripts locally, simulates them as the only dynamic bodies in its local physics world, and streams `OwnerStateMessage`s (position, rotation, velocity) to the host every fixed step.
+- The host validates travel with `OwnerStateValidator`: at most `MaxOwnerSpeed * elapsed host steps + 0.5 m` of travel between accepted updates, measured in host fixed steps. Over-limit updates are clamped onto the movement direction, applied, and answered with a reliable `OwnerCorrectionMessage` that teleports the owner back; rejected and non-owner updates count in `RejectedOwnerStates`. Unowned or host-owned entities stay host-authoritative even with `Authority = Owner`.
+- Owner clients ignore snapshot entries for the entities they simulate (`SkipSnapshotNetworkIds`) and corrections rewrite velocity locally. Ownership changes are live: the rules in `NetworkAuthorityRules` are evaluated every step, so a departing owner hands the entity back to host simulation immediately, and after migration the new host's own entities become host-local (ownership cleared in `TransitionToHost`).
+- Protocol version 8; message types 6 (owner state) and 7 (owner correction).
+
 ## Links
 
 - Uses the LiteNetLib behavior validated in [[Architecture Validation]].

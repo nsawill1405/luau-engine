@@ -12,6 +12,10 @@ internal sealed class Body2DSynchronizer
         _store = store;
     }
 
+    // owner-authoritative replication forces specific entities into kinematic mode regardless of
+    // their rigidbody type
+    public Func<Entity, bool>? KinematicOverride { get; set; }
+
     public void Sync(EcsWorld world)
     {
         HashSet<Entity> entitiesWithColliders = new();
@@ -31,6 +35,11 @@ internal sealed class Body2DSynchronizer
 
             entitiesWithColliders.Add(entity);
             Body2DDefinition definition = Body2DReader.Read(entity, transform, collider, rigidbody);
+            if (KinematicOverride is not null && KinematicOverride(entity) && definition.Kind == BodyKind.Dynamic)
+            {
+                definition = definition with { Kind = BodyKind.Kinematic };
+            }
+
             SyncEntity(entity, transform, definition);
         }
 

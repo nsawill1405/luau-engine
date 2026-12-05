@@ -42,6 +42,9 @@ public sealed partial class TransformReplicationClient
 
     public event Action<IReadOnlyDictionary<string, SharedStateValue>>? SharedStateReceived;
 
+    // the host clamped an over-fast owner update; gameplay teleports the entity and rewrites velocity
+    public event Action<OwnerCorrection>? OwnerCorrectionReceived;
+
     public bool IsSessionReady { get; private set; }
 
     public event Action? SessionReady;
@@ -73,6 +76,18 @@ public sealed partial class TransformReplicationClient
     public void AdvanceInterpolation(double elapsedTicks)
     {
         _snapshotProcessor.AdvanceInterpolation(elapsedTicks, OwnedNetworkId);
+    }
+
+    // gameplay sets this so snapshots never overwrite entities the local client simulates itself
+    public Func<uint, bool>? SkipSnapshotNetworkIds
+    {
+        get => _snapshotProcessor.SkipNetworkId;
+        set => _snapshotProcessor.SkipNetworkId = value;
+    }
+
+    public Entity? GetEntityForNetworkId(uint networkId)
+    {
+        return _manifestReconciler.GetEntity(networkId);
     }
 
     public void AttachWorld(EcsWorld world)
@@ -146,6 +161,13 @@ public sealed partial class TransformReplicationClient
             LocalPeerId = TransformReplicationMessages.ReadWelcome(payload);
             UpdateOwnedNetworkId();
             UpdateSessionReady();
+            return;
+        }
+
+        if (payload[0] == OwnerStateMessages.OwnerCorrectionType)
+        {
+            OwnerCorrection correction = OwnerStateMessages.ReadOwnerCorrection(payload);
+            OwnerCorrectionReceived?.Invoke(correction);
             return;
         }
 

@@ -44,6 +44,14 @@ public sealed class PhysicsWorld : IDisposable
 
     public event Action<Entity, Entity>? TriggerExited;
 
+    // entities matching this predicate are always kinematic, whatever their rigidbody says;
+    // assign it once before the first Sync, it is read every step
+    public Func<Entity, bool>? KinematicOverride
+    {
+        get => _synchronizer.KinematicOverride;
+        set => _synchronizer.KinematicOverride = value;
+    }
+
     public void Sync(EcsWorld world)
     {
         ArgumentNullException.ThrowIfNull(world);
@@ -70,6 +78,13 @@ public sealed class PhysicsWorld : IDisposable
         HashSet<ContactPair> touching = _collector.Snapshot();
         ContactChanges changes = _eventTracker.Advance(touching, IsResting);
         RaiseEvents(changes);
+    }
+
+    // true once Sync has created a body for the entity
+    public bool HasBody(Entity entity)
+    {
+        ThrowIfDisposed();
+        return _registry.TryGet(entity, out _);
     }
 
     public Vector3 GetLinearVelocity(Entity entity)

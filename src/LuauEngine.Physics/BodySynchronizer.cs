@@ -18,6 +18,10 @@ internal sealed class BodySynchronizer
         _registry = registry;
     }
 
+    // owner-authoritative replication forces specific entities into kinematic mode regardless of
+    // their rigidbody type, so scripts and snapshots move them instead of the solver
+    public Func<Entity, bool>? KinematicOverride { get; set; }
+
     public void Sync(EcsWorld world)
     {
         HashSet<Entity> entitiesWithColliders = new();
@@ -37,6 +41,11 @@ internal sealed class BodySynchronizer
 
             entitiesWithColliders.Add(entity);
             BodyDefinition definition = BodyDefinitionReader.Read(entity, transform, collider, rigidbody);
+            if (KinematicOverride is not null && KinematicOverride(entity) && definition.Kind == BodyKind.Dynamic)
+            {
+                definition = definition with { Kind = BodyKind.Kinematic };
+            }
+
             BodyMotion motion = BodyDefinitionReader.ReadMotion(entity, rigidbody);
             SyncEntity(entity, transform, definition, motion);
         }

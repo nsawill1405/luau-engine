@@ -117,6 +117,7 @@ public sealed partial class TransformReplicationHost
 
     public void SendSnapshot(EcsWorld world, uint tick)
     {
+        _hostTick = tick;
         _snapshotBroadcaster.SendSnapshot(
             world,
             tick,
@@ -129,6 +130,9 @@ public sealed partial class TransformReplicationHost
         {
             return false;
         }
+
+        _hostTick = tick;
+        PruneOwnerStateTracking(world);
 
         var hasPeers = _host.PeerIds.Count > 0;
         SendSnapshot(world, tick);
@@ -187,6 +191,11 @@ public sealed partial class TransformReplicationHost
 
     private void HandleMessageReceived(int peerId, byte[] payload)
     {
+        if (TryHandleOwnerStateMessage(peerId, payload))
+        {
+            return;
+        }
+
         _inputProcessor.HandleMessage(peerId, payload);
     }
 
