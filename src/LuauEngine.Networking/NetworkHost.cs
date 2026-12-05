@@ -93,28 +93,33 @@ public sealed class NetworkHost : IDisposable
 
     public void BroadcastSequenced(byte[] payload)
     {
-        foreach (var peer in _peers.Values)
+        foreach (var peerId in _peers.Keys)
         {
-            var writer = new NetDataWriter();
-            writer.PutBytesWithLength(payload);
-            peer.Send(writer, DeliveryMethod.Sequenced);
+            SendSequenced(peerId, payload);
         }
     }
 
-    public int GetMaxSequencedPayloadSize()
+    public void SendSequenced(int peerId, byte[] payload)
     {
-        if (_peers.Count == 0)
+        ArgumentNullException.ThrowIfNull(payload);
+        if (!_peers.TryGetValue(peerId, out var peer))
         {
-            throw new InvalidOperationException("No network peers are connected.");
+            throw new InvalidOperationException($"Network peer {peerId} is not connected.");
         }
 
-        var maxPacketBytes = int.MaxValue;
-        foreach (var peer in _peers.Values)
+        var writer = new NetDataWriter();
+        writer.PutBytesWithLength(payload);
+        peer.Send(writer, DeliveryMethod.Sequenced);
+    }
+
+    public int GetMaxSequencedPayloadSize(int peerId)
+    {
+        if (!_peers.TryGetValue(peerId, out var peer))
         {
-            maxPacketBytes = Math.Min(maxPacketBytes, peer.GetMaxSinglePacketSize(DeliveryMethod.Sequenced));
+            throw new InvalidOperationException($"Network peer {peerId} is not connected.");
         }
 
-        return maxPacketBytes - LengthPrefixBytes;
+        return peer.GetMaxSinglePacketSize(DeliveryMethod.Sequenced) - LengthPrefixBytes;
     }
 
     public void Stop()

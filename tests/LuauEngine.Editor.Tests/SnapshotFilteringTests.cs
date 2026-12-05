@@ -17,7 +17,10 @@ public sealed class SnapshotFilteringTests
         var clientWorld = SceneWorldFactory.CreateWorld(scene);
         using var host = new NetworkHost();
         using var client = new NetworkClient();
-        var replicationHost = new TransformReplicationHost(host);
+        var replicationHost = new TransformReplicationHost(
+            host,
+            new NetworkSpawnRegistry(),
+            new SnapshotSettings(RedundantSnapshots: 1));
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
@@ -40,7 +43,7 @@ public sealed class SnapshotFilteringTests
         Assert.False(replicationHost.LastSnapshotStats.IsKeyframe);
         Assert.Equal(1, replicationHost.LastSnapshotStats.EntityCount);
         Assert.Equal(1, replicationHost.LastSnapshotStats.PacketCount);
-        Assert.Equal(50, replicationHost.LastSnapshotStats.ByteCount);
+        Assert.Equal(54, replicationHost.LastSnapshotStats.ByteCount);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LatestTick == 2);
         var sceneObjectId = hostWorld.GetComponent<SceneObjectReferenceComponent>(hostEntry.Entity).SceneObjectId;
         var clientEntity = clientWorld.Query<SceneObjectReferenceComponent>()
@@ -59,7 +62,7 @@ public sealed class SnapshotFilteringTests
         var replicationHost = new TransformReplicationHost(
             host,
             new NetworkSpawnRegistry(),
-            new SnapshotSettings(TicksPerSnapshot: 1, SnapshotsPerKeyframe: 2));
+            new SnapshotSettings(TicksPerSnapshot: 1, SnapshotsPerKeyframe: 2, RedundantSnapshots: 1));
         replicationHost.BindScene(world);
 
         replicationHost.SendSnapshot(world, 1);

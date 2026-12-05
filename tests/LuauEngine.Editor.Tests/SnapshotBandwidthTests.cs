@@ -65,10 +65,10 @@ public sealed class SnapshotBandwidthTests
         host.Start(port, "max-sequenced-payload-test");
         client.Connect("127.0.0.1", port, "max-sequenced-payload-test");
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
-        var maxPayloadBytes = host.GetMaxSequencedPayloadSize();
+        var maxPayloadBytes = host.GetMaxSequencedPayloadSize(host.PeerIds.Single());
         var payload = new byte[maxPayloadBytes];
 
-        host.BroadcastSequenced(payload);
+        host.SendSequenced(host.PeerIds.Single(), payload);
 
         NetworkTestHelpers.PumpUntil(host, client, () => receivedPayload != null);
         Assert.Equal(maxPayloadBytes, receivedPayload!.Length);

@@ -118,12 +118,13 @@ public sealed class InputCommandTests
     public void InputCommandQueueDropsOldestCommandsWhenFull()
     {
         var queue = new InputCommandQueue();
-        for (uint sequence = 1; sequence <= 33; sequence++)
+        for (uint sequence = 1; sequence <= 9; sequence++)
         {
             Assert.True(queue.TryEnqueue(1, new ClientInputCommand(sequence, Vector3.Zero)));
         }
 
-        for (uint sequence = 2; sequence <= 33; sequence++)
+        Assert.Equal(1, queue.DroppedInputCount);
+        for (uint sequence = 2; sequence <= 9; sequence++)
         {
             Assert.True(queue.TryDequeue(1, out var command));
             Assert.Equal(sequence, command.Sequence);

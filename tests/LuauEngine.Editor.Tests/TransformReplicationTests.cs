@@ -29,10 +29,12 @@ public sealed class TransformReplicationTests
                 new Vector3(10.0, 20.0, 30.0),
                 Vector3.One)
         };
-        var snapshotPayload = TransformSnapshotMessages.WriteSnapshot(42, entries);
-        var (tick, roundTrippedEntries) = TransformSnapshotMessages.ReadSnapshot(snapshotPayload);
+        var snapshotPayload = TransformSnapshotMessages.WriteSnapshot(42, 9, entries);
+        var snapshot = TransformSnapshotMessages.ReadSnapshot(snapshotPayload);
+        var roundTrippedEntries = snapshot.Entries;
         var entry = Assert.Single(roundTrippedEntries);
-        Assert.Equal((uint)42, tick);
+        Assert.Equal((uint)42, snapshot.Tick);
+        Assert.Equal((uint)9, snapshot.LastProcessedInputSequence);
         Assert.Equal(3.0, entry.Position.Z, precision: 5);
         Assert.Equal(20.0, entry.RotationDegrees.Y, precision: 5);
     }

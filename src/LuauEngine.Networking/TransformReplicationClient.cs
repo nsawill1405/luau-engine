@@ -4,8 +4,11 @@ namespace LuauEngine.Networking;
 
 public sealed class TransformReplicationClient
 {
+    private const int MaxPendingInputs = 128;
+
     private readonly NetworkClient _client;
     private readonly ClientManifestReconciler _manifestReconciler;
+    private readonly List<ClientInputCommand> _pendingInputs = new();
     private NetworkEntityManifest? _manifest;
     private uint? _latestTick;
     private uint _nextInputSequence;
@@ -38,6 +41,10 @@ public sealed class TransformReplicationClient
 
     public uint? OwnedNetworkId { get; private set; }
 
+    public uint? LastAcknowledgedInput { get; private set; }
+
+    public IReadOnlyList<ClientInputCommand> PendingInputs => _pendingInputs;
+
     public void AttachWorld(EcsWorld world)
     {
         _manifestReconciler.AttachWorld(world);
@@ -60,6 +67,11 @@ public sealed class TransformReplicationClient
         _nextInputSequence++;
         var command = new ClientInputCommand(_nextInputSequence, InputMovement.Clamp(movement));
         _client.SendSequenced(TransformReplicationMessages.WriteInputCommand(command));
+        _pendingInputs.Add(command);
+        while (_pendingInputs.Count > MaxPendingInputs)
+        {
+            _pendingInputs.RemoveAt(0);
+        }
     }
 
     private void HandleMessage(byte[] payload)
@@ -84,13 +96,19 @@ public sealed class TransformReplicationClient
             return;
         }
 
-        if (payload[0] != TransformReplicationMessages.SnapshotType || !_manifestReconciler.HasWorld)
+        if (payload[0] != TransformReplicationMessages.SnapshotType)
         {
             return;
         }
 
-        var (tick, entries) = TransformSnapshotMessages.ReadSnapshot(payload);
-        foreach (var entry in entries)
+        var snapshot = TransformSnapshotMessages.ReadSnapshot(payload);
+        AcknowledgeInput(snapshot.LastProcessedInputSequence);
+        if (!_manifestReconciler.HasWorld)
+        {
+            return;
+        }
+
+        foreach (var entry in snapshot.Entries)
         {
             var transform = _manifestReconciler.GetTransform(entry.NetworkId);
             if (transform == null)
@@ -103,8 +121,30 @@ public sealed class TransformReplicationClient
             transform.Scale = entry.Scale;
         }
 
-        _latestTick = tick;
-        SnapshotApplied?.Invoke(tick);
+        _latestTick = snapshot.Tick;
+        SnapshotApplied?.Invoke(snapshot.Tick);
+    }
+
+    private void AcknowledgeInput(uint acknowledgedSequence)
+    {
+        if (acknowledgedSequence == 0)
+        {
+            return;
+        }
+
+        if (acknowledgedSequence > _nextInputSequence)
+        {
+            return;
+        }
+
+        var effectiveSequence = acknowledgedSequence;
+        if (LastAcknowledgedInput != null && effectiveSequence <= LastAcknowledgedInput.Value)
+        {
+            return;
+        }
+
+        LastAcknowledgedInput = effectiveSequence;
+        _pendingInputs.RemoveAll(command => command.Sequence <= effectiveSequence);
     }
 
     private void UpdateOwnedNetworkId()
@@ -143,6 +183,8 @@ public sealed class TransformReplicationClient
     {
         _manifestReconciler.ClearSession();
         _manifest = null;
+        _pendingInputs.Clear();
+        LastAcknowledgedInput = null;
         LocalPeerId = null;
         OwnedNetworkId = null;
         _nextInputSequence = 0;

@@ -4,12 +4,14 @@ namespace LuauEngine.Networking;
 
 public sealed class InputCommandQueue
 {
-    private const int MaxQueuedCommandsPerPeer = 32;
+    private const int MaxQueuedCommandsPerPeer = 8;
 
     private readonly Dictionary<int, Queue<ClientInputCommand>> _commandsByPeer = new();
     private readonly Dictionary<int, uint> _lastAcceptedSequences = new();
 
     public IEnumerable<int> PeerIds => _commandsByPeer.Keys.OrderBy(peerId => peerId);
+
+    public int DroppedInputCount { get; private set; }
 
     public bool TryEnqueue(int peerId, ClientInputCommand command)
     {
@@ -31,6 +33,7 @@ public sealed class InputCommandQueue
         while (commands.Count >= MaxQueuedCommandsPerPeer)
         {
             commands.Dequeue();
+            DroppedInputCount++;
         }
 
         commands.Enqueue(command);

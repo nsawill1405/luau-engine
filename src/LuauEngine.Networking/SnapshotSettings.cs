@@ -1,6 +1,9 @@
 namespace LuauEngine.Networking;
 
-public sealed record SnapshotSettings(int TicksPerSnapshot = 3, int SnapshotsPerKeyframe = 20)
+public sealed record SnapshotSettings(
+    int TicksPerSnapshot = 3,
+    int SnapshotsPerKeyframe = 20,
+    int RedundantSnapshots = 3)
 {
     public int TicksPerSnapshot { get; init; } = RequireAtLeastOne(
         TicksPerSnapshot,
@@ -9,6 +12,10 @@ public sealed record SnapshotSettings(int TicksPerSnapshot = 3, int SnapshotsPer
     public int SnapshotsPerKeyframe { get; init; } = RequireAtLeastOne(
         SnapshotsPerKeyframe,
         nameof(SnapshotsPerKeyframe));
+
+    public int RedundantSnapshots { get; init; } = RequireAtLeastOne(
+        RedundantSnapshots,
+        nameof(RedundantSnapshots));
 
     private static int RequireAtLeastOne(int value, string propertyName)
     {
