@@ -30,6 +30,7 @@ public static partial class ComponentFieldCatalog
             Collider2DComponent collider2D => Collider2DFields(collider2D),
             AudioSourceComponent audioSource => AudioSourceFields(audioSource),
             AudioListenerComponent => Array.Empty<ComponentField>(),
+            PostProcessingComponent postProcessing => PostProcessingFields(postProcessing),
             _ => throw new ArgumentException(
                 $"Component type {component.GetType().Name} has no inspector fields.",
                 nameof(component))
@@ -89,6 +90,55 @@ public static partial class ComponentFieldCatalog
                 () => light.Intensity,
                 value => light.Intensity = value,
                 minimum: 0.0)
+        };
+    }
+
+    private static List<ComponentField> PostProcessingFields(PostProcessingComponent postProcessing)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.Number(
+                nameof(PostProcessingComponent.BloomThreshold),
+                "Bloom threshold",
+                () => postProcessing.BloomThreshold,
+                value => postProcessing.BloomThreshold = value,
+                minimum: 0.0),
+            ComponentField.Number(
+                nameof(PostProcessingComponent.BloomIntensity),
+                "Bloom intensity",
+                () => postProcessing.BloomIntensity,
+                value => postProcessing.BloomIntensity = value,
+                minimum: 0.0),
+            ComponentField.Number(
+                nameof(PostProcessingComponent.VignetteStrength),
+                "Vignette strength",
+                () => postProcessing.VignetteStrength,
+                value => postProcessing.VignetteStrength = value,
+                minimum: 0.0,
+                maximum: 1.0),
+            ComponentField.Number(
+                nameof(PostProcessingComponent.Brightness),
+                "Brightness",
+                () => postProcessing.Brightness,
+                value => postProcessing.Brightness = value),
+            ComponentField.Number(
+                nameof(PostProcessingComponent.Contrast),
+                "Contrast",
+                () => postProcessing.Contrast,
+                value => postProcessing.Contrast = value,
+                minimum: 0.0),
+            ComponentField.Number(
+                nameof(PostProcessingComponent.Saturation),
+                "Saturation",
+                () => postProcessing.Saturation,
+                value => postProcessing.Saturation = value,
+                minimum: 0.0),
+            ComponentField.AssetReference(
+                nameof(PostProcessingComponent.PostEffectAssetId),
+                "Post effect",
+                AssetType.PostEffect,
+                () => postProcessing.PostEffectAssetId,
+                value => postProcessing.PostEffectAssetId = value)
         };
     }
 

@@ -48,6 +48,19 @@
             "scriptAssetId": "e3db8ec6-d25d-4543-8ffe-039a1412502e",
             "runOn": "everyone"
           }
+        },
+        {
+          "type": "postProcessing",
+          "version": 1,
+          "data": {
+            "bloomThreshold": 0.85,
+            "bloomIntensity": 0.6,
+            "vignetteStrength": 0.3,
+            "brightness": 0.0,
+            "contrast": 1.04,
+            "saturation": 1.1,
+            "postEffectAssetId": ""
+          }
         }
       ]
     },

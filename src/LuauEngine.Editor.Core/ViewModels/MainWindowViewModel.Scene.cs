@@ -99,7 +99,10 @@ public partial class MainWindowViewModel
 
         RefreshEntityCount();
         RefreshDirtyState();
-        LogInfo(sources.Count == 1 ? "Duplicated '" + sources[0].Name + "'." : "Duplicated " + sources.Count + " objects.");
+        string message = sources.Count == 1
+            ? "Duplicated '" + sources[0].Name + "'."
+            : "Duplicated " + sources.Count + " objects.";
+        LogInfo(message);
     }
 
     [RelayCommand(CanExecute = nameof(CanAddScriptComponent))]
@@ -116,6 +119,35 @@ public partial class MainWindowViewModel
         AddScriptComponentCommand.NotifyCanExecuteChanged();
         RefreshDirtyState();
         LogInfo("Added Luau Script component to '" + SelectedNode.Name + "'.");
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAddPostProcessingComponent))]
+    private void AddPostProcessingComponent()
+    {
+        if (SelectedNode is null)
+        {
+            return;
+        }
+
+        RecordHistory("Add Post Processing");
+        SelectedNode.AddComponent(new PostProcessingComponent());
+        RebuildComponentEditors();
+        AddPostProcessingComponentCommand.NotifyCanExecuteChanged();
+        RefreshDirtyState();
+        LogInfo("Added Post Processing component to '" + SelectedNode.Name + "'.");
+    }
+
+    private bool CanAddPostProcessingComponent()
+    {
+        if (!CanModifySelection())
+        {
+            return false;
+        }
+
+        // post effects read the camera, so the component only makes sense beside one
+        bool hasCamera = SelectedNode!.HasComponent<CameraComponent>();
+        bool hasPostProcessing = SelectedNode!.HasComponent<PostProcessingComponent>();
+        return hasCamera && !hasPostProcessing;
     }
 
     private bool CanModifySelection()

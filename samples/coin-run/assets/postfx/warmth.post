@@ -1,0 +1,9 @@
+// gentle warm tint with a teal-shadow color balance
+void shader_main()
+{
+    vec4 color = scene_color(fsUv);
+    vec3 warm = color.rgb * vec3(1.12, 1.0, 0.82);
+    float luma = dot(color.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 shadows = mix(vec3(0.0, 0.05, 0.09), vec3(0.0), clamp(luma * 2.0, 0.0, 1.0));
+    OutColor = vec4(warm + shadows, color.a);
+}

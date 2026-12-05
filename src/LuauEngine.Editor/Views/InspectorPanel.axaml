@@ -87,10 +87,14 @@
               <StackPanel Spacing="7">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="COMPONENTS" FontWeight="SemiBold" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" VerticalAlignment="Center" />
-                  <Button Grid.Column="1"
-                          Classes="ghost"
-                          Content="Add script"
-                          Command="{Binding AddScriptComponentCommand}" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button Classes="ghost"
+                            Content="Add post"
+                            Command="{Binding AddPostProcessingComponentCommand}" />
+                    <Button Classes="ghost"
+                            Content="Add script"
+                            Command="{Binding AddScriptComponentCommand}" />
+                  </StackPanel>
                 </Grid>
 
                 <ItemsControl ItemsSource="{Binding SelectedComponents}">

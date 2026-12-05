@@ -134,6 +134,8 @@ public sealed partial class AssetDatabase
             AssetType.Mesh => Importers.ObjMeshImporter.Import(sourcePath),
             AssetType.Audio => Importers.WavAudioImporter.Import(sourcePath),
             AssetType.Material => Importers.MaterialImporter.Import(sourcePath),
+            AssetType.Shader => Importers.ShaderImporter.Import(sourcePath),
+            AssetType.PostEffect => Importers.PostEffectImporter.Import(sourcePath),
             _ => throw new AssetImportException("Unsupported asset type " + record.Type + ".")
         };
     }
@@ -148,6 +150,8 @@ public sealed partial class AssetDatabase
             AssetType.Mesh => typeof(MeshData),
             AssetType.Audio => typeof(AudioClipData),
             AssetType.Material => typeof(MaterialData),
+            AssetType.Shader => typeof(ShaderData),
+            AssetType.PostEffect => typeof(PostEffectData),
             _ => throw new AssetImportException("Unsupported asset type " + type + ".")
         };
     }

@@ -20,7 +20,8 @@ internal sealed class RenderTargets : IDisposable
         Height = height;
 
         ResourceFactory factory = device.ResourceFactory;
-        _colorTexture = factory.CreateTexture(Describe(PipelineSet.ColorFormat, TextureUsage.RenderTarget));
+        TextureUsage colorUsage = TextureUsage.RenderTarget | TextureUsage.Sampled;
+        _colorTexture = factory.CreateTexture(Describe(PipelineSet.ColorFormat, colorUsage));
         _depthTexture = factory.CreateTexture(Describe(PipelineSet.DepthFormat, TextureUsage.DepthStencil));
         _stagingTexture = factory.CreateTexture(Describe(PipelineSet.ColorFormat, TextureUsage.Staging));
         Framebuffer = factory.CreateFramebuffer(new FramebufferDescription(_depthTexture, _colorTexture));
@@ -32,9 +33,11 @@ internal sealed class RenderTargets : IDisposable
 
     public Framebuffer Framebuffer { get; }
 
-    public void RecordCopyToStaging(CommandList commands)
+    public Texture ColorTexture => _colorTexture;
+
+    public void RecordCopyToStaging(CommandList commands, Texture? source = null)
     {
-        commands.CopyTexture(_colorTexture, _stagingTexture);
+        commands.CopyTexture(source ?? _colorTexture, _stagingTexture);
     }
 
     public byte[] ReadStagingPixels()

@@ -140,18 +140,46 @@ public sealed partial class SceneRenderer
 
         for (int drawIndex = firstDrawIndex; drawIndex < firstDrawIndex + drawCount; drawIndex++)
         {
-            PreparedDraw draw = draws[drawIndex];
-            int uniformSlot = uniformSlotBase >= 0 ? uniformSlotBase + (drawIndex - firstDrawIndex) : drawIndex;
-            uint[] dynamicOffsets = { _drawUniforms.OffsetOf(uniformSlot) };
-            _commands.SetGraphicsResourceSet(0, _drawUniforms.ResourceSet, dynamicOffsets);
-            if (bindTexture)
-            {
-                _commands.SetGraphicsResourceSet(1, draw.Texture.TextureSet);
-            }
-            _commands.SetVertexBuffer(0, draw.Mesh.VertexBuffer);
-            _commands.SetIndexBuffer(draw.Mesh.IndexBuffer, IndexFormat.UInt32);
-            _commands.DrawIndexed(draw.Mesh.IndexCount);
+            RecordOneDraw(draws, drawIndex, uniformSlotBase >= 0 ? uniformSlotBase + (drawIndex - firstDrawIndex) : drawIndex, bindTexture);
         }
+    }
+
+    // same as the ranged overload but following explicit indices, for draws grouped by pipeline
+    private void RecordDrawsByIndex(
+        IReadOnlyList<PreparedDraw> draws,
+        IReadOnlyList<int> drawIndices,
+        Pipeline pipeline,
+        ResourceSet? shadowSet)
+    {
+        if (drawIndices.Count == 0)
+        {
+            return;
+        }
+
+        _commands.SetPipeline(pipeline);
+        if (shadowSet is not null)
+        {
+            _commands.SetGraphicsResourceSet(2, shadowSet);
+        }
+
+        foreach (int drawIndex in drawIndices)
+        {
+            RecordOneDraw(draws, drawIndex, drawIndex, bindTexture: true);
+        }
+    }
+
+    private void RecordOneDraw(IReadOnlyList<PreparedDraw> draws, int drawIndex, int uniformSlot, bool bindTexture)
+    {
+        PreparedDraw draw = draws[drawIndex];
+        uint[] dynamicOffsets = { _drawUniforms.OffsetOf(uniformSlot) };
+        _commands.SetGraphicsResourceSet(0, _drawUniforms.ResourceSet, dynamicOffsets);
+        if (bindTexture)
+        {
+            _commands.SetGraphicsResourceSet(1, draw.Texture.TextureSet);
+        }
+        _commands.SetVertexBuffer(0, draw.Mesh.VertexBuffer);
+        _commands.SetIndexBuffer(draw.Mesh.IndexBuffer, IndexFormat.UInt32);
+        _commands.DrawIndexed(draw.Mesh.IndexCount);
     }
 
     // the gradient sky fills whatever geometry does not cover, so it draws first with no depth interaction

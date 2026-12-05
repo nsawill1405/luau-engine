@@ -43,16 +43,10 @@ internal sealed class PipelineSet : IDisposable
         ResourceLayout[] litLayouts = { DrawLayout, TextureLayout, ShadowLayout };
         ResourceLayout[] gridLayouts = { DrawLayout };
 
-        Lit = CreatePipeline(
+        Lit = CreateMeshPipeline(
             factory,
-            "lit",
-            MeshVertexLayout(),
-            litLayouts,
-            output,
-            BlendStateDescription.SingleOverrideBlend,
-            DepthStencilStateDescription.DepthOnlyLessEqual,
-            CullBackClockwiseFront,
-            PrimitiveTopology.TriangleList);
+            ShaderAssembly.AssembleMeshVertex(ShaderAssembly.DefaultVertexBody),
+            ShaderAssembly.AssembleMeshFragment(ShaderAssembly.DefaultFragmentBody));
         Sprite = CreatePipeline(
             factory,
             "sprite",
@@ -132,6 +126,34 @@ internal sealed class PipelineSet : IDisposable
         }
 
         _ownedResources.Clear();
+    }
+
+    // lit-configuration pipeline from assembled sources; author shaders get one each,
+    // compiled lazily and cached by the renderer
+    public Pipeline CreateMeshPipeline(ResourceFactory factory, string vertexSource, string fragmentSource)
+    {
+        OutputDescription output = new(
+            new OutputAttachmentDescription(DepthFormat),
+            new OutputAttachmentDescription(ColorFormat));
+        ResourceLayout[] litLayouts = { DrawLayout, TextureLayout, ShadowLayout };
+        Shader[] shaders = ShaderLoader.Compile(factory, vertexSource, fragmentSource);
+        foreach (Shader shader in shaders)
+        {
+            _ownedResources.Add(shader);
+        }
+
+        ShaderSetDescription shaderSet = new(new[] { MeshVertexLayout() }, shaders);
+        GraphicsPipelineDescription description = new(
+            BlendStateDescription.SingleOverrideBlend,
+            DepthStencilStateDescription.DepthOnlyLessEqual,
+            CullBackClockwiseFront,
+            PrimitiveTopology.TriangleList,
+            shaderSet,
+            litLayouts,
+            output);
+        Pipeline pipeline = factory.CreateGraphicsPipeline(description);
+        _ownedResources.Add(pipeline);
+        return pipeline;
     }
 
     private Pipeline CreatePipeline(

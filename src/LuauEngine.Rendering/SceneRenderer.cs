@@ -83,6 +83,10 @@ public sealed partial class SceneRenderer : IDisposable
 
     public int CachedTextureCount => _textures.Count;
 
+    // author-shader pipelines compile lazily on first use; a null entry means compilation
+    // already failed once, so the object falls back to the engine lit pass from then on
+    private readonly Dictionary<object, Pipeline?> _customPipelines = new();
+
     public void Resize(int width, int height)
     {
         ThrowIfDisposed();
@@ -136,6 +140,37 @@ public sealed partial class SceneRenderer : IDisposable
         float farClip = distance_back + radius * 2.5f;
         return RenderCamera.Orthographic(position, rotation, extent * 2f, 1f, 0.1f, farClip);
     }
+
+    private Pipeline PipelineFor(RenderItem item)
+    {
+        if (item.ShaderKey is null || item.Shader is null)
+        {
+            return _pipelines.Lit;
+        }
+
+        if (_customPipelines.TryGetValue(item.ShaderKey, out Pipeline? cached))
+        {
+            return cached ?? _pipelines.Lit;
+        }
+
+        Pipeline? pipeline = null;
+        try
+        {
+            string vertexSource = ShaderAssembly.AssembleMeshVertex(item.Shader.VertexSource);
+            string fragmentSource = ShaderAssembly.AssembleMeshFragment(item.Shader.FragmentSource);
+            pipeline = _pipelines.CreateMeshPipeline(_device.ResourceFactory, vertexSource, fragmentSource);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // a broken author shader must not take the frame down; the object draws lit instead
+            Console.WriteLine("shader compile failed: " + exception.Message.Split('\n')[0]);
+        }
+
+        _customPipelines[item.ShaderKey] = pipeline;
+        return pipeline ?? _pipelines.Lit;
+    }
+
+    private PostChain? _postChain;
 
     public RenderedFrame Render(RenderFrameRequest request)
     {
@@ -214,8 +249,25 @@ public sealed partial class SceneRenderer : IDisposable
         _commands.ClearColorTarget(0, clearColor);
         _commands.ClearDepthStencil(1f);
         RecordSky(gridDrawIndex);
-        // veldrid requires every layout in the pipeline bound even when the shader never samples it
-        RecordDraws(prepared, 0, itemCount, _pipelines.Lit, _shadowMap.TextureSet);
+        // veldrid requires every layout in the pipeline bound even when the shader never samples it.
+        // opaque items group by pipeline because the depth buffer, not draw order, decides visibility
+        Dictionary<Pipeline, List<int>> itemsByPipeline = new();
+        for (int itemIndex = 0; itemIndex < itemCount; itemIndex++)
+        {
+            Pipeline pipeline = PipelineFor(request.Items[itemIndex]);
+            if (!itemsByPipeline.TryGetValue(pipeline, out List<int>? group))
+            {
+                group = new List<int>();
+                itemsByPipeline[pipeline] = group;
+            }
+
+            group.Add(itemIndex);
+        }
+
+        foreach (KeyValuePair<Pipeline, List<int>> pair in itemsByPipeline)
+        {
+            RecordDrawsByIndex(prepared, pair.Value, pair.Key, _shadowMap.TextureSet);
+        }
         if (request.DrawGrid)
         {
             RecordGrid(gridDrawIndex);
@@ -224,9 +276,22 @@ public sealed partial class SceneRenderer : IDisposable
         RecordDraws(prepared, itemCount, sortedSprites.Count, _pipelines.Sprite, null);
         RecordOverlay(overlayPack, firstOverlaySlot);
 
+        // post passes composite into the chain's final texture when anything is enabled;
+        // the readback follows whatever texture holds the finished frame
+        Texture finalTexture = _targets.ColorTexture;
+        if (request.Post is not null)
+        {
+            _postChain ??= new PostChain(_device);
+            _postChain.EnsureSize(_targets.Width, _targets.Height, _targets.ColorTexture);
+            if (_postChain.Record(_commands, _skyVertexBuffer, request.Post, _targets.ColorTexture))
+            {
+                finalTexture = _postChain.FinalTexture;
+            }
+        }
+
         // Veldrid queues clears until a render pass starts; switching framebuffers flushes them even when nothing drew
         _commands.SetFramebuffer(_flushFramebuffer);
-        _targets.RecordCopyToStaging(_commands);
+        _targets.RecordCopyToStaging(_commands, finalTexture);
         _commands.End();
         _device.SubmitCommands(_commands);
         _device.WaitForIdle();
@@ -245,6 +310,7 @@ public sealed partial class SceneRenderer : IDisposable
         _disposed = true;
         _device.WaitForIdle();
         _overlayVertexBuffer?.Dispose();
+        _postChain?.Dispose();
         _targets.Dispose();
         _flushFramebuffer.Dispose();
         _flushTexture.Dispose();

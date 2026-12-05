@@ -101,6 +101,7 @@ public static class SceneSerializer
         {
             TransformComponent transform => WriteComponent("transform", transform),
             CameraComponent camera => WriteComponent("camera", camera),
+            PostProcessingComponent postProcessing => WriteComponent("postProcessing", postProcessing),
             LightComponent light => WriteComponent("light", light),
             MeshRendererComponent meshRenderer => WriteComponent("meshRenderer", meshRenderer),
             SpriteRendererComponent spriteRenderer => WriteComponent("spriteRenderer", spriteRenderer),
@@ -154,6 +155,7 @@ public static class SceneSerializer
         {
             "transform" => ReadComponent<TransformComponent>(componentData),
             "camera" => ReadComponent<CameraComponent>(componentData),
+            "postProcessing" => ReadComponent<PostProcessingComponent>(componentData),
             "light" => ReadComponent<LightComponent>(componentData),
             "meshRenderer" => ReadComponent<MeshRendererComponent>(componentData),
             "spriteRenderer" => ReadComponent<SpriteRendererComponent>(componentData),
