@@ -5,14 +5,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class EncryptedSessionTests
 {
-    private const int RoundTripPort = 38401;
-    private const int WrongCodePort = 38402;
-    private const int PlaintextClientPort = 38403;
-    private const int PlaintextHostPort = 38404;
-    private const int TamperPort = 38405;
-    private const int ReplayPort = 38406;
-    private const int PendingSendPort = 38407;
-    private const int OverheadPort = 38408;
     private const string SessionKey = "encrypted-session-test";
 
     [Fact]
@@ -25,7 +17,7 @@ public sealed class EncryptedSessionTests
         var clientReceived = new List<byte[]>();
         host.MessageReceived += (_, payload) => hostReceived.Add(payload);
         client.MessageReceived += payload => clientReceived.Add(payload);
-        Connect(host, client, RoundTripPort);
+        Connect(host, client);
         var peerId = host.PeerIds.Single();
 
         client.Send(new byte[] { 1, 2, 3 });
@@ -53,8 +45,8 @@ public sealed class EncryptedSessionTests
         host.HandshakeFailed += reason => hostReason = reason;
         host.PeerConnected += _ => peerConnectedCount++;
         client.Connected += () => clientConnectedCount++;
-        host.Start(WrongCodePort, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", WrongCodePort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        client.Connect("127.0.0.1", host.Port, SessionKey, TransformReplicationMessages.ProtocolVersion);
 
         NetworkTestHelpers.PumpUntil(
             host,
@@ -77,8 +69,8 @@ public sealed class EncryptedSessionTests
         using var client = new NetworkClient();
         var peerConnectedCount = 0;
         host.PeerConnected += _ => peerConnectedCount++;
-        host.Start(PlaintextClientPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", PlaintextClientPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        client.Connect("127.0.0.1", host.Port, SessionKey, TransformReplicationMessages.ProtocolVersion);
 
         NetworkTestHelpers.PumpUntil(host, client, () => client.LastDisconnectReason != null);
 
@@ -91,8 +83,8 @@ public sealed class EncryptedSessionTests
     {
         using var host = new NetworkHost();
         using var client = new NetworkClient(EncryptedSettings(JoinCode.Generate()));
-        host.Start(PlaintextHostPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", PlaintextHostPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        client.Connect("127.0.0.1", host.Port, SessionKey, TransformReplicationMessages.ProtocolVersion);
 
         NetworkTestHelpers.PumpUntil(host, client, () => client.LastDisconnectReason != null);
 
@@ -110,7 +102,7 @@ public sealed class EncryptedSessionTests
         NetworkDisconnectReason? hostReason = null;
         host.MessageReceived += (_, _) => hostReceivedCount++;
         host.PeerDisconnected += (_, reason) => hostReason = reason;
-        Connect(host, client, TamperPort);
+        Connect(host, client);
 
         client.OutgoingFrameFilter = frame =>
         {
@@ -138,7 +130,7 @@ public sealed class EncryptedSessionTests
         using var client = new NetworkClient(settings);
         var hostReceived = new List<byte>();
         host.MessageReceived += (_, payload) => hostReceived.Add(payload[0]);
-        Connect(host, client, ReplayPort);
+        Connect(host, client);
         byte[]? capturedFrame = null;
         client.OutgoingFrameFilter = frame =>
         {
@@ -168,8 +160,8 @@ public sealed class EncryptedSessionTests
         using var client = new NetworkClient(settings);
         var peerConnectedCount = 0;
         host.PeerConnected += _ => peerConnectedCount++;
-        host.Start(PendingSendPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", PendingSendPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        client.Connect("127.0.0.1", host.Port, SessionKey, TransformReplicationMessages.ProtocolVersion);
         // only the host polls so the client never answers ServerHello yet
         PumpHostUntil(host, () => host.PendingPeerIds.Count == 1);
         var pendingPeerId = host.PendingPeerIds.Single();
@@ -192,7 +184,7 @@ public sealed class EncryptedSessionTests
         using var client = new NetworkClient(settings);
         byte[]? receivedPayload = null;
         client.MessageReceived += payload => receivedPayload = payload;
-        Connect(host, client, OverheadPort);
+        Connect(host, client);
         var peerId = host.PeerIds.Single();
         var maxPayloadBytes = host.GetMaxSequencedPayloadSize(peerId);
 
@@ -208,10 +200,10 @@ public sealed class EncryptedSessionTests
         return new NetworkSettings(JoinCode: joinCode);
     }
 
-    private static void Connect(NetworkHost host, NetworkClient client, int port)
+    private static void Connect(NetworkHost host, NetworkClient client)
     {
-        host.Start(port, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", port, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        client.Connect("127.0.0.1", host.Port, SessionKey, TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
     }
 

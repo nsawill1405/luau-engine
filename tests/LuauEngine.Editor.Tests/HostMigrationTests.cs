@@ -9,7 +9,7 @@ public sealed class HostMigrationTests
     [Fact]
     public void LeavingHostHandsTheSessionToTheFirstEligibleClient()
     {
-        using var session = new MigrationTestSession(38610, 38611, 38612, null);
+        using var session = new MigrationTestSession(true, true, false);
         session.StartWithAvatars();
         var before = CaptureSession(session);
 
@@ -23,7 +23,7 @@ public sealed class HostMigrationTests
     [Fact]
     public void TimedOutHostIsReplacedByTheFirstEligibleClient()
     {
-        using var session = new MigrationTestSession(38620, 38621, 38622, null);
+        using var session = new MigrationTestSession(true, true, false);
         session.StartWithAvatars();
         var before = CaptureSession(session);
 
@@ -40,7 +40,7 @@ public sealed class HostMigrationTests
     [Fact]
     public void SecondSuccessorTakesOverWhenTheFirstIsUnreachable()
     {
-        using var session = new MigrationTestSession(38630, 38631, 38632, null);
+        using var session = new MigrationTestSession(true, true, false);
         session.StartWithAvatars();
         var unreachable = session.Members[0];
         var unreachableNetworkId = unreachable.Replication.OwnedNetworkId!.Value;
@@ -69,7 +69,7 @@ public sealed class HostMigrationTests
     [Fact]
     public void MigrationFailsWhenNoClientCanHost()
     {
-        using var session = new MigrationTestSession(38640, null, null);
+        using var session = new MigrationTestSession(false, false);
         session.StartWithAvatars();
 
         session.ReplicationHost.LeaveWithMigration();
@@ -89,7 +89,7 @@ public sealed class HostMigrationTests
     [Fact]
     public void DeliberateShutdownDoesNotMigrate()
     {
-        using var session = new MigrationTestSession(38650, 38651, null);
+        using var session = new MigrationTestSession(true, false);
         session.StartWithAvatars();
 
         session.Host.Stop();

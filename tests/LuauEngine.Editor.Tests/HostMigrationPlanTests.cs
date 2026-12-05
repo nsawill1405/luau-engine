@@ -10,7 +10,7 @@ public sealed class HostMigrationPlanTests
     [Fact]
     public void PlanFollowsJoinsAndLeavesInJoinOrder()
     {
-        using var session = new MigrationTestSession(38660, 38661, null, 38663);
+        using var session = new MigrationTestSession(true, false, true);
         session.StartWithAvatars();
         var first = session.Members[0];
         var plan = first.Replication.MigrationPlan!;
@@ -21,8 +21,10 @@ public sealed class HostMigrationPlanTests
         Assert.Equal(
             session.Members.Select(member => member.Replication.LocalPeerId!.Value),
             plan.Members.Select(member => member.PeerId));
-        Assert.Equal(new int?[] { 38661, null, 38663 }, plan.Members.Select(member => member.MigrationPort));
-        Assert.Equal(new[] { 38661, 38663 }, plan.Successors.Select(member => member.MigrationPort!.Value));
+        int?[] expectedPorts = { session.MigrationPorts[0], null, session.MigrationPorts[2] };
+        int[] expectedSuccessorPorts = { session.MigrationPorts[0]!.Value, session.MigrationPorts[2]!.Value };
+        Assert.Equal(expectedPorts, plan.Members.Select(member => member.MigrationPort));
+        Assert.Equal(expectedSuccessorPorts, plan.Successors.Select(member => member.MigrationPort!.Value));
         Assert.All(plan.Members, member => Assert.Equal("127.0.0.1", member.Address));
         Assert.Equal(session.ReplicationHost.SessionId, plan.SessionId);
 
@@ -47,18 +49,18 @@ public sealed class HostMigrationPlanTests
     [Fact]
     public void MemberTokenAndPortReachTheHost()
     {
-        using var session = new MigrationTestSession(38670, 38671);
+        using var session = new MigrationTestSession(true);
         var member = session.Members[0];
         var protocolVersion = TransformReplicationMessages.ProtocolVersion;
         session.ReplicationHost.BindScene(session.HostWorld);
-        session.Host.Start(session.HostPort, MigrationTestSession.SessionKey, protocolVersion);
+        session.Host.Start(0, MigrationTestSession.SessionKey, protocolVersion);
         session.ConnectMember(member);
         var firstToken = member.Client.MemberToken;
 
         var hostMember = session.Host.GetMember(session.Host.PeerIds.Single())!;
         Assert.NotEqual(Guid.Empty, firstToken);
         Assert.Equal(firstToken, hostMember.MemberToken);
-        Assert.Equal(38671, hostMember.MigrationPort);
+        Assert.Equal(session.MigrationPorts[0], hostMember.MigrationPort);
 
         // a fresh connect is a fresh membership so it gets a new token
         member.Client.Stop();

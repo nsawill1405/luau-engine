@@ -12,17 +12,19 @@ internal sealed class MigrationTestSession : IDisposable
 
     private readonly SceneDocument _scene = CreateScene();
 
-    public MigrationTestSession(int hostPort, params int?[] migrationPorts)
+    // one flag per member: true members advertise a reserved migration port and can become host.
+    // the host itself binds port 0 so the os picks it
+    public MigrationTestSession(params bool[] memberCanHost)
     {
-        HostPort = hostPort;
         JoinCode = JoinCode.Generate();
         HostWorld = SceneWorldFactory.CreateWorld(_scene);
         Host = new NetworkHost(CreateSettings(null));
         ReplicationHost = new TransformReplicationHost(Host, CreateAvatarRegistry());
-        Members = migrationPorts.Select(port => new MigrationTestMember(_scene, CreateSettings(port))).ToList();
+        MigrationPorts = ReserveMigrationPorts(memberCanHost);
+        Members = MigrationPorts.Select(port => new MigrationTestMember(_scene, CreateSettings(port))).ToList();
     }
 
-    public int HostPort { get; }
+    public IReadOnlyList<int?> MigrationPorts { get; }
 
     public JoinCode JoinCode { get; }
 
@@ -42,7 +44,7 @@ internal sealed class MigrationTestSession : IDisposable
     public void StartWithAvatars()
     {
         ReplicationHost.BindScene(HostWorld);
-        Host.Start(HostPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        Host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
         foreach (var member in Members)
         {
             ConnectMember(member);
@@ -70,7 +72,7 @@ internal sealed class MigrationTestSession : IDisposable
 
     public void ConnectMember(MigrationTestMember member)
     {
-        member.Client.Connect("127.0.0.1", HostPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        member.Client.Connect("127.0.0.1", Host.Port, SessionKey, TransformReplicationMessages.ProtocolVersion);
         PumpUntil(() => member.Replication.IsSessionReady);
     }
 
@@ -128,6 +130,24 @@ internal sealed class MigrationTestSession : IDisposable
             }
         });
         return registry;
+    }
+
+    private static int?[] ReserveMigrationPorts(bool[] memberCanHost)
+    {
+        int hostCapableCount = memberCanHost.Count(canHost => canHost);
+        int[] reservedPorts = hostCapableCount > 0 ? TestPorts.ReserveUdpPorts(hostCapableCount) : Array.Empty<int>();
+        int?[] migrationPorts = new int?[memberCanHost.Length];
+        int nextReserved = 0;
+        for (int index = 0; index < memberCanHost.Length; index++)
+        {
+            if (memberCanHost[index])
+            {
+                migrationPorts[index] = reservedPorts[nextReserved];
+                nextReserved++;
+            }
+        }
+
+        return migrationPorts;
     }
 
     private NetworkSettings CreateSettings(int? migrationPort)

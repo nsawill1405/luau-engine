@@ -6,8 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class EncryptedReplicationTests
 {
-    private const int FullSessionPort = 38411;
-    private const int LargeSnapshotPort = 38412;
     private const string SessionKey = "encrypted-replication-test";
 
     [Fact]
@@ -22,8 +20,8 @@ public sealed class EncryptedReplicationTests
         var replicationClient = new TransformReplicationClient(client, CreateAvatarRegistry());
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(FullSessionPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", FullSessionPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        client.Connect("127.0.0.1", host.Port, SessionKey, TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.IsSessionReady);
         var hostPeerId = host.PeerIds.Single();
         Entity? clientEntity = null;
@@ -77,8 +75,8 @@ public sealed class EncryptedReplicationTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(LargeSnapshotPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        client.Connect("127.0.0.1", LargeSnapshotPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        client.Connect("127.0.0.1", host.Port, SessionKey, TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,

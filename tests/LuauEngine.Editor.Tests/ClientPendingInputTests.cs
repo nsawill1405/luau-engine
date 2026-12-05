@@ -6,10 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class ClientPendingInputTests
 {
-    private const int PendingAckPort = 38203;
-    private const int FutureAckPort = 38204;
-    private const int PendingCapPort = 38205;
-
     [Fact]
     public void PendingInputsShrinkAfterSnapshotAck()
     {
@@ -20,12 +16,12 @@ public sealed class ClientPendingInputTests
         var replicationClient = new TransformReplicationClient(client);
         replicationHost.BindScene(world);
         host.Start(
-            PendingAckPort,
+            0,
             "pending-input-ack-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            PendingAckPort,
+            host.Port,
             "pending-input-ack-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
@@ -55,12 +51,12 @@ public sealed class ClientPendingInputTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(SceneWorldFactory.CreateWorld(new SceneDocument()));
         host.Start(
-            FutureAckPort,
+            0,
             "future-ack-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            FutureAckPort,
+            host.Port,
             "future-ack-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
@@ -89,12 +85,12 @@ public sealed class ClientPendingInputTests
         using var client = new NetworkClient();
         var replicationClient = new TransformReplicationClient(client);
         host.Start(
-            PendingCapPort,
+            0,
             "pending-input-cap-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            PendingCapPort,
+            host.Port,
             "pending-input-cap-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);

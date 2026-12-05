@@ -6,12 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class NatIntroducerTests
 {
-    private const int IntroducedHostPort = 38421;
-    private const int IntroducedIntroducerPort = 38422;
-    private const int UnknownRoomIntroducerPort = 38423;
-    private const int ExpiredHostPort = 38424;
-    private const int ExpiredIntroducerPort = 38425;
-    private const int PlaintextHostPort = 38426;
     private const string SessionKey = "introducer-test";
     private const string Loopback = "127.0.0.1";
 
@@ -24,14 +18,14 @@ public sealed class NatIntroducerTests
         using var client = new NetworkClient(settings);
         var hostReceived = new List<byte[]>();
         host.MessageReceived += (_, payload) => hostReceived.Add(payload);
-        introducer.Start(IntroducedIntroducerPort);
-        host.Start(IntroducedHostPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        host.RegisterWithIntroducer(Loopback, IntroducedIntroducerPort);
+        introducer.Start(0);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.RegisterWithIntroducer(Loopback, introducer.Port);
         PumpUntil(introducer, host, null, () => introducer.RegisteredRoomCount == 1);
 
         client.ConnectThroughIntroducer(
             Loopback,
-            IntroducedIntroducerPort,
+            introducer.Port,
             SessionKey,
             TransformReplicationMessages.ProtocolVersion);
         Assert.True(client.IsAwaitingIntroduction);
@@ -50,11 +44,11 @@ public sealed class NatIntroducerTests
     {
         using var introducer = new NatIntroducer();
         using var client = new NetworkClient(ShortIntroductionSettings(JoinCode.Generate()));
-        introducer.Start(UnknownRoomIntroducerPort);
+        introducer.Start(0);
 
         client.ConnectThroughIntroducer(
             Loopback,
-            UnknownRoomIntroducerPort,
+            introducer.Port,
             SessionKey,
             TransformReplicationMessages.ProtocolVersion);
         PumpUntil(introducer, null, client, () => client.LastDisconnectReason != null);
@@ -71,16 +65,16 @@ public sealed class NatIntroducerTests
         using var introducer = new NatIntroducer(TimeSpan.FromMilliseconds(200));
         using var host = new NetworkHost(EncryptedSessionTests.EncryptedSettings(joinCode));
         using var client = new NetworkClient(ShortIntroductionSettings(joinCode));
-        introducer.Start(ExpiredIntroducerPort);
-        host.Start(ExpiredHostPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
-        host.RegisterWithIntroducer(Loopback, ExpiredIntroducerPort);
+        introducer.Start(0);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.RegisterWithIntroducer(Loopback, introducer.Port);
         PumpUntil(introducer, host, null, () => introducer.RegisteredRoomCount == 1);
 
         // the host refreshes far less often than this introducer forgets rooms
         PumpUntil(introducer, host, null, () => introducer.RegisteredRoomCount == 0);
         client.ConnectThroughIntroducer(
             Loopback,
-            ExpiredIntroducerPort,
+            introducer.Port,
             SessionKey,
             TransformReplicationMessages.ProtocolVersion);
         PumpUntil(introducer, host, client, () => client.LastDisconnectReason != null);
@@ -95,7 +89,7 @@ public sealed class NatIntroducerTests
     {
         using var host = new NetworkHost();
         using var client = new NetworkClient();
-        host.Start(PlaintextHostPort, SessionKey, TransformReplicationMessages.ProtocolVersion);
+        host.Start(0, SessionKey, TransformReplicationMessages.ProtocolVersion);
 
         Assert.Throws<InvalidOperationException>(() => host.RegisterWithIntroducer(Loopback, 7777));
         Assert.Throws<InvalidOperationException>(() => client.ConnectThroughIntroducer(

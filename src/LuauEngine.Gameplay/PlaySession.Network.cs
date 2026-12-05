@@ -30,6 +30,9 @@ public sealed partial class PlaySession
 
     public int? HostPeerCount => hostTransport?.PeerIds.Count;
 
+    // the port the host socket really bound, which differs from the options when they asked for port 0
+    public int? HostPort => hostTransport is { IsRunning: true } runningHost ? runningHost.Port : null;
+
     private void SetupNetworking(NetworkPlayOptions? network, Action<ScriptLogEntry> scriptLog)
     {
         networkOptions = network;

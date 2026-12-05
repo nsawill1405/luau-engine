@@ -6,11 +6,6 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class ClientPredictionTests
 {
-    private const int DisabledPredictionPort = 38210;
-    private const int ImmediatePredictionPort = 38211;
-    private const int CorrectPredictionPort = 38212;
-    private const int MispredictionPort = 38213;
-
     [Fact]
     public void SendInputWithoutPredictionDoesNotMoveOwnedEntity()
     {
@@ -24,12 +19,12 @@ public sealed class ClientPredictionTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            DisabledPredictionPort,
+            0,
             "disabled-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            DisabledPredictionPort,
+            host.Port,
             "disabled-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -56,12 +51,12 @@ public sealed class ClientPredictionTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            ImmediatePredictionPort,
+            0,
             "immediate-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            ImmediatePredictionPort,
+            host.Port,
             "immediate-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -89,12 +84,12 @@ public sealed class ClientPredictionTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            CorrectPredictionPort,
+            0,
             "correct-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            CorrectPredictionPort,
+            host.Port,
             "correct-prediction-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
@@ -142,12 +137,12 @@ public sealed class ClientPredictionTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
         host.Start(
-            MispredictionPort,
+            0,
             "misprediction-test",
             TransformReplicationMessages.ProtocolVersion);
         client.Connect(
             "127.0.0.1",
-            MispredictionPort,
+            host.Port,
             "misprediction-test",
             TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
