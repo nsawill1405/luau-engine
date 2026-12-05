@@ -4,45 +4,55 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using LuauEngine.Editor.Core.Camera;
 using LuauEngine.Editor.Core.Models;
-using LuauEngine.Rendering;
 using LuauEngine.Scene;
 using Matrix4x4 = System.Numerics.Matrix4x4;
 using NumericsVector3 = System.Numerics.Vector3;
-using Vector4 = System.Numerics.Vector4;
 
 namespace LuauEngine.Editor.Views;
 
-// draws the selection highlight and the move, rotate and scale gizmos over the viewport as
-// plain shapes, and hit-tests them in screen space. axes follow the object's rotation, arrow
-// heads mark move handles, rings mark rotation, square caps mark scale
+// draws selection wireframes and Move / Rotate / Scale gizmos over the viewport,
+// with depth-cued rotation rings, real scale cubes, and hover/active highlights.
+// projection and hit-testing live in ViewportPanel.GizmoHitTest.cs.
 public partial class ViewportPanel
 {
-    private const double GizmoHitDistancePixels = 10.0;
-    private const double GizmoAxisScreenLength = 80.0;
-    private const double GizmoRingScreenRadius = 60.0;
-    private const int GizmoRingSegments = 48;
+    private const double GizmoHitDistancePixels = 12.0;
+    private const double GizmoAxisScreenLength = 84.0;
+    private const double GizmoRingScreenRadius = 64.0;
+    private const double GizmoPlaneOffsetRatio = 0.24;
+    private const double GizmoPlaneSizeRatio = 0.20;
+    private const int GizmoRingSegments = 56;
+    private const int CenterBallHandle = 6;
 
-    private static readonly IBrush AxisXBrush = new SolidColorBrush(Color.Parse("#F85149"));
-    private static readonly IBrush AxisYBrush = new SolidColorBrush(Color.Parse("#56D364"));
-    private static readonly IBrush AxisZBrush = new SolidColorBrush(Color.Parse("#58A6FF"));
-    private static readonly IBrush SelectionBrush = new SolidColorBrush(Color.Parse("#3FA7FF"));
-    private static readonly IBrush AxisXDimBrush = new SolidColorBrush(Color.Parse("#66F85149"));
-    private static readonly IBrush AxisYDimBrush = new SolidColorBrush(Color.Parse("#6656D364"));
-    private static readonly IBrush AxisZDimBrush = new SolidColorBrush(Color.Parse("#6658A6FF"));
+    private static readonly IBrush AxisXBrush = new SolidColorBrush(Color.Parse("#F25C54"));
+    private static readonly IBrush AxisYBrush = new SolidColorBrush(Color.Parse("#2ECC71"));
+    private static readonly IBrush AxisZBrush = new SolidColorBrush(Color.Parse("#38A3FF"));
+    private static readonly IBrush HandleHighlightBrush = new SolidColorBrush(Color.Parse("#FFE066"));
+    private static readonly IBrush HandleOutlineBrush = new SolidColorBrush(Color.Parse("#CC12141A"));
+    private static readonly IBrush SelectionBrush = new SolidColorBrush(Color.Parse("#38A3FF"));
+    private static readonly IBrush AxisXDimBrush = new SolidColorBrush(Color.Parse("#55F25C54"));
+    private static readonly IBrush AxisYDimBrush = new SolidColorBrush(Color.Parse("#552ECC71"));
+    private static readonly IBrush AxisZDimBrush = new SolidColorBrush(Color.Parse("#5538A3FF"));
+    private static readonly IBrush PlaneHighlightBrush = new SolidColorBrush(Color.Parse("#88FFE066"));
+    private static readonly IBrush RotateBackdropBrush = new SolidColorBrush(Color.Parse("#2010131A"));
+    private static readonly IBrush RotateRimBrush = new SolidColorBrush(Color.Parse("#44FFFFFF"));
 
     private readonly Line[] axisLines = new Line[3];
     private readonly Polygon[] axisArrowheads = new Polygon[3];
-    private readonly Ellipse[] axisCaps = new Ellipse[3];
-    private readonly Polyline[] axisRings = new Polyline[3];
-    private readonly Line[] selectionEdges = new Line[12];
+    private readonly Rectangle[] axisScaleCubes = new Rectangle[3];
+    private readonly Polyline[] axisRingsBack = new Polyline[3];
+    private readonly Polyline[] axisRingsFront = new Polyline[3];
     private readonly Polygon[] planeHandles = new Polygon[3];
-    private Ellipse? centerBall;
+    private readonly List<Line> selectionEdgePool = new();
+    private Ellipse? rotateBackdrop;
+    private Line? rotateStartGuide;
+    private Line? rotateCurrentGuide;
+    private Ellipse? centerMoveBall;
+    private Rectangle? centerScaleCube;
     private bool gizmoShapesReady;
 
-    // gizmo handles: 0-2 are the axes, 3-5 are the move planes whose normals are axes 0-2,
-    // 6 is the center ball for camera-plane free moves
+    // 0-2 = X/Y/Z axes, 3-5 = move planes perpendicular to X/Y/Z, 6 = center free-move / uniform-scale
     private int activeGizmoAxis = -1;
-    private const int CenterBallHandle = 6;
+    private int hoveredGizmoAxis = -1;
 
     private static readonly NumericsVector3[] AxisDirections =
     {
@@ -51,7 +61,6 @@ public partial class ViewportPanel
         NumericsVector3.UnitZ,
     };
 
-    // the 12 edges of a unit cube as pairs of corner indices into (±0.5, ±0.5, ±0.5)
     private static readonly (int A, int B)[] CubeEdges =
     {
         (0, 1), (2, 3), (4, 5), (6, 7),
@@ -59,71 +68,108 @@ public partial class ViewportPanel
         (0, 4), (1, 5), (2, 6), (3, 7),
     };
 
+    private int HighlightedHandle => activeGizmoAxis >= 0 ? activeGizmoAxis : hoveredGizmoAxis;
+
     private void InitialiseGizmos()
     {
+        rotateBackdrop = new Ellipse
+        {
+            Fill = RotateBackdropBrush,
+            Stroke = RotateRimBrush,
+            StrokeThickness = 1.0,
+            IsHitTestVisible = false,
+            IsVisible = false,
+        };
+        GizmoOverlay.Children.Add(rotateBackdrop);
+
         for (int axis = 0; axis < 3; axis += 1)
         {
-            axisRings[axis] = new Polyline { StrokeThickness = 2, IsHitTestVisible = false };
-            axisLines[axis] = new Line { StrokeThickness = 3, IsHitTestVisible = false };
-            axisArrowheads[axis] = new Polygon { IsHitTestVisible = false };
-            axisCaps[axis] = new Ellipse { Width = 9, Height = 9, IsHitTestVisible = false };
-            GizmoOverlay.Children.Add(axisRings[axis]);
-            GizmoOverlay.Children.Add(axisLines[axis]);
-            GizmoOverlay.Children.Add(axisArrowheads[axis]);
-            GizmoOverlay.Children.Add(axisCaps[axis]);
+            axisRingsBack[axis] = new Polyline { StrokeThickness = 1.4, Opacity = 0.22, IsHitTestVisible = false };
+            axisRingsFront[axis] = new Polyline
+            {
+                StrokeThickness = 2.8,
+                StrokeLineCap = PenLineCap.Round,
+                IsHitTestVisible = false,
+            };
+            GizmoOverlay.Children.Add(axisRingsBack[axis]);
+            GizmoOverlay.Children.Add(axisRingsFront[axis]);
         }
+
+        rotateStartGuide = new Line
+        {
+            Stroke = RotateRimBrush,
+            StrokeThickness = 1.4,
+            IsHitTestVisible = false,
+            IsVisible = false,
+        };
+        rotateCurrentGuide = new Line
+        {
+            Stroke = HandleHighlightBrush,
+            StrokeThickness = 2.0,
+            IsHitTestVisible = false,
+            IsVisible = false,
+        };
+        GizmoOverlay.Children.Add(rotateStartGuide);
+        GizmoOverlay.Children.Add(rotateCurrentGuide);
 
         for (int plane = 0; plane < 3; plane += 1)
         {
-            planeHandles[plane] = new Polygon { IsHitTestVisible = false, Opacity = 0.75 };
+            planeHandles[plane] = new Polygon { IsHitTestVisible = false };
             GizmoOverlay.Children.Add(planeHandles[plane]);
         }
 
-        centerBall = new Ellipse
+        for (int axis = 0; axis < 3; axis += 1)
+        {
+            axisLines[axis] = new Line
+            {
+                StrokeThickness = 3.0,
+                StrokeLineCap = PenLineCap.Round,
+                IsHitTestVisible = false,
+            };
+            axisArrowheads[axis] = new Polygon
+            {
+                Stroke = HandleOutlineBrush,
+                StrokeThickness = 1.0,
+                IsHitTestVisible = false,
+            };
+            axisScaleCubes[axis] = new Rectangle
+            {
+                Width = 10,
+                Height = 10,
+                RadiusX = 2,
+                RadiusY = 2,
+                Stroke = HandleOutlineBrush,
+                StrokeThickness = 1.2,
+                IsHitTestVisible = false,
+            };
+            GizmoOverlay.Children.Add(axisLines[axis]);
+            GizmoOverlay.Children.Add(axisArrowheads[axis]);
+            GizmoOverlay.Children.Add(axisScaleCubes[axis]);
+        }
+
+        centerMoveBall = new Ellipse
+        {
+            Width = 12,
+            Height = 12,
+            Fill = Brushes.White,
+            Stroke = HandleOutlineBrush,
+            StrokeThickness = 1.6,
+            IsHitTestVisible = false,
+        };
+        centerScaleCube = new Rectangle
         {
             Width = 11,
             Height = 11,
-            Fill = new SolidColorBrush(Color.Parse("#CCFFFFFF")),
+            RadiusX = 2,
+            RadiusY = 2,
+            Fill = Brushes.White,
+            Stroke = HandleOutlineBrush,
+            StrokeThickness = 1.5,
             IsHitTestVisible = false,
         };
-        GizmoOverlay.Children.Add(centerBall);
-
-        for (int edge = 0; edge < selectionEdges.Length; edge += 1)
-        {
-            selectionEdges[edge] = new Line
-            {
-                Stroke = SelectionBrush,
-                StrokeThickness = 1.5,
-                IsHitTestVisible = false,
-                IsVisible = false,
-            };
-            GizmoOverlay.Children.Insert(edge, selectionEdges[edge]);
-        }
-
+        GizmoOverlay.Children.Add(centerMoveBall);
+        GizmoOverlay.Children.Add(centerScaleCube);
         gizmoShapesReady = true;
-    }
-
-    // projects a world point into viewport pixels; null when behind the camera
-    private Point? WorldToScreen(NumericsVector3 world)
-    {
-        if (viewModel is null || Bounds.Width <= 0.0 || Bounds.Height <= 0.0)
-        {
-            return null;
-        }
-
-        float aspectRatio = (float)(Bounds.Width / Bounds.Height);
-        RenderCamera camera = viewModel.EditorCamera.ToRenderCamera(
-            aspectRatio, SceneRenderExtractor.DefaultNearClip, SceneRenderExtractor.DefaultFarClip);
-        Matrix4x4 viewProjection = camera.View * camera.Projection;
-        Vector4 clip = Vector4.Transform(new Vector4(world, 1.0f), viewProjection);
-        if (clip.W <= 0.001f)
-        {
-            return null;
-        }
-
-        double ndcX = clip.X / clip.W;
-        double ndcY = clip.Y / clip.W;
-        return new Point((ndcX + 1.0) * 0.5 * Bounds.Width, (1.0 - ndcY) * 0.5 * Bounds.Height);
     }
 
     private void UpdateGizmos()
@@ -143,24 +189,21 @@ public partial class ViewportPanel
             return;
         }
 
-        foreach (LuauEngine.Editor.Core.Models.SceneNode extra in viewModel!.AdditionalSelection)
+        int edgeCursor = 0;
+        foreach (SceneNode extra in viewModel!.AdditionalSelection)
         {
             SceneObject extraObject = extra.RequireSceneObject();
-            DrawSelectionBox(SceneFraming.WorldMatrix(viewModel.Document, extraObject));
+            edgeCursor = DrawSelectionBox(SceneFraming.WorldMatrix(viewModel.Document, extraObject), edgeCursor);
         }
 
-        SceneObject sceneObject = viewModel!.SelectedNode!.RequireSceneObject();
+        SceneObject sceneObject = viewModel.SelectedNode!.RequireSceneObject();
         Matrix4x4 world = SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
+        edgeCursor = DrawSelectionBox(world, edgeCursor);
+        HideUnusedSelectionEdges(edgeCursor);
+
         NumericsVector3 center = world.Translation;
         Point? centerScreen = WorldToScreen(center);
-        if (centerScreen is null)
-        {
-            HideGizmos();
-            return;
-        }
-
-        DrawSelectionBox(world);
-        if (viewModel.IsSelectTool)
+        if (centerScreen is null || viewModel.IsSelectTool)
         {
             HideToolHandles();
             return;
@@ -168,27 +211,19 @@ public partial class ViewportPanel
 
         if (viewModel.IsRotateTool)
         {
-            DrawRotationRings(center, world);
-            foreach (Polygon plane in planeHandles)
-            {
-                plane.IsVisible = false;
-            }
-
-            if (centerBall is not null)
-            {
-                centerBall.IsVisible = false;
-            }
+            DrawRotationRings(center, centerScreen.Value, world);
         }
         else
         {
+            HideRotationShapes();
             DrawAxisHandles(center, centerScreen.Value, world);
-            DrawPlaneHandles(center, world);
+            DrawPlaneAndCenterHandles(center, centerScreen.Value, world);
         }
     }
 
-    // a blue wireframe box around the selection, like studio's selection highlight
-    private void DrawSelectionBox(Matrix4x4 world)
+    private int DrawSelectionBox(Matrix4x4 world, int startEdgeIndex)
     {
+        EnsureSelectionEdgeCapacity(startEdgeIndex + CubeEdges.Length);
         Span<NumericsVector3> corners = stackalloc NumericsVector3[8];
         for (int corner = 0; corner < 8; corner += 1)
         {
@@ -200,103 +235,142 @@ public partial class ViewportPanel
 
         for (int edge = 0; edge < CubeEdges.Length; edge += 1)
         {
+            Line line = selectionEdgePool[startEdgeIndex + edge];
             Point? start = WorldToScreen(corners[CubeEdges[edge].A]);
             Point? end = WorldToScreen(corners[CubeEdges[edge].B]);
             if (start is null || end is null)
             {
-                selectionEdges[edge].IsVisible = false;
+                line.IsVisible = false;
                 continue;
             }
 
-            selectionEdges[edge].StartPoint = start.Value;
-            selectionEdges[edge].EndPoint = end.Value;
-            selectionEdges[edge].IsVisible = true;
+            line.StartPoint = start.Value;
+            line.EndPoint = end.Value;
+            line.IsVisible = true;
+        }
+
+        return startEdgeIndex + CubeEdges.Length;
+    }
+
+    private void EnsureSelectionEdgeCapacity(int required)
+    {
+        while (selectionEdgePool.Count < required)
+        {
+            Line line = new()
+            {
+                Stroke = SelectionBrush,
+                StrokeThickness = 1.5,
+                IsHitTestVisible = false,
+                IsVisible = false,
+            };
+            GizmoOverlay.Children.Insert(selectionEdgePool.Count, line);
+            selectionEdgePool.Add(line);
+        }
+    }
+
+    private void HideUnusedSelectionEdges(int fromIndex)
+    {
+        for (int index = fromIndex; index < selectionEdgePool.Count; index += 1)
+        {
+            selectionEdgePool[index].IsVisible = false;
         }
     }
 
     private void HideGizmos()
     {
         HideToolHandles();
-        foreach (Line edge in selectionEdges)
-        {
-            edge.IsVisible = false;
-        }
+        HideUnusedSelectionEdges(0);
     }
 
     private void HideToolHandles()
     {
+        HideRotationShapes();
         for (int axis = 0; axis < 3; axis += 1)
         {
             axisLines[axis].IsVisible = false;
-            axisCaps[axis].IsVisible = false;
-            axisRings[axis].IsVisible = false;
+            axisScaleCubes[axis].IsVisible = false;
             axisArrowheads[axis].IsVisible = false;
             planeHandles[axis].IsVisible = false;
         }
 
-        if (centerBall is not null)
+        if (centerMoveBall is not null)
         {
-            centerBall.IsVisible = false;
+            centerMoveBall.IsVisible = false;
         }
-    }
 
-    // the world length that projects to a fixed pixel size at the object's depth
-    private double WorldLengthForPixels(NumericsVector3 center, double pixels)
-    {
-        double distance = Math.Max((center - viewModel!.EditorCamera.Position).Length(), 0.1);
-        double halfFov = EditorCamera.FieldOfViewDegrees * 0.5 * Math.PI / 180.0;
-        double worldPerPixel = 2.0 * distance * Math.Tan(halfFov) / Math.Max(Bounds.Height, 1.0);
-        return worldPerPixel * pixels;
+        if (centerScaleCube is not null)
+        {
+            centerScaleCube.IsVisible = false;
+        }
     }
 
     private void DrawAxisHandles(NumericsVector3 center, Point centerScreen, Matrix4x4 world)
     {
         double axisLength = WorldLengthForPixels(center, GizmoAxisScreenLength);
         bool isScale = viewModel!.IsScaleTool;
+        bool isDragging = dragMode == ViewportDragMode.ToolDrag && activeGizmoAxis >= 0;
+
         for (int axis = 0; axis < 3; axis += 1)
         {
-            axisRings[axis].IsVisible = false;
-            NumericsVector3 direction = NumericsVector3.Normalize(NumericsVector3.TransformNormal(AxisDirections[axis], world));
-            Point? endScreen = WorldToScreen(center + direction * (float)axisLength);
+            NumericsVector3 direction = AxisDirectionInWorld(axis, world);
+            Point? endScreen = WorldToScreen(center + (direction * (float)axisLength));
             if (endScreen is null)
             {
                 axisLines[axis].IsVisible = false;
-                axisCaps[axis].IsVisible = false;
+                axisScaleCubes[axis].IsVisible = false;
                 axisArrowheads[axis].IsVisible = false;
                 continue;
             }
 
-            IBrush brush = BrushForAxis(axis);
+            bool highlighted = HighlightedHandle == axis;
+            IBrush brush = highlighted ? HandleHighlightBrush : BrushForAxis(axis);
+            double opacity = isDragging && !highlighted ? 0.32 : 1.0;
+
+            Vector along = endScreen.Value - centerScreen;
+            double screenLen = Math.Sqrt((along.X * along.X) + (along.Y * along.Y));
+            double tipTrim = isScale ? 5.0 : 12.0;
+            Point shaftEnd = screenLen > tipTrim + 2.0
+                ? endScreen.Value - (along * (tipTrim / screenLen))
+                : endScreen.Value;
+
             axisLines[axis].StartPoint = centerScreen;
-            axisLines[axis].EndPoint = endScreen.Value;
+            axisLines[axis].EndPoint = shaftEnd;
             axisLines[axis].Stroke = brush;
-            axisLines[axis].IsVisible = true;
+            axisLines[axis].StrokeThickness = highlighted ? 4.2 : 3.0;
+            axisLines[axis].Opacity = opacity;
+            axisLines[axis].IsVisible = screenLen >= 8.0;
 
             if (isScale)
             {
                 axisArrowheads[axis].IsVisible = false;
-                axisCaps[axis].Fill = brush;
-                axisCaps[axis].Width = 9;
-                axisCaps[axis].Height = 9;
-                axisCaps[axis].RenderTransform = new RotateTransform(45.0);
-                Canvas.SetLeft(axisCaps[axis], endScreen.Value.X - 4.5);
-                Canvas.SetTop(axisCaps[axis], endScreen.Value.Y - 4.5);
-                axisCaps[axis].IsVisible = true;
+                double size = highlighted ? 12.0 : 10.0;
+                axisScaleCubes[axis].Width = size;
+                axisScaleCubes[axis].Height = size;
+                axisScaleCubes[axis].Fill = brush;
+                axisScaleCubes[axis].Opacity = opacity;
+                Canvas.SetLeft(axisScaleCubes[axis], endScreen.Value.X - (size * 0.5));
+                Canvas.SetTop(axisScaleCubes[axis], endScreen.Value.Y - (size * 0.5));
+                axisScaleCubes[axis].IsVisible = screenLen >= 8.0;
             }
             else
             {
-                axisCaps[axis].IsVisible = false;
-                DrawArrowhead(axis, centerScreen, endScreen.Value, brush);
+                axisScaleCubes[axis].IsVisible = false;
+                DrawArrowhead(axis, centerScreen, endScreen.Value, brush, opacity, highlighted);
             }
         }
     }
 
-    // a small triangle at the line end, rotated to point along the line
-    private void DrawArrowhead(int axis, Point centerScreen, Point endScreen, IBrush brush)
+    private void DrawArrowhead(
+        int axis,
+        Point centerScreen,
+        Point endScreen,
+        IBrush brush,
+        double opacity,
+        bool highlighted)
     {
         Vector along = endScreen - centerScreen;
-        double length = Math.Sqrt(along.X * along.X + along.Y * along.Y);
-        if (length < 12.0)
+        double length = Math.Sqrt((along.X * along.X) + (along.Y * along.Y));
+        if (length < 14.0)
         {
             axisArrowheads[axis].IsVisible = false;
             return;
@@ -304,117 +378,89 @@ public partial class ViewportPanel
 
         Vector unit = new(along.X / length, along.Y / length);
         Vector perpendicular = new(-unit.Y, unit.X);
-        const double arrowLength = 11.0;
-        const double arrowWidth = 4.5;
-        Point tip = endScreen;
-        Point baseCenter = endScreen - unit * arrowLength;
-        axisArrowheads[axis].Points = new Avalonia.Points
+        double arrowLength = highlighted ? 15.0 : 13.0;
+        double arrowWidth = highlighted ? 6.2 : 5.2;
+        Point baseCenter = endScreen - (unit * arrowLength);
+        axisArrowheads[axis].Points = new Points
         {
-            tip,
-            baseCenter + perpendicular * arrowWidth,
-            baseCenter - perpendicular * arrowWidth,
+            endScreen,
+            baseCenter + (perpendicular * arrowWidth),
+            baseCenter - (perpendicular * arrowWidth),
         };
         axisArrowheads[axis].Fill = brush;
+        axisArrowheads[axis].Opacity = opacity;
         axisArrowheads[axis].IsVisible = true;
     }
 
-    // small squares in the planes between axes plus the centre ball, move tool only
-    private void DrawPlaneHandles(NumericsVector3 center, Matrix4x4 world)
+    private void DrawPlaneAndCenterHandles(NumericsVector3 center, Point centerScreen, Matrix4x4 world)
     {
         bool isMove = viewModel!.IsMoveTool;
+        bool isScale = viewModel.IsScaleTool;
+        bool isDragging = dragMode == ViewportDragMode.ToolDrag && activeGizmoAxis >= 0;
         double axisLength = WorldLengthForPixels(center, GizmoAxisScreenLength);
-        double planeOffset = axisLength * 0.38;
-        NumericsVector3[] worldAxes = new NumericsVector3[3];
-        for (int axis = 0; axis < 3; axis += 1)
+        double planeOffset = axisLength * GizmoPlaneOffsetRatio;
+        double planeSize = axisLength * GizmoPlaneSizeRatio;
+        NumericsVector3 camForward = viewModel.EditorCamera.Forward;
+
+        NumericsVector3[] worldAxes =
         {
-            worldAxes[axis] = NumericsVector3.Normalize(NumericsVector3.TransformNormal(AxisDirections[axis], world));
-        }
+            AxisDirectionInWorld(0, world),
+            AxisDirectionInWorld(1, world),
+            AxisDirectionInWorld(2, world),
+        };
 
         for (int normal = 0; normal < 3; normal += 1)
         {
+            if (!isMove || Math.Abs(NumericsVector3.Dot(camForward, worldAxes[normal])) < 0.18f)
+            {
+                planeHandles[normal].IsVisible = false;
+                continue;
+            }
+
             int axisA = (normal + 1) % 3;
             int axisB = (normal + 2) % 3;
-            if (!isMove)
+            NumericsVector3 corner = center + ((worldAxes[axisA] + worldAxes[axisB]) * (float)planeOffset);
+            Point? p0 = WorldToScreen(corner);
+            Point? p1 = WorldToScreen(corner + (worldAxes[axisA] * (float)planeSize));
+            Point? p2 = WorldToScreen(corner + ((worldAxes[axisA] + worldAxes[axisB]) * (float)planeSize));
+            Point? p3 = WorldToScreen(corner + (worldAxes[axisB] * (float)planeSize));
+            if (p0 is null || p1 is null || p2 is null || p3 is null)
             {
                 planeHandles[normal].IsVisible = false;
                 continue;
             }
 
-            NumericsVector3 squareCenter = center + (worldAxes[axisA] + worldAxes[axisB]) * (float)planeOffset;
-            Point? center2d = WorldToScreen(squareCenter);
-            Point? edge1 = WorldToScreen(squareCenter + worldAxes[axisA] * (float)(axisLength * 0.22));
-            Point? edge2 = WorldToScreen(squareCenter + worldAxes[axisB] * (float)(axisLength * 0.22));
-            if (center2d is null || edge1 is null || edge2 is null)
-            {
-                planeHandles[normal].IsVisible = false;
-                continue;
-            }
-
-            Vector along1 = edge1.Value - center2d.Value;
-            Vector along2 = edge2.Value - center2d.Value;
-            planeHandles[normal].Points = new Avalonia.Points
-            {
-                center2d.Value,
-                center2d.Value + along1,
-                center2d.Value + along1 + along2,
-                center2d.Value + along2,
-            };
-            planeHandles[normal].Fill = DimBrushForAxis(normal);
-            planeHandles[normal].Stroke = BrushForAxis(normal);
-            planeHandles[normal].StrokeThickness = 1;
+            bool highlighted = HighlightedHandle == 3 + normal;
+            planeHandles[normal].Points = new Points { p0.Value, p1.Value, p2.Value, p3.Value };
+            planeHandles[normal].Fill = highlighted ? PlaneHighlightBrush : DimBrushForAxis(normal);
+            planeHandles[normal].Stroke = highlighted ? HandleHighlightBrush : BrushForAxis(normal);
+            planeHandles[normal].StrokeThickness = highlighted ? 1.8 : 1.1;
+            planeHandles[normal].Opacity = isDragging && !highlighted ? 0.25 : 0.9;
             planeHandles[normal].IsVisible = true;
         }
 
-        Point? ballCenter = WorldToScreen(center);
-        if (isMove && ballCenter is not null && centerBall is not null)
+        bool centerHighlighted = HighlightedHandle == CenterBallHandle;
+        if (centerMoveBall is not null)
         {
-            Canvas.SetLeft(centerBall, ballCenter.Value.X - 5.5);
-            Canvas.SetTop(centerBall, ballCenter.Value.Y - 5.5);
-            centerBall.IsVisible = true;
+            double size = centerHighlighted ? 14.0 : 12.0;
+            centerMoveBall.Width = size;
+            centerMoveBall.Height = size;
+            centerMoveBall.Fill = centerHighlighted ? HandleHighlightBrush : Brushes.White;
+            Canvas.SetLeft(centerMoveBall, centerScreen.X - (size * 0.5));
+            Canvas.SetTop(centerMoveBall, centerScreen.Y - (size * 0.5));
+            centerMoveBall.IsVisible = isMove;
         }
-        else if (centerBall is not null)
+
+        if (centerScaleCube is not null)
         {
-            centerBall.IsVisible = false;
+            double size = centerHighlighted ? 13.0 : 11.0;
+            centerScaleCube.Width = size;
+            centerScaleCube.Height = size;
+            centerScaleCube.Fill = centerHighlighted ? HandleHighlightBrush : Brushes.White;
+            Canvas.SetLeft(centerScaleCube, centerScreen.X - (size * 0.5));
+            Canvas.SetTop(centerScaleCube, centerScreen.Y - (size * 0.5));
+            centerScaleCube.IsVisible = isScale;
         }
-    }
-
-    private void DrawRotationRings(NumericsVector3 center, Matrix4x4 world)
-    {
-        double radius = WorldLengthForPixels(center, GizmoRingScreenRadius);
-        for (int axis = 0; axis < 3; axis += 1)
-        {
-            axisLines[axis].IsVisible = false;
-            axisCaps[axis].IsVisible = false;
-            axisArrowheads[axis].IsVisible = false;
-            (NumericsVector3 u, NumericsVector3 v) = RingBasis(axis, world);
-            var points = new Avalonia.Points();
-            bool anyVisible = false;
-            for (int segment = 0; segment <= GizmoRingSegments; segment += 1)
-            {
-                double angle = segment * 2.0 * Math.PI / GizmoRingSegments;
-                NumericsVector3 offset = (u * (float)Math.Cos(angle) + v * (float)Math.Sin(angle)) * (float)radius;
-                Point? screen = WorldToScreen(center + offset);
-                if (screen is null)
-                {
-                    continue;
-                }
-
-                points.Add(screen.Value);
-                anyVisible = true;
-            }
-
-            axisRings[axis].Points = points;
-            axisRings[axis].Stroke = BrushForAxis(axis);
-            axisRings[axis].IsVisible = anyVisible && points.Count > 8;
-        }
-    }
-
-    // the two axes perpendicular to the ring's own axis, rotated with the object
-    private static (NumericsVector3 U, NumericsVector3 V) RingBasis(int axis, Matrix4x4 world)
-    {
-        NumericsVector3 u = NumericsVector3.TransformNormal(AxisDirections[(axis + 1) % 3], world);
-        NumericsVector3 v = NumericsVector3.TransformNormal(AxisDirections[(axis + 2) % 3], world);
-        return (NumericsVector3.Normalize(u), NumericsVector3.Normalize(v));
     }
 
     private static IBrush DimBrushForAxis(int axis)
@@ -435,150 +481,5 @@ public partial class ViewportPanel
             1 => AxisYBrush,
             _ => AxisZBrush,
         };
-    }
-
-    // which gizmo handle is under the cursor, or -1; checked before any object picking
-    private int HitTestGizmo(Point point)
-    {
-        if (viewModel is null || viewModel.IsSelectTool
-            || viewModel.SelectedNode is null || viewModel.SelectedNode.IsSceneRoot)
-        {
-            return -1;
-        }
-
-        SceneObject sceneObject = viewModel.SelectedNode.RequireSceneObject();
-        Matrix4x4 world = SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
-        NumericsVector3 center = world.Translation;
-        Point? centerScreen = WorldToScreen(center);
-        if (centerScreen is null)
-        {
-            return -1;
-        }
-
-        if (viewModel.IsRotateTool)
-        {
-            return HitTestRings(point, center, world);
-        }
-
-        if (viewModel.IsMoveTool)
-        {
-            // the centre ball and plane squares win over the axis lines
-            Vector ballDelta = point - centerScreen.Value;
-            if (Math.Sqrt(ballDelta.X * ballDelta.X + ballDelta.Y * ballDelta.Y) <= 8.0)
-            {
-                return CenterBallHandle;
-            }
-
-            double axisLength = WorldLengthForPixels(center, GizmoAxisScreenLength);
-            double planeOffset = axisLength * 0.38;
-            for (int normal = 0; normal < 3; normal += 1)
-            {
-                NumericsVector3 directionA = NumericsVector3.Normalize(NumericsVector3.TransformNormal(AxisDirections[(normal + 1) % 3], world));
-                NumericsVector3 directionB = NumericsVector3.Normalize(NumericsVector3.TransformNormal(AxisDirections[(normal + 2) % 3], world));
-                NumericsVector3 squareCenter = center + (directionA + directionB) * (float)planeOffset;
-                Point? square2d = WorldToScreen(squareCenter);
-                if (square2d is null)
-                {
-                    continue;
-                }
-
-                // the squares are bigger now, so the hit disc is wider than the axis lines'
-                Vector squareDelta = point - square2d.Value;
-                if (Math.Sqrt(squareDelta.X * squareDelta.X + squareDelta.Y * squareDelta.Y) <= 17.0)
-                {
-                    return 3 + normal;
-                }
-            }
-        }
-
-        return HitTestAxisLines(point, center, centerScreen.Value, world);
-    }
-
-    private int HitTestAxisLines(Point point, NumericsVector3 center, Point centerScreen, Matrix4x4 world)
-    {
-        double axisLength = WorldLengthForPixels(center, GizmoAxisScreenLength);
-        for (int axis = 0; axis < 3; axis += 1)
-        {
-            NumericsVector3 direction = NumericsVector3.Normalize(NumericsVector3.TransformNormal(AxisDirections[axis], world));
-            Point? endScreen = WorldToScreen(center + direction * (float)axisLength);
-            if (endScreen is null)
-            {
-                continue;
-            }
-
-            if (DistanceToSegment(point, centerScreen, endScreen.Value) <= GizmoHitDistancePixels)
-            {
-                return axis;
-            }
-        }
-
-        return -1;
-    }
-
-    private int HitTestRings(Point point, NumericsVector3 center, Matrix4x4 world)
-    {
-        double radius = WorldLengthForPixels(center, GizmoRingScreenRadius);
-        for (int axis = 0; axis < 3; axis += 1)
-        {
-            (NumericsVector3 u, NumericsVector3 v) = RingBasis(axis, world);
-            double bestDistance = double.MaxValue;
-            for (int segment = 0; segment < GizmoRingSegments; segment += 1)
-            {
-                double angle = segment * 2.0 * Math.PI / GizmoRingSegments;
-                NumericsVector3 offset = (u * (float)Math.Cos(angle) + v * (float)Math.Sin(angle)) * (float)radius;
-                Point? screen = WorldToScreen(center + offset);
-                if (screen is null)
-                {
-                    continue;
-                }
-
-                Vector ringDelta = screen.Value - point;
-                bestDistance = Math.Min(bestDistance, Math.Sqrt(ringDelta.X * ringDelta.X + ringDelta.Y * ringDelta.Y));
-            }
-
-            if (bestDistance <= GizmoHitDistancePixels)
-            {
-                return axis;
-            }
-        }
-
-        return -1;
-    }
-
-    private static double DistanceToSegment(Point point, Point start, Point end)
-    {
-        Vector segment = end - start;
-        double lengthSquared = segment.X * segment.X + segment.Y * segment.Y;
-        if (lengthSquared < 1e-9)
-        {
-            Vector zero = point - start;
-            return Math.Sqrt(zero.X * zero.X + zero.Y * zero.Y);
-        }
-
-        double t = ((point.X - start.X) * segment.X + (point.Y - start.Y) * segment.Y) / lengthSquared;
-        t = Math.Clamp(t, 0.0, 1.0);
-        Point closest = start + segment * t;
-        Vector delta = point - closest;
-        return Math.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
-    }
-
-    // the parameter along an axis line closest to a picking ray, so axis drags feel 1:1
-    // in 3d no matter which way the camera faces; standard closest-point-between-lines maths
-    private static double ClosestParameterOnAxis(Ray3 ray, NumericsVector3 axisOrigin, NumericsVector3 axisDirection)
-    {
-        NumericsVector3 rayOrigin = ray.Origin;
-        NumericsVector3 rayDirection = ray.Direction;
-        NumericsVector3 offset = rayOrigin - axisOrigin;
-        float axisDotRay = NumericsVector3.Dot(axisDirection, rayDirection);
-        float axisDotOffset = NumericsVector3.Dot(axisDirection, offset);
-        float rayDotOffset = NumericsVector3.Dot(rayDirection, offset);
-        float denominator = 1.0f - axisDotRay * axisDotRay;
-        if (Math.Abs(denominator) < 1e-6f)
-        {
-            // ray parallel to the axis: fall back to projecting the ray origin
-            return axisDotOffset;
-        }
-
-        return (axisDotOffset - axisDotRay * rayDotOffset) / denominator;
     }
 }
