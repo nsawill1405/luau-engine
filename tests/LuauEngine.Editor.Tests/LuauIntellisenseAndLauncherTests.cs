@@ -79,16 +79,28 @@ public sealed class LuauIntellisenseAndLauncherTests
     public void OpeningSceneInProjectAutoConfiguresLuauIntelliSenseWorkspace()
     {
         using TempAssetProject project = new();
+        SceneDocument scene = new();
+        scene.CreateObject("HeroPlayer").AddComponent(new TransformComponent());
         string scenePath = Path.Combine(project.RootPath, "assets", "scenes", "main.scene");
-        project.WriteAsset("scenes/main.scene", SceneSerializer.Serialize(new SceneDocument()));
+        project.WriteAsset("scenes/main.scene", SceneSerializer.Serialize(scene));
 
         MainWindowViewModel viewModel = new(
             new FakeSceneFileDialog(),
             externalEditorLauncher: new FakeExternalEditorLauncher());
         viewModel.OpenScenePath(scenePath);
 
-        Assert.True(File.Exists(Path.Combine(project.RootPath, ".luau-engine", "luau-engine.d.luau")));
+        string dtsPath = Path.Combine(project.RootPath, ".luau-engine", "luau-engine.d.luau");
+        string snippetsPath = Path.Combine(project.RootPath, ".vscode", "luau-engine.code-snippets");
+        Assert.True(File.Exists(dtsPath));
         Assert.True(File.Exists(Path.Combine(project.RootPath, ".vscode", "settings.json")));
+        Assert.True(File.Exists(snippetsPath));
+
+        string dts = File.ReadAllText(dtsPath);
+        Assert.Contains("\"HeroPlayer\"", dts);
+        Assert.Contains("\"Space\"", dts);
+        Assert.Contains("\"jump\"", dts);
+        Assert.Contains("\"move\"", dts);
+        Assert.Contains("le-script", File.ReadAllText(snippetsPath));
     }
 
     [Fact]

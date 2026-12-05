@@ -119,7 +119,7 @@ public partial class MainWindowViewModel
         {
             if (assetProjectRoot is not null)
             {
-                LuauWorkspaceConfigurator.EnsureWorkspaceConfigured(assetProjectRoot);
+                LuauWorkspaceConfigurator.EnsureWorkspaceConfigured(assetProjectRoot, Document, assetDatabase);
             }
 
             ExternalEditorLaunchResult codeResult = externalEditorLauncher.OpenCodeFile(
