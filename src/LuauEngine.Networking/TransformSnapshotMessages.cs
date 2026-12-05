@@ -2,16 +2,20 @@ namespace LuauEngine.Networking;
 
 public static class TransformSnapshotMessages
 {
-    private const int SnapshotHeaderBytes = 10;
+    private const int SnapshotHeaderBytes = 14;
     private const int SnapshotEntryBytes = 40;
 
-    public static byte[] WriteSnapshot(uint tick, IReadOnlyCollection<TransformSnapshotEntry> entries)
+    public static byte[] WriteSnapshot(
+        uint tick,
+        uint lastProcessedInputSequence,
+        IReadOnlyCollection<TransformSnapshotEntry> entries)
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         writer.Write(TransformReplicationMessages.SnapshotType);
         writer.Write(TransformReplicationMessages.ProtocolVersion);
         writer.Write(tick);
+        writer.Write(lastProcessedInputSequence);
         writer.Write(entries.Count);
         foreach (var entry in entries)
         {
@@ -24,11 +28,12 @@ public static class TransformSnapshotMessages
         return stream.ToArray();
     }
 
-    public static (uint Tick, IReadOnlyList<TransformSnapshotEntry> Entries) ReadSnapshot(byte[] payload)
+    public static TransformSnapshot ReadSnapshot(byte[] payload)
     {
         return ReplicationWire.ReadMessage(payload, TransformReplicationMessages.SnapshotType, reader =>
         {
             var tick = reader.ReadUInt32();
+            var lastProcessedInputSequence = reader.ReadUInt32();
             var count = ReplicationWire.ReadCount(reader);
             var entries = new List<TransformSnapshotEntry>();
             for (var index = 0; index < count; index++)
@@ -40,12 +45,13 @@ public static class TransformSnapshotMessages
                     ReplicationWire.ReadVector(reader)));
             }
 
-            return (tick, (IReadOnlyList<TransformSnapshotEntry>)entries);
+            return new TransformSnapshot(tick, lastProcessedInputSequence, entries);
         });
     }
 
     public static IReadOnlyList<byte[]> WriteSnapshotPackets(
         uint tick,
+        uint lastProcessedInputSequence,
         IReadOnlyList<TransformSnapshotEntry> entries,
         int maxPayloadBytes)
     {
@@ -59,7 +65,7 @@ public static class TransformSnapshotMessages
 
         if (entries.Count == 0)
         {
-            return new[] { WriteSnapshot(tick, entries) };
+            return new[] { WriteSnapshot(tick, lastProcessedInputSequence, entries) };
         }
 
         var packets = new List<byte[]>();
@@ -69,7 +75,7 @@ public static class TransformSnapshotMessages
         {
             if (packetEntries.Count > 0 && packetBytes + SnapshotEntryBytes > maxPayloadBytes)
             {
-                packets.Add(WriteSnapshot(tick, packetEntries));
+                packets.Add(WriteSnapshot(tick, lastProcessedInputSequence, packetEntries));
                 packetEntries.Clear();
                 packetBytes = SnapshotHeaderBytes;
             }
@@ -78,7 +84,7 @@ public static class TransformSnapshotMessages
             packetBytes += SnapshotEntryBytes;
         }
 
-        packets.Add(WriteSnapshot(tick, packetEntries));
+        packets.Add(WriteSnapshot(tick, lastProcessedInputSequence, packetEntries));
         return packets;
     }
 }

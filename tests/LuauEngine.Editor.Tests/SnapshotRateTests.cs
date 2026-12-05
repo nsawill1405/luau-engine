@@ -35,5 +35,6 @@ public sealed class SnapshotRateTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SnapshotSettings(0, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SnapshotSettings(1, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SnapshotSettings(1, 1, 0));
     }
 }

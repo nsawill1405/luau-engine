@@ -15,15 +15,17 @@ public sealed class SnapshotPacketTests
             entries.Add(CreateEntry(networkId));
         }
 
-        var packets = TransformSnapshotMessages.WriteSnapshotPackets(42, entries, 90);
+        var packets = TransformSnapshotMessages.WriteSnapshotPackets(42, 7, entries, 130);
 
         Assert.Equal(3, packets.Count);
-        Assert.All(packets, packet => Assert.True(packet.Length <= 90));
+        Assert.All(packets, packet => Assert.True(packet.Length <= 130));
         var roundTrippedEntries = new List<TransformSnapshotEntry>();
         foreach (var packet in packets)
         {
-            var (tick, packetEntries) = TransformSnapshotMessages.ReadSnapshot(packet);
-            Assert.Equal((uint)42, tick);
+            var snapshot = TransformSnapshotMessages.ReadSnapshot(packet);
+            Assert.Equal((uint)42, snapshot.Tick);
+            Assert.Equal((uint)7, snapshot.LastProcessedInputSequence);
+            var packetEntries = snapshot.Entries;
             roundTrippedEntries.AddRange(packetEntries);
         }
 
@@ -35,13 +37,15 @@ public sealed class SnapshotPacketTests
     {
         var packets = TransformSnapshotMessages.WriteSnapshotPackets(
             42,
+            3,
             new List<TransformSnapshotEntry>(),
-            50);
+            54);
 
         var packet = Assert.Single(packets);
-        var (tick, entries) = TransformSnapshotMessages.ReadSnapshot(packet);
-        Assert.Equal((uint)42, tick);
-        Assert.Empty(entries);
+        var snapshot = TransformSnapshotMessages.ReadSnapshot(packet);
+        Assert.Equal((uint)42, snapshot.Tick);
+        Assert.Equal((uint)3, snapshot.LastProcessedInputSequence);
+        Assert.Empty(snapshot.Entries);
     }
 
     [Fact]
@@ -50,7 +54,34 @@ public sealed class SnapshotPacketTests
         var entries = new List<TransformSnapshotEntry> { CreateEntry(1) };
 
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => TransformSnapshotMessages.WriteSnapshotPackets(42, entries, 49));
+            () => TransformSnapshotMessages.WriteSnapshotPackets(42, 0, entries, 53));
+    }
+
+
+    [Fact]
+    public void SnapshotReaderRejectsProtocolVersionThreePayload()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(TransformReplicationMessages.SnapshotType);
+        writer.Write((byte)3);
+        writer.Write((uint)42);
+        writer.Write((uint)0);
+        writer.Write(0);
+
+        Assert.Throws<NetworkReplicationException>(
+            () => TransformSnapshotMessages.ReadSnapshot(stream.ToArray()));
+    }
+
+    [Fact]
+    public void SnapshotPacketSplittingUsesFourteenByteHeader()
+    {
+        var entries = new List<TransformSnapshotEntry> { CreateEntry(1) };
+
+        var packets = TransformSnapshotMessages.WriteSnapshotPackets(42, 0, entries, 54);
+
+        var packet = Assert.Single(packets);
+        Assert.Equal(54, packet.Length);
     }
 
     private static TransformSnapshotEntry CreateEntry(uint networkId)
