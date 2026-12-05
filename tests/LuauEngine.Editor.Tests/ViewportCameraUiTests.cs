@@ -207,6 +207,92 @@ public sealed class ViewportCameraUiTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void MultiFrameMoveAxisDragMovesMonotonicallyAndReturnsToStart()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        MainWindow window = HeadlessEditorWindow.Show(viewModel, WindowWidth, WindowHeight);
+        ViewportPanel viewport = FindViewport(window);
+        viewModel.SelectedNode = viewModel.RootNodes[0].Children[PlayerIndex];
+        viewModel.SetToolCommand.Execute("Move");
+        Dispatcher.UIThread.RunJobs();
+
+        double startX = viewModel.SelectedNode.Transform.PositionX;
+        Point handleLocal = viewport.GetGizmoAxisScreenEnd(0)!.Value;
+        Point startWin = viewport.TranslatePoint(handleLocal, window)!.Value;
+
+        window.MouseDown(startWin, MouseButton.Left, RawInputModifiers.None);
+        window.MouseMove(new Point(startWin.X + 25.0, startWin.Y), RawInputModifiers.LeftMouseButton);
+        double step1X = viewModel.SelectedNode.Transform.PositionX;
+        window.MouseMove(new Point(startWin.X + 55.0, startWin.Y), RawInputModifiers.LeftMouseButton);
+        double step2X = viewModel.SelectedNode.Transform.PositionX;
+        window.MouseMove(startWin, RawInputModifiers.LeftMouseButton);
+        double returnedX = viewModel.SelectedNode.Transform.PositionX;
+        window.MouseUp(startWin, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(step1X > startX + 0.1, "First step should move along +X.");
+        Assert.True(step2X > step1X + 0.1, "Second step must keep advancing along +X without oscillating back.");
+        Assert.Equal(startX, returnedX, 3);
+        HeadlessEditorWindow.CloseDiscardingChanges(window);
+    }
+
+    [AvaloniaFact]
+    public void MultiFrameRotateRingDragTurnsSmoothlyWithoutOscillating()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        MainWindow window = HeadlessEditorWindow.Show(viewModel, WindowWidth, WindowHeight);
+        ViewportPanel viewport = FindViewport(window);
+        viewModel.SelectedNode = viewModel.RootNodes[0].Children[PlayerIndex];
+        viewModel.SetToolCommand.Execute("Rotate");
+        Dispatcher.UIThread.RunJobs();
+
+        // drag around the Z ring (axis 2) across three successive angles on the front side
+        Point p0 = viewport.TranslatePoint(viewport.GetGizmoRingScreenPoint(2, 0.2)!.Value, window)!.Value;
+        Point p1 = viewport.TranslatePoint(viewport.GetGizmoRingScreenPoint(2, 0.6)!.Value, window)!.Value;
+        Point p2 = viewport.TranslatePoint(viewport.GetGizmoRingScreenPoint(2, 1.0)!.Value, window)!.Value;
+
+        window.MouseDown(p0, MouseButton.Left, RawInputModifiers.None);
+        window.MouseMove(p1, RawInputModifiers.LeftMouseButton);
+        double rot1 = viewModel.SelectedNode.Transform.RotationZ;
+        window.MouseMove(p2, RawInputModifiers.LeftMouseButton);
+        double rot2 = viewModel.SelectedNode.Transform.RotationZ;
+        window.MouseUp(p2, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(Math.Abs(rot1) > 10.0, "First rotation step should turn noticeably.");
+        Assert.True(Math.Abs(rot2) > Math.Abs(rot1) + 10.0, "Second step must keep turning in the same direction.");
+        Assert.Equal(Math.Sign(rot1), Math.Sign(rot2));
+        HeadlessEditorWindow.CloseDiscardingChanges(window);
+    }
+
+    [AvaloniaFact]
+    public void MultiFrameScaleAxisDragScalesPredictablyAndReturnsToStart()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        MainWindow window = HeadlessEditorWindow.Show(viewModel, WindowWidth, WindowHeight);
+        ViewportPanel viewport = FindViewport(window);
+        viewModel.SelectedNode = viewModel.RootNodes[0].Children[PlayerIndex];
+        viewModel.SetToolCommand.Execute("Scale");
+        Dispatcher.UIThread.RunJobs();
+
+        double startScaleX = viewModel.SelectedNode.Transform.ScaleX;
+        Point handleLocal = viewport.GetGizmoAxisScreenEnd(0)!.Value;
+        Point startWin = viewport.TranslatePoint(handleLocal, window)!.Value;
+
+        window.MouseDown(startWin, MouseButton.Left, RawInputModifiers.None);
+        window.MouseMove(new Point(startWin.X + 40.0, startWin.Y), RawInputModifiers.LeftMouseButton);
+        double grown = viewModel.SelectedNode.Transform.ScaleX;
+        window.MouseMove(startWin, RawInputModifiers.LeftMouseButton);
+        double returned = viewModel.SelectedNode.Transform.ScaleX;
+        window.MouseUp(startWin, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(grown > startScaleX + 0.2, "Dragging +X scale handle should grow ScaleX.");
+        Assert.Equal(startScaleX, returned, 3);
+        HeadlessEditorWindow.CloseDiscardingChanges(window);
+    }
+
     private static void ClickGizmo(MainWindow window, Canvas gizmo, Point localPoint)
     {
         Point? windowPoint = gizmo.TranslatePoint(localPoint, window);
