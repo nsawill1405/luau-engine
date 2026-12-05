@@ -5,10 +5,16 @@ local PICKUP_CLIP = "ed8e1c2f-c90a-45f8-b5df-4269bb417f0e"
 local coin = {}
 
 --Functions
--- every coin counts itself in, so the total follows the scene instead of a hard-coded number
+-- every coin counts itself in, so the total follows the scene instead of a hard-coded number.
+-- the flag survives host migration, so a restarted authority script never counts twice
 function coin:start()
-	local total: number = state.get("coins_total") or 0
-	state.set("coins_total", total + 1)
+	local key: string = "counted_" .. self.name
+	if not state.get(key) then
+		state.set(key, true)
+		local total: number = state.get("coins_total") or 0
+		state.set("coins_total", total + 1)
+	end
+
 	self.collected = false
 end
 

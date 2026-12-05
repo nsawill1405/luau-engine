@@ -20,6 +20,10 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     private int hostPort = NetworkPlayOptions.DefaultPort;
 
+    // the port this editor listens on when a migration makes it the host; null or zero opts out
+    [ObservableProperty]
+    private int? joinMigrationPort = NetworkPlayOptions.DefaultPort + 1;
+
     public string HostButtonText => IsPlaying && NetworkMode == Models.NetworkSessionMode.Host ? "Stop" : "Host";
 
     [ObservableProperty]
@@ -116,8 +120,9 @@ public partial class MainWindowViewModel
         }
 
         NetworkPlayerTemplate? template = NetworkPlayerTemplate.Extract(Document);
+        int? migrationPort = JoinMigrationPort is > 0 ? JoinMigrationPort.Value : null;
         NetworkPlayOptions options = NetworkPlayOptions.Client(
-            request.Address.Trim(), request.Port, joinCode, template);
+            request.Address.Trim(), request.Port, joinCode, template, migrationPort);
         TryStartPlay(options);
         if (!IsPlaying)
         {
@@ -133,6 +138,16 @@ public partial class MainWindowViewModel
         if (playSession is null)
         {
             return;
+        }
+
+        // host migration: the session switched modes in place, so the chip and console follow it
+        if (playSession.NetworkMode == LuauEngine.Gameplay.NetworkPlayMode.Host &&
+            NetworkMode != Models.NetworkSessionMode.Host)
+        {
+            NetworkMode = Models.NetworkSessionMode.Host;
+            NetworkPingMs = null;
+            NetworkPlayerCount = (playSession.HostPeerCount ?? 0) + 1;
+            LogInfo("The host left; this session became host. The join code is unchanged.");
         }
 
         if (NetworkMode == Models.NetworkSessionMode.Client)

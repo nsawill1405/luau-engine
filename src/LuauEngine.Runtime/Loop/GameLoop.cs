@@ -104,6 +104,44 @@ public sealed class GameLoop
         return steps;
     }
 
+    // system swaps are only valid between ticks: removal runs the system's Stop right away and
+    // insertion runs its Start, so every system in the loop still sees Start then Stop exactly once
+    public void RemoveSystem(IGameSystem system)
+    {
+        ArgumentNullException.ThrowIfNull(system);
+        ThrowIfNotRunning(nameof(RemoveSystem));
+        if (!_systems.Remove(system))
+        {
+            throw new ArgumentException("The system is not registered in this loop.", nameof(system));
+        }
+
+        _disabledSystems.Remove(system);
+        Run(system, enabledSystem => enabledSystem.Stop(Context));
+    }
+
+    public void InsertSystem(int index, IGameSystem system)
+    {
+        ArgumentNullException.ThrowIfNull(system);
+        ThrowIfNotRunning(nameof(InsertSystem));
+        if (_systems.Contains(system))
+        {
+            throw new ArgumentException("The system is already registered in this loop.", nameof(system));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _systems.Count);
+        _systems.Insert(index, system);
+        Run(system, enabledSystem => enabledSystem.Start(Context));
+    }
+
+    private void ThrowIfNotRunning(string operation)
+    {
+        if (_state != GameLoopState.Running)
+        {
+            throw new InvalidOperationException(operation + " needs a running game loop.");
+        }
+    }
+
     public void Stop()
     {
         if (_state != GameLoopState.Running)

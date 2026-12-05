@@ -71,6 +71,23 @@ public sealed class NetworkHostInputSystem : IGameSystem
             return;
         }
 
+        // after a host migration the reconnecting owner's entity is already in the world with its
+        // ownership restored, so adopt it instead of spawning a second copy
+        if (world is not null)
+        {
+            foreach ((Entity candidate, NetworkIdentityComponent identity) in world.Query<NetworkIdentityComponent>())
+            {
+                if (identity.OwnerPeerId == peerId && world.TryGetComponent(candidate, out NetworkSpawnComponent? _))
+                {
+                    int existingSlot = peerSlots.Count == 0 ? 0 : peerSlots.Values.Max() + 1;
+                    peerSlots[peerId] = existingSlot;
+                    playerEntities[peerId] = candidate;
+                    log?.Invoke("peer " + peerId + " reconnected; player adopted");
+                    return;
+                }
+            }
+        }
+
         // the lowest free slot keeps players two metres apart even after earlier peers leave
         int slot = 0;
         while (peerSlots.Values.Contains(slot))
@@ -138,6 +155,7 @@ public sealed class NetworkHostReplicationSystem : IGameSystem
     public void FixedUpdate(GameContext context, double fixedDeltaSeconds)
     {
         tick++;
+        replication.ExpireMigrationReservations();
         replication.SendSnapshotIfDue(context.World, tick);
         FlushStateDiff();
     }

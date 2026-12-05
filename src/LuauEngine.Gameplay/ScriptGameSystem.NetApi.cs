@@ -45,15 +45,22 @@ public sealed partial class ScriptGameSystem
 
         runtime.Register("net", "local_entity", call =>
         {
+            GameContext current = RequireContext();
             int? localPeerId = networkHooks?.LocalPeerId?.Invoke();
-            if (localPeerId is null)
+            if (localPeerId is not null)
             {
-                return call.ReturnNil();
+                Entity? owned = FindEntityOwnedBy(current.World, localPeerId.Value);
+                return owned is null ? call.ReturnNil() : call.Return((double)owned.Value.Id);
             }
 
-            GameContext current = RequireContext();
-            Entity? owned = FindEntityOwnedBy(current.World, localPeerId.Value);
-            return owned is null ? call.ReturnNil() : call.Return((double)owned.Value.Id);
+            // a migrated host has no peer id, but its pre-migration entity is still its own
+            if (networkHooks?.DrivenNetworkIds is not null)
+            {
+                Entity? driven = FindEntityWithNetworkId(current.World, networkHooks.DrivenNetworkIds);
+                return driven is null ? call.ReturnNil() : call.Return((double)driven.Value.Id);
+            }
+
+            return call.ReturnNil();
         });
 
         runtime.Register("net", "axis", call =>
@@ -68,6 +75,11 @@ public sealed partial class ScriptGameSystem
             if (TryReadRemoteAxis(current, entity, axisName, out NumericsVector3 remoteValue))
             {
                 return call.Return(remoteValue);
+            }
+
+            if (!ReadsLocalInput(current, entity))
+            {
+                return call.Return(NumericsVector3.Zero);
             }
 
             try
@@ -95,6 +107,11 @@ public sealed partial class ScriptGameSystem
                 return call.Return(remoteDown);
             }
 
+            if (!ReadsLocalInput(current, entity))
+            {
+                return call.Return(false);
+            }
+
             try
             {
                 return call.Return(current.InputMap.ActionDown(current.Input, actionName));
@@ -117,6 +134,11 @@ public sealed partial class ScriptGameSystem
             if (TryReadRemoteButton(current, entity, actionName, pressedOnly: true, out bool remotePressed))
             {
                 return call.Return(remotePressed);
+            }
+
+            if (!ReadsLocalInput(current, entity))
+            {
+                return call.Return(false);
             }
 
             try
@@ -210,6 +232,32 @@ public sealed partial class ScriptGameSystem
         result = remoteInput.TryGetLatest(peerId, out ClientInputCommand command) &&
             (command.Buttons & button.Value) != 0;
         return true;
+    }
+
+    // unowned entities read local input everywhere except on a migrated host, where only the
+    // entities this machine owned before the migration may answer with the local keyboard
+    private bool ReadsLocalInput(GameContext context, Entity entity)
+    {
+        if (networkHooks?.DrivenNetworkIds is not { } drivenIds)
+        {
+            return true;
+        }
+
+        return context.World.TryGetComponent(entity, out NetworkIdentityComponent? identity) &&
+            drivenIds.Contains(identity.NetworkId.Value);
+    }
+
+    private static Entity? FindEntityWithNetworkId(EcsWorld world, IReadOnlyCollection<uint> networkIds)
+    {
+        foreach ((Entity entity, NetworkIdentityComponent identity) in world.Query<NetworkIdentityComponent>())
+        {
+            if (networkIds.Contains(identity.NetworkId.Value))
+            {
+                return entity;
+            }
+        }
+
+        return null;
     }
 
     private static Entity? FindEntityOwnedBy(EcsWorld world, int peerId)

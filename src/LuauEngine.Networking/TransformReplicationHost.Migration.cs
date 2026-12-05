@@ -75,7 +75,7 @@ public sealed partial class TransformReplicationHost
     }
 
     // members that never came back lose their reservation so the normal assignment rules take over
-    internal void ExpireMigrationReservations()
+    public void ExpireMigrationReservations()
     {
         if (_world == null || _pendingMemberEntities.Count == 0)
         {
