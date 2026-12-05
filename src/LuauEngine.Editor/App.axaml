@@ -3,42 +3,42 @@
              x:Class="LuauEngine.Editor.App"
              RequestedThemeVariant="Dark">
   <Application.Resources>
-    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#16181C" />
-    <SolidColorBrush x:Key="EditorPanelBrush" Color="#1F2227" />
-    <SolidColorBrush x:Key="EditorPanelAltBrush" Color="#292D33" />
-    <SolidColorBrush x:Key="EditorRaisedBrush" Color="#292D33" />
-    <SolidColorBrush x:Key="EditorHeaderFadeBrush" Color="#292D33" />
+    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#1E1E1E" />
+    <SolidColorBrush x:Key="EditorPanelBrush" Color="#252526" />
+    <SolidColorBrush x:Key="EditorPanelAltBrush" Color="#2D2D30" />
+    <SolidColorBrush x:Key="EditorRaisedBrush" Color="#2D2D30" />
+    <SolidColorBrush x:Key="EditorHeaderFadeBrush" Color="#252526" />
     <SolidColorBrush x:Key="EditorHeaderHighlightBrush" Color="#0FFFFFFF" />
-    <SolidColorBrush x:Key="EditorInputBrush" Color="#14161A" />
-    <SolidColorBrush x:Key="EditorBorderBrush" Color="#3A4048" />
-    <SolidColorBrush x:Key="EditorBorderSoftBrush" Color="#2C3138" />
-    <SolidColorBrush x:Key="EditorTextBrush" Color="#E6E9EE" />
-    <SolidColorBrush x:Key="EditorTextMutedBrush" Color="#9AA3AE" />
-    <SolidColorBrush x:Key="EditorAccentBrush" Color="#00A2FF" />
-    <SolidColorBrush x:Key="EditorAccentSoftBrush" Color="#2600A2FF" />
+    <SolidColorBrush x:Key="EditorInputBrush" Color="#3C3C3C" />
+    <SolidColorBrush x:Key="EditorBorderBrush" Color="#3C3C3C" />
+    <SolidColorBrush x:Key="EditorBorderSoftBrush" Color="#2D2D30" />
+    <SolidColorBrush x:Key="EditorTextBrush" Color="#CCCCCC" />
+    <SolidColorBrush x:Key="EditorTextMutedBrush" Color="#858585" />
+    <SolidColorBrush x:Key="EditorAccentBrush" Color="#007ACC" />
+    <SolidColorBrush x:Key="EditorAccentSoftBrush" Color="#40094771" />
     <SolidColorBrush x:Key="EditorSuccessBrush" Color="#3FCF8E" />
     <SolidColorBrush x:Key="EditorDangerBrush" Color="#F05D5E" />
-    <SolidColorBrush x:Key="EditorFocusBrush" Color="#8B95A3" />
+    <SolidColorBrush x:Key="EditorFocusBrush" Color="#007ACC" />
     <SolidColorBrush x:Key="EditorVioletBrush" Color="#B48CFF" />
     <SolidColorBrush x:Key="EditorWarningBrush" Color="#F2C94C" />
-    <SolidColorBrush x:Key="AccentButtonBrush" Color="#00A2FF" />
-    <SolidColorBrush x:Key="AccentButtonHoverBrush" Color="#33B5FF" />
-    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#292D33" />
-    <SolidColorBrush x:Key="ButtonBackgroundHoverBrush" Color="#343941" />
-    <SolidColorBrush x:Key="ButtonBackgroundPressedBrush" Color="#16181C" />
-    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3A4048" />
-    <SolidColorBrush x:Key="ButtonBorderHoverBrush" Color="#4B535E" />
+    <SolidColorBrush x:Key="AccentButtonBrush" Color="#0E639C" />
+    <SolidColorBrush x:Key="AccentButtonHoverBrush" Color="#1177BB" />
+    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#2D2D30" />
+    <SolidColorBrush x:Key="ButtonBackgroundHoverBrush" Color="#3E3E42" />
+    <SolidColorBrush x:Key="ButtonBackgroundPressedBrush" Color="#1E1E1E" />
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3C3C3C" />
+    <SolidColorBrush x:Key="ButtonBorderHoverBrush" Color="#555555" />
     <SolidColorBrush x:Key="RunButtonHoverBrush" Color="#5FDBA3" />
     <SolidColorBrush x:Key="DangerButtonHoverBrush" Color="#F37A7B" />
     <LinearGradientBrush x:Key="ViewportBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-      <GradientStop Color="#1E2126" Offset="0" />
-      <GradientStop Color="#15171B" Offset="0.48" />
-      <GradientStop Color="#0F1114" Offset="1" />
+      <GradientStop Color="#252526" Offset="0" />
+      <GradientStop Color="#1E1E1E" Offset="0.48" />
+      <GradientStop Color="#1B1B1C" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="#3300A2FF" />
-    <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="#4000A2FF" />
-    <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPressed" Color="#4D00A2FF" />
-    <SolidColorBrush x:Key="TreeViewItemBorderBrushSelected" Color="#5500A2FF" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="#094771" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="#094771" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPressed" Color="#0A5079" />
+    <SolidColorBrush x:Key="TreeViewItemBorderBrushSelected" Color="#094771" />
     <SolidColorBrush x:Key="TreeViewItemForegroundSelected" Color="#E6E9EE" />
     <SolidColorBrush x:Key="TreeViewItemForegroundSelectedPointerOver" Color="#E6E9EE" />
     <SolidColorBrush x:Key="TreeViewItemForegroundSelectedPressed" Color="#E6E9EE" />
@@ -47,7 +47,7 @@
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Dark" Accent="#00A2FF" />
+        <ColorPaletteResources x:Key="Dark" Accent="#007ACC" />
       </FluentTheme.Palettes>
     </FluentTheme>
 
