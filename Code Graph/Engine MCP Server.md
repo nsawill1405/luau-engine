@@ -14,7 +14,7 @@ tags:
 - `WorkspaceRoot` resolves every path argument against the root and rejects paths that leave it. Scene paths must end in `.scene` and render output in `.png`.
 - Tools are static classes split by job: `SceneQueryTools` (list, read, validate), `SceneFileTools` (create), `SceneObjectTools` (add, remove, rename), `SceneComponentTools` (transform, components) and `EditorRenderTools`.
 - Every edit goes through `SceneFileStore`, which loads with `SceneSerializer.Deserialize` and saves with `SceneSerializer.Serialize`, so validation always runs. Failures surface as `McpException` tool errors.
-- Kinds and components come from `SceneNodeKinds` and `StarterSceneFactory` in Editor.Core, so objects match what the editor creates. `SceneViewBuilder` maps components to typed view records for `read_scene`.
+- Kinds and components come from `SceneNodeKinds` and `StarterSceneFactory` in Editor.Core, so objects match what the editor creates. `SceneViewBuilder` maps components to typed view records for `read_scene`, and `PhysicsViewBuilder` handles the rigidbody and collider views.
 
 `src/LuauEngine.Editor.Headless` renders the real `MainWindow`. `EditorSnapshotRenderer` owns one `HeadlessUnitTestSession` per process (Skia drawing, headless windowing). `EditorWindowCapture` builds the window with a `FixedPathSceneFileDialog`, runs the view model's Open command, captures the frame and saves a PNG. It returns the title, entity count and recent console messages, so open errors show up. The viewport's offscreen renderer can fail headlessly. When it does, the panel hides its frame image and shows the placeholder scene.
 

@@ -23,6 +23,8 @@ public sealed class SceneComponentBrushConverter : IValueConverter
             SpriteRendererComponent => KindPalette.SpriteBrush,
             ScriptComponent => KindPalette.ScriptBrush,
             NetworkReplicationComponent => KindPalette.NetworkBrush,
+            RigidbodyComponent => KindPalette.PhysicsBrush,
+            ColliderComponent => KindPalette.PhysicsBrush,
             _ => KindPalette.CoreBrush
         };
     }

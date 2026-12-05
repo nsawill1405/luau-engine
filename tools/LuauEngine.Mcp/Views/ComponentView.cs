@@ -10,4 +10,8 @@ namespace LuauEngine.Mcp.Views;
 [JsonDerivedType(typeof(SpriteRendererView), "spriteRenderer")]
 [JsonDerivedType(typeof(ScriptView), "script")]
 [JsonDerivedType(typeof(NetworkReplicationView), "networkReplication")]
+[JsonDerivedType(typeof(RigidbodyView), "rigidbody")]
+[JsonDerivedType(typeof(BoxColliderView), "boxCollider")]
+[JsonDerivedType(typeof(SphereColliderView), "sphereCollider")]
+[JsonDerivedType(typeof(CapsuleColliderView), "capsuleCollider")]
 public abstract record ComponentView;

@@ -43,6 +43,8 @@ public static class SceneValidator
                         $"{component.GetType().Name} is runtime-generated and cannot be serialized in scene objects.");
                 }
             }
+
+            PhysicsComponentValidator.Validate(sceneObject);
         }
 
         foreach (var sceneObject in scene.Objects)

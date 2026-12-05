@@ -106,6 +106,10 @@ public static class SceneSerializer
             SpriteRendererComponent spriteRenderer => WriteComponent("spriteRenderer", spriteRenderer),
             ScriptComponent script => WriteComponent("script", script),
             NetworkReplicationComponent replication => WriteComponent("networkReplication", replication),
+            RigidbodyComponent rigidbody => WriteComponent("rigidbody", rigidbody),
+            BoxColliderComponent boxCollider => WriteComponent("boxCollider", boxCollider),
+            SphereColliderComponent sphereCollider => WriteComponent("sphereCollider", sphereCollider),
+            CapsuleColliderComponent capsuleCollider => WriteComponent("capsuleCollider", capsuleCollider),
             _ => throw new SceneSerializationException(
                 $"Component type {component.GetType().Name} cannot be serialized.")
         };
@@ -149,6 +153,10 @@ public static class SceneSerializer
             "spriteRenderer" => ReadComponent<SpriteRendererComponent>(componentData),
             "script" => ReadComponent<ScriptComponent>(componentData),
             "networkReplication" => ReadComponent<NetworkReplicationComponent>(componentData),
+            "rigidbody" => ReadComponent<RigidbodyComponent>(componentData),
+            "boxCollider" => ReadComponent<BoxColliderComponent>(componentData),
+            "sphereCollider" => ReadComponent<SphereColliderComponent>(componentData),
+            "capsuleCollider" => ReadComponent<CapsuleColliderComponent>(componentData),
             _ => throw new SceneSerializationException(
                 $"Unknown scene component type '{componentData.Type}'.")
         };

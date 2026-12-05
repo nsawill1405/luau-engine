@@ -139,6 +139,21 @@ public sealed class SceneNodeEditingTests
     }
 
     [Fact]
+    public void ComponentsDescribePhysicsComponents()
+    {
+        SceneComponent rigidbody = SceneComponent.Describe(new RigidbodyComponent());
+        SceneComponent box = SceneComponent.Describe(new BoxColliderComponent());
+        SceneComponent sphere = SceneComponent.Describe(new SphereColliderComponent());
+        SceneComponent capsule = SceneComponent.Describe(new CapsuleColliderComponent());
+
+        Assert.Equal("Rigidbody", rigidbody.Name);
+        Assert.Equal("Box Collider", box.Name);
+        Assert.Equal("Sphere Collider", sphere.Name);
+        Assert.Equal("Capsule Collider", capsule.Name);
+        Assert.All(new[] { rigidbody, box, sphere, capsule }, component => Assert.Equal("Physics", component.Category));
+    }
+
+    [Fact]
     public void SceneNodeRequiresATransformComponent()
     {
         SceneObject sceneObject = new(SceneObjectId.New(), "Bare");

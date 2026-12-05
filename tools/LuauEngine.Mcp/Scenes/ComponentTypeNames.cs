@@ -6,7 +6,9 @@ namespace LuauEngine.Mcp.Scenes;
 
 public static class ComponentTypeNames
 {
-    public const string Allowed = "camera, light, mesh, sprite, script, network_replication";
+    public const string Allowed =
+        "camera, light, mesh, sprite, script, network_replication, " +
+        "rigidbody, box_collider, sphere_collider, capsule_collider";
 
     public static EngineComponent Create(string typeName)
     {
@@ -18,6 +20,10 @@ public static class ComponentTypeNames
             "sprite" => CreateKindComponent(SceneNodeKind.Sprite),
             "script" => new ScriptComponent(),
             "network_replication" => new NetworkReplicationComponent(),
+            "rigidbody" => new RigidbodyComponent(),
+            "box_collider" => new BoxColliderComponent(),
+            "sphere_collider" => new SphereColliderComponent(),
+            "capsule_collider" => new CapsuleColliderComponent(),
             _ => throw new McpException("Unknown component type '" + typeName + "'. Use one of: " + Allowed + ".")
         };
     }
