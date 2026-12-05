@@ -19,11 +19,13 @@ The host gives one unowned entity marked `AssignToJoiningPeer` to a peer that ow
 
 Each snapshot header carries the last processed input sequence for the receiving peer. `SnapshotBroadcaster` writes packets separately for every peer because those acknowledgements differ. The client keeps sent commands in `PendingInputs` until a snapshot acknowledges them, records `LastAcknowledgedInput`, ignores acknowledgements beyond the highest sequence it sent, and clears the buffer on disconnect.
 
-Client prediction is opt-in through `EnablePrediction`. The client applies each input to its owned entity immediately with the same movement callback the host uses. When a snapshot contains that entity, `OwnedEntityPredictor` restores the authoritative transform, replays the unacknowledged inputs, measures `LastPredictionError`, and raises `PredictionCorrected` for corrections above a tiny epsilon. Snapshot packets that omit the owned entity leave the predicted transform alone. Remote entities still snap directly to snapshot state.
+Client prediction is opt-in through `EnablePrediction`. The client applies each input to its owned entity immediately with the same movement callback the host uses. When a snapshot contains that entity, `OwnedEntityPredictor` restores the authoritative transform, replays the unacknowledged inputs, measures `LastPredictionError`, and raises `PredictionCorrected` for corrections above a tiny epsilon. Snapshot packets that omit the owned entity leave the predicted transform alone.
+
+Remote entity interpolation is opt-in through `EnableInterpolation`. `RemoteTransformBuffer` keeps capped, tick-sorted transform samples and interpolates positions and scales linearly, with rotation taking the shortest path around zero degrees. `RemoteInterpolator` runs the delayed render clock and writes sampled transforms through `AdvanceInterpolation`. It inserts hold samples across delta-snapshot gaps, so a stationary entity does not smear movement across the ticks when it was absent. Interpolation covers every replicated entity except the predicted owned entity. Without prediction, the owned entity interpolates too. New entities still snap on their first sample, and there is no extrapolation past the newest sample.
 
 Wire writing is split by message family: `EntityManifestMessages`, `TransformSnapshotMessages`, and `ReplicationWire` for shared binary helpers. `ClientManifestReconciler` owns client-side manifest reconciliation. Snapshots are unreliable sequenced packets, so `TransformSnapshotMessages.WriteSnapshotPackets` splits them below the LiteNetLib single-packet limit. `SnapshotChangeTracker` sends keyframes on the first snapshot, at the configured interval, and after peer joins. Other snapshots contain entries whose transforms changed within the configured redundant snapshot window, so one lost packet does not leave a stopped entity stale until the next keyframe. `SnapshotStats` sums packets and bytes across all peers for the last send.
 
-Interpolation and visual correction smoothing remain missing.
+Visual correction smoothing remains missing.
 
 ## Links
 
