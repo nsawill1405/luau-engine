@@ -4,6 +4,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\LuauEngine.Editor.Core\LuauEngine.Editor.Core.csproj" />
     <ProjectReference Include="..\..\src\LuauEngine.Rendering\LuauEngine.Rendering.csproj" />
   </ItemGroup>
 </Project>

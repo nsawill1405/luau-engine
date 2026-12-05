@@ -1,3 +1,4 @@
+using LuauEngine.Editor.Core.Camera;
 using LuauEngine.Rendering;
 using LuauEngine.RenderScene;
 using Xunit;
@@ -34,6 +35,24 @@ public sealed class RenderSceneCommandLineTests
         Assert.Equal(RenderSceneCommandLine.DefaultHeight, options.Height);
         Assert.Null(options.ProjectRoot);
         Assert.False(options.DrawGrid);
+        Assert.Null(options.OverrideCamera);
+    }
+
+    [Fact]
+    public void EditorCameraFlagUsesTheDefaultEditorView()
+    {
+        string[] args = { "--scene", "m.scene", "--out", "f.png", "--editor-camera" };
+
+        SceneRenderOptions options = RenderSceneCommandLine.Parse(args);
+
+        EditorCamera editorCamera = new();
+        RenderCamera expected = editorCamera.ToViewportCamera(
+            RenderSceneCommandLine.DefaultWidth,
+            RenderSceneCommandLine.DefaultHeight);
+        Assert.NotNull(options.OverrideCamera);
+        Assert.Equal(expected.Position, options.OverrideCamera.Position);
+        Assert.Equal(expected.View, options.OverrideCamera.View);
+        Assert.Equal(expected.Projection, options.OverrideCamera.Projection);
     }
 
     [Theory]
