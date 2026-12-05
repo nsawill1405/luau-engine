@@ -34,5 +34,6 @@
     <ProjectReference Include="..\..\tools\LuauEngine.Mcp\LuauEngine.Mcp.csproj" />
     <ProjectReference Include="..\..\tools\LuauEngine.RenderScene\LuauEngine.RenderScene.csproj" />
     <ProjectReference Include="..\..\tools\LuauEngine.RunScene\LuauEngine.RunScene.csproj" />
+    <ProjectReference Include="..\..\tools\LuauEngine.Introducer\LuauEngine.Introducer.csproj" />
   </ItemGroup>
 </Project>

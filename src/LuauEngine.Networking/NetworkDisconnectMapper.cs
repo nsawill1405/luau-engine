@@ -7,7 +7,8 @@ internal enum NetworkDisconnectReasonByte : byte
     Rejected = 1,
     ProtocolMismatch = 2,
     Kicked = 3,
-    HostShutdown = 4
+    HostShutdown = 4,
+    AuthenticationFailed = 5
 }
 
 internal static class NetworkDisconnectMapper
@@ -28,9 +29,12 @@ internal static class NetworkDisconnectMapper
     private static NetworkDisconnectReason MapRejection(DisconnectInfo disconnectInfo)
     {
         var reasonByte = ReadReasonByte(disconnectInfo);
-        return reasonByte == (byte)NetworkDisconnectReasonByte.ProtocolMismatch
-            ? NetworkDisconnectReason.ProtocolMismatch
-            : NetworkDisconnectReason.Rejected;
+        return reasonByte switch
+        {
+            (byte)NetworkDisconnectReasonByte.ProtocolMismatch => NetworkDisconnectReason.ProtocolMismatch,
+            (byte)NetworkDisconnectReasonByte.AuthenticationFailed => NetworkDisconnectReason.AuthenticationFailed,
+            _ => NetworkDisconnectReason.Rejected
+        };
     }
 
     private static NetworkDisconnectReason MapRemoteClose(DisconnectInfo disconnectInfo)
@@ -44,6 +48,11 @@ internal static class NetworkDisconnectMapper
         if (reasonByte == (byte)NetworkDisconnectReasonByte.HostShutdown)
         {
             return NetworkDisconnectReason.HostShutdown;
+        }
+
+        if (reasonByte == (byte)NetworkDisconnectReasonByte.AuthenticationFailed)
+        {
+            return NetworkDisconnectReason.AuthenticationFailed;
         }
 
         return NetworkDisconnectReason.RemoteClosed;
