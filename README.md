@@ -116,9 +116,11 @@ dotnet run --project tools/LuauEngine.RunScene -c Release -- \
 Each edit loads the file with `SceneSerializer`, changes it, and saves it again, so invalid scenes are never written. `python3 tools/mcp-smoke.py` runs a short session against the server.
 
 
-## Sample project
+## Sample projects
 
 `samples/starter` is a small asset project. It has the starter scene, a player movement Luau script, a cube mesh, a material, and the sidecar `.meta` files that keep asset ids stable. Open `samples/starter/assets/scenes/main.scene` in the editor to see the Assets panel use the real project database.
+
+`samples/coin-run` is a playable 3D game: move a box with WASD, jump with Space, and collect eight coins to win. It uses physics, triggers, Luau scripts, shared state and audio, and ships a RunScene playtest that wins headlessly. See [samples/coin-run/README.md](samples/coin-run/README.md).
 
 ## Direction
 

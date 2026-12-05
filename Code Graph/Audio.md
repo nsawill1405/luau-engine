@@ -19,6 +19,8 @@ tags:
 
 `OpenAlAudioDevice` implements the internal `IAudioDevice` abstraction. It creates PCM16 buffers and voices, sets voice position, gain, pitch, looping, inverse clamped distance parameters, and the listener pose. The distance model is OpenAL's inverse distance clamped model.
 
+OpenAL context switching is thread-local and the backends do not all tolerate concurrent cross-device calls, so `OpenAlAudioDevice` runs every native call under one process-wide lock and puts its own context back first. Audio calls are cheap and infrequent, so the serialization never shows up, and parallel tests can open several silent devices at once.
+
 The engine world is left-handed: positive Y is up, positive Z is forward, and positive X is right. OpenAL is right-handed, with its identity listener looking down negative Z. `OpenAlSpace` is the single conversion point between those conventions. `OpenAlAudioDevice` mirrors Z for positions and listener forward/up vectors before passing them to OpenAL, so a world-space source at positive X remains on OpenAL's right and a source at positive Z remains in front.
 
 ## Voices
