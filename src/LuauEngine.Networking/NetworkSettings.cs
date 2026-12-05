@@ -6,7 +6,9 @@ public sealed record NetworkSettings(
     int MaxConnectAttempts = 10,
     int ReconnectDelayMs = 500,
     int IntroductionTimeoutMs = 5000,
-    JoinCode? JoinCode = null)
+    JoinCode? JoinCode = null,
+    int? MigrationListenPort = null,
+    int MigrationCandidateTimeoutMs = 3000)
 {
     public int DisconnectTimeoutMs { get; init; } = RequireDisconnectTimeout(
         DisconnectTimeoutMs,
@@ -28,7 +30,15 @@ public sealed record NetworkSettings(
         IntroductionTimeoutMs,
         nameof(IntroductionTimeoutMs));
 
+    public int? MigrationListenPort { get; init; } = RequireMigrationPort(MigrationListenPort);
+
+    public int MigrationCandidateTimeoutMs { get; init; } = RequirePositive(
+        MigrationCandidateTimeoutMs,
+        nameof(MigrationCandidateTimeoutMs));
+
     public bool IsEncrypted => JoinCode != null;
+
+    public bool CanBecomeHost => MigrationListenPort != null;
 
     public void Validate()
     {
@@ -40,6 +50,8 @@ public sealed record NetworkSettings(
         }
 
         RequirePositive(IntroductionTimeoutMs, nameof(IntroductionTimeoutMs));
+        RequireMigrationPort(MigrationListenPort);
+        RequirePositive(MigrationCandidateTimeoutMs, nameof(MigrationCandidateTimeoutMs));
     }
 
     private static int RequireDisconnectTimeout(int value, int pingIntervalMs)
@@ -53,6 +65,16 @@ public sealed record NetworkSettings(
         }
 
         return value;
+    }
+
+    private static int? RequireMigrationPort(int? port)
+    {
+        if (port is < 1 or > ushort.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(MigrationListenPort));
+        }
+
+        return port;
     }
 
     private static int RequirePositive(int value, string propertyName)

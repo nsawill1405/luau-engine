@@ -29,6 +29,7 @@ public sealed partial class NetworkClient
 
         var introducerEndPoint = NetUtils.MakeEndPoint(introducerHost, introducerPort);
         var manager = StartSession(connectionKey, protocolVersion);
+        MemberToken = MemberTokens.Generate();
         manager.NatPunchEnabled = true;
         manager.NatPunchModule.Init(_natListener);
         _introducerEndPoint = introducerEndPoint;

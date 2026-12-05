@@ -56,6 +56,8 @@ public sealed partial class NetworkClient : IDisposable
 
     public int? RoundTripTimeMs => _serverPeer?.RoundTripTime;
 
+    public Guid MemberToken { get; private set; }
+
     // lets tests tamper with or replay sealed frames on the wire
     internal Func<byte[], byte[]>? OutgoingFrameFilter { get; set; }
 
@@ -64,6 +66,7 @@ public sealed partial class NetworkClient : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(host);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionKey);
         var manager = StartSession(connectionKey, protocolVersion);
+        MemberToken = MemberTokens.Generate();
         manager.Connect(host, port, CreateConnectionData());
     }
 

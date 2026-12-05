@@ -27,17 +27,9 @@ public sealed partial class NetworkHost
             return;
         }
 
-        // an encrypted client always sends its public key and a plaintext client never does
-        var clientSentPublicKey = request.Data.AvailableBytes > 0;
-        if (clientSentPublicKey != IsEncrypted)
-        {
-            request.Reject(new[] { (byte)NetworkDisconnectReasonByte.Rejected });
-            return;
-        }
-
         if (_settings.JoinCode is not { } joinCode)
         {
-            request.Accept();
+            AcceptPlaintextRequest(request);
             return;
         }
 
@@ -46,8 +38,9 @@ public sealed partial class NetworkHost
 
     private void AcceptEncryptedRequest(ConnectionRequest request, JoinCode joinCode)
     {
+        // the membership block must end the data exactly so a plaintext client cannot pass as encrypted
         if (!request.Data.TryGetBytesWithLength(out var clientPublicKey) ||
-            request.Data.AvailableBytes > 0)
+            !MemberTokens.TryReadMembership(request.Data, out var memberToken, out var migrationPort))
         {
             request.Reject(new[] { (byte)NetworkDisconnectReasonByte.Rejected });
             return;
@@ -68,6 +61,7 @@ public sealed partial class NetworkHost
         }
 
         var peer = request.Accept();
+        RecordMember(peer, memberToken, migrationPort);
         _pendingHandshakes[peer.Id] = new HostHandshake(peer, clientPublicKey, hostPublicKey, keys);
     }
 
@@ -111,6 +105,7 @@ public sealed partial class NetworkHost
         }
 
         _peers.Remove(peer.Id);
+        _members.Remove(peer.Id);
         RemoveCipher(peer.Id);
         PeerDisconnected?.Invoke(peer.Id, reason);
     }

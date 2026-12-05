@@ -6,8 +6,18 @@ public static class NetworkOwnership
 {
     public static void AssignAvailableEntities(EcsWorld world, IEnumerable<int> peerIds)
     {
+        AssignAvailableEntities(world, peerIds, new HashSet<uint>());
+    }
+
+    // reserved entities stay unowned and are never handed to a joining peer
+    public static void AssignAvailableEntities(
+        EcsWorld world,
+        IEnumerable<int> peerIds,
+        IReadOnlySet<uint> reservedNetworkIds)
+    {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(peerIds);
+        ArgumentNullException.ThrowIfNull(reservedNetworkIds);
         foreach (var peerId in peerIds.OrderBy(peerId => peerId))
         {
             if (OwnsEntity(world, peerId))
@@ -15,7 +25,7 @@ public static class NetworkOwnership
                 continue;
             }
 
-            var identity = FindUnownedAssignableIdentity(world);
+            var identity = FindUnownedAssignableIdentity(world, reservedNetworkIds);
             if (identity == null)
             {
                 return;
@@ -50,12 +60,15 @@ public static class NetworkOwnership
         return false;
     }
 
-    private static NetworkIdentityComponent? FindUnownedAssignableIdentity(EcsWorld world)
+    private static NetworkIdentityComponent? FindUnownedAssignableIdentity(
+        EcsWorld world,
+        IReadOnlySet<uint> reservedNetworkIds)
     {
         NetworkIdentityComponent? lowestIdentity = null;
         foreach (var (entity, identity) in world.Query<NetworkIdentityComponent>())
         {
             if (identity.OwnerPeerId != null ||
+                reservedNetworkIds.Contains(identity.NetworkId.Value) ||
                 !world.TryGetComponent(entity, out NetworkReplicationComponent? replication) ||
                 !replication.AssignToJoiningPeer ||
                 !replication.ReplicateTransform ||

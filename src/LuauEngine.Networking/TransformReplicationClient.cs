@@ -2,7 +2,7 @@ using LuauEngine.Scene;
 
 namespace LuauEngine.Networking;
 
-public sealed class TransformReplicationClient
+public sealed partial class TransformReplicationClient
 {
     private const int MaxPendingInputs = 128;
 
@@ -113,6 +113,11 @@ public sealed class TransformReplicationClient
             return;
         }
 
+        if (TryHandleMigrationMessage(payload))
+        {
+            return;
+        }
+
         if (payload[0] == TransformReplicationMessages.EntityManifestType)
         {
             _manifest = EntityManifestMessages.ReadEntityManifest(payload);
@@ -216,7 +221,12 @@ public sealed class TransformReplicationClient
 
     private void HandleDisconnected(NetworkDisconnectReason reason)
     {
-        _manifestReconciler.ClearSession();
+        var keepWorld = BeginMigrationIfHostLost(reason);
+        if (!keepWorld)
+        {
+            _manifestReconciler.ClearSession();
+        }
+
         _snapshotProcessor.ClearSession();
         _manifest = null;
         _pendingInputs.Clear();
@@ -225,5 +235,6 @@ public sealed class TransformReplicationClient
         OwnedNetworkId = null;
         IsSessionReady = false;
         _nextInputSequence = 0;
+        RaiseMigrationRequested();
     }
 }

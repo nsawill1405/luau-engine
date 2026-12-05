@@ -2,7 +2,7 @@ using LuauEngine.Scene;
 
 namespace LuauEngine.Networking;
 
-public sealed class TransformReplicationHost
+public sealed partial class TransformReplicationHost
 {
     private readonly NetworkHost _host;
     private readonly HostInputProcessor _inputProcessor = new();
@@ -54,7 +54,7 @@ public sealed class TransformReplicationHost
 
         _world = world;
         AssignNetworkIds(world);
-        NetworkOwnership.AssignAvailableEntities(world, _host.PeerIds);
+        NetworkOwnership.AssignAvailableEntities(world, _host.PeerIds, ReservedNetworkIds);
         BroadcastManifest(world);
     }
 
@@ -85,7 +85,7 @@ public sealed class TransformReplicationHost
         _world.AddComponent(entity, identity);
         if (ownerPeerId == null)
         {
-            NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds);
+            NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds, ReservedNetworkIds);
         }
 
         BroadcastManifest(_world);
@@ -111,7 +111,7 @@ public sealed class TransformReplicationHost
         }
 
         _world.DestroyEntity(entity);
-        NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds);
+        NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds, ReservedNetworkIds);
         BroadcastManifest(_world);
     }
 
@@ -149,25 +149,28 @@ public sealed class TransformReplicationHost
     {
         _snapshotBroadcaster.RequireKeyframe();
         _host.Send(peerId, TransformReplicationMessages.WriteWelcome(peerId));
+        TrackJoinedPeer(peerId);
         if (_world == null)
         {
             return;
         }
 
-        NetworkOwnership.AssignAvailableEntities(_world, new[] { peerId });
+        RestoreMemberOwnership(_world, peerId);
+        NetworkOwnership.AssignAvailableEntities(_world, new[] { peerId }, ReservedNetworkIds);
         BroadcastManifest(_world);
     }
 
     private void HandlePeerDisconnected(int peerId, NetworkDisconnectReason reason)
     {
         _inputProcessor.RemovePeer(peerId);
+        TrackDepartedPeer(peerId);
         if (_world == null)
         {
             return;
         }
 
         NetworkOwnership.ReleasePeer(_world, peerId);
-        NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds);
+        NetworkOwnership.AssignAvailableEntities(_world, _host.PeerIds, ReservedNetworkIds);
         BroadcastManifest(_world);
     }
 
