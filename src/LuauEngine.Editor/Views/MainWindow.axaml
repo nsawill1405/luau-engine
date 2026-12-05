@@ -12,7 +12,7 @@
   <Grid RowDefinitions="Auto,*,Auto">
     <views:EditorMenuBar Grid.Row="0" />
 
-    <Grid Grid.Row="1" ColumnDefinitions="*,4,360">
+    <Grid Grid.Row="1" ColumnDefinitions="*,4,392">
       <Grid Grid.Column="0" RowDefinitions="*,4,116">
         <views:ViewportPanel Grid.Row="0" />
         <GridSplitter Grid.Row="1"
@@ -50,8 +50,8 @@
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
               CornerRadius="4"
-              Padding="16">
-        <StackPanel Spacing="13">
+              Padding="20">
+        <StackPanel Spacing="12">
           <TextBlock Text="Join a hosted session" FontSize="16" FontWeight="SemiBold" />
           <StackPanel Spacing="4">
             <TextBlock Classes="muted" Text="Address" />
@@ -84,8 +84,8 @@
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
               CornerRadius="4"
-              Padding="16">
-        <StackPanel Spacing="13">
+              Padding="20">
+        <StackPanel Spacing="12">
           <TextBlock Text="Join a Steam lobby" FontSize="16" FontWeight="SemiBold" />
           <StackPanel Spacing="4">
             <TextBlock Classes="muted" Text="Lobby id" />
@@ -110,8 +110,8 @@
               BorderBrush="{StaticResource EditorBorderBrush}"
               BorderThickness="1"
               CornerRadius="4"
-              Padding="16">
-        <StackPanel Spacing="13">
+              Padding="20">
+        <StackPanel Spacing="12">
           <TextBlock Text="Discard unsaved changes?" FontSize="16" FontWeight="SemiBold" />
           <TextBlock Classes="muted"
                      Text="The current scene has unsaved changes. They will be lost."
