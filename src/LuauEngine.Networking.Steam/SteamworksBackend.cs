@@ -40,6 +40,7 @@ internal sealed partial class SteamworksBackend : ISteamBackend
         try
         {
             // the env vars stand in for steam_appid.txt so nothing has to sit next to the executable
+            SteamNativeResolver.Register();
             NativeEnvironment.Set("SteamAppId", appIdText);
             NativeEnvironment.Set("SteamGameId", appIdText);
             var result = SteamAPI.InitEx(out var message);
