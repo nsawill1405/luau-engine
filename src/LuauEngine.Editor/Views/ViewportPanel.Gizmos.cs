@@ -323,7 +323,7 @@ public partial class ViewportPanel
     {
         bool isMove = viewModel!.IsMoveTool;
         double axisLength = WorldLengthForPixels(center, GizmoAxisScreenLength);
-        double planeOffset = axisLength * 0.45;
+        double planeOffset = axisLength * 0.38;
         NumericsVector3[] worldAxes = new NumericsVector3[3];
         for (int axis = 0; axis < 3; axis += 1)
         {
@@ -342,8 +342,8 @@ public partial class ViewportPanel
 
             NumericsVector3 squareCenter = center + (worldAxes[axisA] + worldAxes[axisB]) * (float)planeOffset;
             Point? center2d = WorldToScreen(squareCenter);
-            Point? edge1 = WorldToScreen(squareCenter + worldAxes[axisA] * (float)(axisLength * 0.16));
-            Point? edge2 = WorldToScreen(squareCenter + worldAxes[axisB] * (float)(axisLength * 0.16));
+            Point? edge1 = WorldToScreen(squareCenter + worldAxes[axisA] * (float)(axisLength * 0.22));
+            Point? edge2 = WorldToScreen(squareCenter + worldAxes[axisB] * (float)(axisLength * 0.22));
             if (center2d is null || edge1 is null || edge2 is null)
             {
                 planeHandles[normal].IsVisible = false;
@@ -470,7 +470,7 @@ public partial class ViewportPanel
             }
 
             double axisLength = WorldLengthForPixels(center, GizmoAxisScreenLength);
-            double planeOffset = axisLength * 0.45;
+            double planeOffset = axisLength * 0.38;
             for (int normal = 0; normal < 3; normal += 1)
             {
                 NumericsVector3 directionA = NumericsVector3.Normalize(NumericsVector3.TransformNormal(AxisDirections[(normal + 1) % 3], world));
@@ -482,8 +482,9 @@ public partial class ViewportPanel
                     continue;
                 }
 
+                // the squares are bigger now, so the hit disc is wider than the axis lines'
                 Vector squareDelta = point - square2d.Value;
-                if (Math.Sqrt(squareDelta.X * squareDelta.X + squareDelta.Y * squareDelta.Y) <= GizmoHitDistancePixels)
+                if (Math.Sqrt(squareDelta.X * squareDelta.X + squareDelta.Y * squareDelta.Y) <= 17.0)
                 {
                     return 3 + normal;
                 }
@@ -575,9 +576,9 @@ public partial class ViewportPanel
         if (Math.Abs(denominator) < 1e-6f)
         {
             // ray parallel to the axis: fall back to projecting the ray origin
-            return -axisDotOffset;
+            return axisDotOffset;
         }
 
-        return (axisDotRay * rayDotOffset - axisDotOffset) / denominator;
+        return (axisDotOffset - axisDotRay * rayDotOffset) / denominator;
     }
 }
