@@ -51,7 +51,8 @@ public static class SceneComponentTools
     [McpServerTool(Name = "add_component")]
     [Description(
         "Adds a component with default values to an object. " +
-        "Fails if the object already has that component type.")]
+        "Fails if the object already has that component type. " +
+        "An object takes at most one collider, and a rigidbody needs a collider added first.")]
     public static SceneObjectView AddComponent(
         WorkspaceRoot root,
         [Description("Root-relative path of the .scene file.")] string path,

@@ -44,6 +44,8 @@ public static class SceneViewBuilder
             NetworkReplicationComponent replication => new NetworkReplicationView(
                 replication.ReplicateTransform,
                 replication.AssignToJoiningPeer),
+            RigidbodyComponent rigidbody => PhysicsViewBuilder.BuildRigidbody(rigidbody),
+            ColliderComponent collider => PhysicsViewBuilder.BuildCollider(collider),
             _ => throw new InvalidOperationException(
                 "Component type " + component.GetType().Name + " has no scene view.")
         };

@@ -6,6 +6,7 @@ var results = new[]
     VeldridValidation.Run(),
     LuauBridgeValidation.Run(),
     LiteNetLibValidation.Run(),
+    BepuPhysicsValidation.Run(),
 };
 
 foreach (var result in results)

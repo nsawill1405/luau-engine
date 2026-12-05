@@ -22,7 +22,9 @@ The goal is a practical engine, not a Roblox clone. It should feel quick and app
 
 Early implementation. The Avalonia editor shell now has the main Studio-like layout: hierarchy, inspector, viewport area, asset browser, console, toolbar, menus, status bar, selection, node creation, duplication, deletion, play mode state, and transform editing.
 
-The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. These are dependency proofs, not integrated engine systems yet. There is still no renderer, runtime simulation, scene saving, script components, physics, or networked gameplay. Read [DESIGN.md](DESIGN.md) for the engine plan and [docs/validation/architecture-stack.md](docs/validation/architecture-stack.md) for validation evidence.
+The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. These are dependency proofs, not integrated engine systems yet. There is still no renderer, runtime simulation, scene saving, script components, or networked gameplay.
+
+`LuauEngine.Physics` adds 3D physics on BepuPhysics. Scenes can hold rigidbody, box, sphere, and capsule collider components. `PhysicsWorld` steps them against an ECS world, with collision layers, triggers, raycasts, and contact events. 2D physics is not started. Read [DESIGN.md](DESIGN.md) for the engine plan and [docs/validation/architecture-stack.md](docs/validation/architecture-stack.md) for validation evidence.
 
 ## Run locally
 
@@ -39,7 +41,7 @@ Run the tests:
 dotnet test
 ```
 
-Validate the native scripting, rendering, networking, and simulation stack. This also requires CMake and a C++ compiler:
+Validate the native scripting, rendering, networking, physics, and simulation stack. This also requires CMake and a C++ compiler:
 
 ```sh
 ./tools/validate-stack.sh
@@ -61,7 +63,7 @@ Validate the native scripting, rendering, networking, and simulation stack. This
 | `remove_object` | Removes an object and its descendants. |
 | `rename_object` | Renames an object. |
 | `set_transform` | Sets position, rotation in degrees, or scale. |
-| `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script` or `network_replication` component. |
+| `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script`, `network_replication`, `rigidbody`, `box_collider`, `sphere_collider` or `capsule_collider` component. |
 | `render_editor` | Renders the editor to a PNG, optionally with a scene open, and returns the image. |
 
 Each edit loads the file with `SceneSerializer`, changes it, and saves it again, so invalid scenes are never written. `python3 tools/mcp-smoke.py` runs a short session against the server.
