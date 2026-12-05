@@ -17,8 +17,12 @@ public sealed class InputCommandTests
             new NetworkEntityBinding(8, unownedObjectId, null)
         };
 
-        var bindingPayload = TransformReplicationMessages.WriteSceneBinding(bindings);
-        var roundTrippedBindings = TransformReplicationMessages.ReadSceneBinding(bindingPayload);
+        var manifest = new NetworkEntityManifest(
+            bindings,
+            Array.Empty<NetworkSpawnEntry>(),
+            Array.Empty<SceneObjectId>());
+        var bindingPayload = TransformReplicationMessages.WriteEntityManifest(manifest);
+        var roundTrippedBindings = TransformReplicationMessages.ReadEntityManifest(bindingPayload).SceneBindings;
 
         Assert.Equal(2, roundTrippedBindings.Count);
         Assert.Equal(13, roundTrippedBindings[0].OwnerPeerId);

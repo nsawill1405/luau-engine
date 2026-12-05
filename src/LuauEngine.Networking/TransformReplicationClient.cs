@@ -5,20 +5,33 @@ namespace LuauEngine.Networking;
 public sealed class TransformReplicationClient
 {
     private readonly NetworkClient _client;
-    private readonly List<NetworkEntityBinding> _bindings = new();
+    private readonly NetworkSpawnRegistry _spawnRegistry;
     private readonly Dictionary<uint, Entity> _entities = new();
+    private readonly Dictionary<uint, Entity> _spawnedEntities = new();
     private EcsWorld? _world;
+    private NetworkEntityManifest? _manifest;
     private uint? _latestTick;
     private uint _nextInputSequence;
 
     public TransformReplicationClient(NetworkClient client)
+        : this(client, new NetworkSpawnRegistry())
     {
+    }
+
+    public TransformReplicationClient(NetworkClient client, NetworkSpawnRegistry spawnRegistry)
+    {
+        ArgumentNullException.ThrowIfNull(spawnRegistry);
         _client = client;
+        _spawnRegistry = spawnRegistry;
         _client.MessageReceived += HandleMessage;
         _client.Disconnected += HandleDisconnected;
     }
 
     public event Action<uint>? SnapshotApplied;
+
+    public event Action<Entity, uint>? EntitySpawned;
+
+    public event Action<uint>? EntityDestroyed;
 
     public uint? LatestTick => _latestTick;
 
@@ -29,7 +42,8 @@ public sealed class TransformReplicationClient
     public void AttachWorld(EcsWorld world)
     {
         _world = world;
-        ApplyBindings();
+        _spawnedEntities.Clear();
+        ReconcileManifest();
     }
 
     public void SendInput(Vector3 movement)
@@ -56,11 +70,10 @@ public sealed class TransformReplicationClient
             return;
         }
 
-        if (payload[0] == TransformReplicationMessages.SceneBindingType)
+        if (payload[0] == TransformReplicationMessages.EntityManifestType)
         {
-            _bindings.Clear();
-            _bindings.AddRange(TransformReplicationMessages.ReadSceneBinding(payload));
-            ApplyBindings();
+            _manifest = TransformReplicationMessages.ReadEntityManifest(payload);
+            ReconcileManifest();
             return;
         }
 
@@ -94,76 +107,183 @@ public sealed class TransformReplicationClient
         SnapshotApplied?.Invoke(tick);
     }
 
-    private void ApplyBindings()
+    private void ReconcileManifest()
     {
-        _entities.Clear();
-        if (_world != null)
+        if (_world == null || _manifest == null)
         {
-            foreach (var binding in _bindings)
-            {
-                ApplyBinding(binding);
-            }
+            _entities.Clear();
+            UpdateOwnedNetworkId();
+            return;
         }
 
+        DestroySceneEntities(_world, _manifest);
+        var sceneEntities = ApplySceneBindings(_world, _manifest);
+        ReconcileSpawnedEntities(_world, _manifest);
+        RebuildEntityMap(sceneEntities);
         UpdateOwnedNetworkId();
     }
 
-    private void ApplyBinding(NetworkEntityBinding binding)
+    private void DestroySceneEntities(EcsWorld world, NetworkEntityManifest manifest)
     {
-        if (_world == null)
+        var destroyedSceneObjects = new HashSet<SceneObjectId>(manifest.DestroyedSceneObjects);
+        if (destroyedSceneObjects.Count == 0)
         {
             return;
         }
 
-        foreach (var (entity, reference) in _world.Query<SceneObjectReferenceComponent>())
+        var sceneEntities = world.Query<SceneObjectReferenceComponent>().ToList();
+        foreach (var (entity, reference) in sceneEntities)
         {
-            if (reference.SceneObjectId != binding.SceneObjectId)
+            if (destroyedSceneObjects.Contains(reference.SceneObjectId))
             {
+                world.DestroyEntity(entity);
+            }
+        }
+    }
+
+    private Dictionary<uint, Entity> ApplySceneBindings(EcsWorld world, NetworkEntityManifest manifest)
+    {
+        var entitiesByNetworkId = new Dictionary<uint, Entity>();
+        var sceneEntities = world.Query<SceneObjectReferenceComponent>().ToList();
+        foreach (var binding in manifest.SceneBindings)
+        {
+            foreach (var (entity, reference) in sceneEntities)
+            {
+                if (reference.SceneObjectId != binding.SceneObjectId)
+                {
+                    continue;
+                }
+
+                if (!world.TryGetComponent(entity, out NetworkIdentityComponent? identity))
+                {
+                    identity = new NetworkIdentityComponent(new NetworkEntityId(binding.NetworkId))
+                    {
+                        OwnerPeerId = binding.OwnerPeerId
+                    };
+                    world.AddComponent(entity, identity);
+                }
+                else
+                {
+                    identity.NetworkId = new NetworkEntityId(binding.NetworkId);
+                    identity.OwnerPeerId = binding.OwnerPeerId;
+                }
+
+                entitiesByNetworkId[binding.NetworkId] = entity;
+            }
+        }
+
+        return entitiesByNetworkId;
+    }
+
+    private void ReconcileSpawnedEntities(EcsWorld world, NetworkEntityManifest manifest)
+    {
+        var manifestNetworkIds = new HashSet<uint>();
+        foreach (var entry in manifest.SpawnedEntities)
+        {
+            manifestNetworkIds.Add(entry.NetworkId);
+            if (_spawnedEntities.TryGetValue(entry.NetworkId, out var existingEntity))
+            {
+                var identity = world.GetComponent<NetworkIdentityComponent>(existingEntity);
+                identity.OwnerPeerId = entry.OwnerPeerId;
                 continue;
             }
 
-            if (!_world.TryGetComponent(entity, out NetworkIdentityComponent? identity))
+            var entity = _spawnRegistry.Instantiate(world, entry.SpawnKey);
+            var transform = world.GetComponent<TransformComponent>(entity);
+            transform.Position = entry.Position;
+            transform.RotationDegrees = entry.RotationDegrees;
+            transform.Scale = entry.Scale;
+            world.AddComponent(entity, new NetworkIdentityComponent(new NetworkEntityId(entry.NetworkId))
             {
-                identity = new NetworkIdentityComponent(new NetworkEntityId(binding.NetworkId))
-                {
-                    OwnerPeerId = binding.OwnerPeerId
-                };
-                _world.AddComponent(entity, identity);
-            }
-            else
+                OwnerPeerId = entry.OwnerPeerId
+            });
+            _spawnedEntities.Add(entry.NetworkId, entity);
+            EntitySpawned?.Invoke(entity, entry.NetworkId);
+        }
+
+        var staleNetworkIds = _spawnedEntities.Keys
+            .Where(networkId => !manifestNetworkIds.Contains(networkId))
+            .OrderBy(networkId => networkId)
+            .ToList();
+        foreach (var networkId in staleNetworkIds)
+        {
+            var entity = _spawnedEntities[networkId];
+            if (world.Entities.Contains(entity))
             {
-                identity.NetworkId = new NetworkEntityId(binding.NetworkId);
-                identity.OwnerPeerId = binding.OwnerPeerId;
+                world.DestroyEntity(entity);
             }
 
-            _entities[binding.NetworkId] = entity;
+            _spawnedEntities.Remove(networkId);
+            EntityDestroyed?.Invoke(networkId);
+        }
+    }
+
+    private void RebuildEntityMap(IReadOnlyDictionary<uint, Entity> sceneEntities)
+    {
+        _entities.Clear();
+        foreach (var (networkId, entity) in sceneEntities)
+        {
+            _entities[networkId] = entity;
+        }
+
+        foreach (var (networkId, entity) in _spawnedEntities)
+        {
+            _entities[networkId] = entity;
         }
     }
 
     private void UpdateOwnedNetworkId()
     {
         OwnedNetworkId = null;
-        if (LocalPeerId == null)
+        if (LocalPeerId == null || _manifest == null)
         {
             return;
         }
 
-        foreach (var binding in _bindings)
+        foreach (var binding in _manifest.SceneBindings)
         {
-            if (binding.OwnerPeerId != LocalPeerId)
-            {
-                continue;
-            }
+            ConsiderOwnedBinding(binding.NetworkId, binding.OwnerPeerId);
+        }
 
-            if (OwnedNetworkId == null || binding.NetworkId < OwnedNetworkId.Value)
-            {
-                OwnedNetworkId = binding.NetworkId;
-            }
+        foreach (var entry in _manifest.SpawnedEntities)
+        {
+            ConsiderOwnedBinding(entry.NetworkId, entry.OwnerPeerId);
+        }
+    }
+
+    private void ConsiderOwnedBinding(uint networkId, int? ownerPeerId)
+    {
+        if (ownerPeerId != LocalPeerId)
+        {
+            return;
+        }
+
+        if (OwnedNetworkId == null || networkId < OwnedNetworkId.Value)
+        {
+            OwnedNetworkId = networkId;
         }
     }
 
     private void HandleDisconnected()
     {
+        if (_world != null)
+        {
+            var networkIds = _spawnedEntities.Keys.OrderBy(networkId => networkId).ToList();
+            foreach (var networkId in networkIds)
+            {
+                var entity = _spawnedEntities[networkId];
+                if (_world.Entities.Contains(entity))
+                {
+                    _world.DestroyEntity(entity);
+                }
+
+                EntityDestroyed?.Invoke(networkId);
+            }
+        }
+
+        _spawnedEntities.Clear();
+        _entities.Clear();
+        _manifest = null;
         LocalPeerId = null;
         OwnedNetworkId = null;
         _nextInputSequence = 0;

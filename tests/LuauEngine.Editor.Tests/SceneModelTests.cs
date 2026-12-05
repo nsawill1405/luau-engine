@@ -60,6 +60,18 @@ public sealed class SceneModelTests
         Assert.Throws<SceneSerializationException>(() => SceneSerializer.Deserialize(json));
     }
 
+
+    [Fact]
+    public void SceneValidatorRejectsNetworkSpawnComponents()
+    {
+        var scene = new SceneDocument();
+        var sceneObject = scene.CreateObject("Spawned");
+        sceneObject.AddComponent(new TransformComponent());
+        sceneObject.AddComponent(new NetworkSpawnComponent("avatar"));
+
+        Assert.Throws<SceneSerializationException>(() => SceneValidator.Validate(scene));
+    }
+
     [Fact]
     public void SceneWorldFactoryMapsHierarchyAndClonesComponents()
     {

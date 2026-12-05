@@ -1,52 +1,60 @@
+using System.Text;
 using LuauEngine.Scene;
 
 namespace LuauEngine.Networking;
 
 public static class TransformReplicationMessages
 {
-    public const byte SceneBindingType = 1;
+    public const byte EntityManifestType = 1;
     public const byte SnapshotType = 2;
     public const byte WelcomeType = 3;
     public const byte InputCommandType = 4;
-    public const byte ProtocolVersion = 2;
+    public const byte ProtocolVersion = 3;
+    public const int MaxSpawnKeyBytes = 64;
 
-    public static byte[] WriteSceneBinding(IReadOnlyCollection<NetworkEntityBinding> bindings)
+    public static byte[] WriteEntityManifest(NetworkEntityManifest manifest)
     {
+        ArgumentNullException.ThrowIfNull(manifest);
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
-        writer.Write(SceneBindingType);
+        writer.Write(EntityManifestType);
         writer.Write(ProtocolVersion);
-        writer.Write(bindings.Count);
-        foreach (var binding in bindings)
+        writer.Write(manifest.SceneBindings.Count);
+        foreach (var binding in manifest.SceneBindings)
         {
             writer.Write(binding.NetworkId);
             writer.Write(binding.SceneObjectId.Value.ToByteArray());
-            writer.Write(binding.OwnerPeerId.HasValue);
-            if (binding.OwnerPeerId.HasValue)
-            {
-                writer.Write(binding.OwnerPeerId.Value);
-            }
+            WriteOwner(writer, binding.OwnerPeerId);
+        }
+
+        writer.Write(manifest.SpawnedEntities.Count);
+        foreach (var entry in manifest.SpawnedEntities)
+        {
+            writer.Write(entry.NetworkId);
+            WriteSpawnKey(writer, entry.SpawnKey);
+            WriteOwner(writer, entry.OwnerPeerId);
+            WriteVector(writer, entry.Position);
+            WriteVector(writer, entry.RotationDegrees);
+            WriteVector(writer, entry.Scale);
+        }
+
+        writer.Write(manifest.DestroyedSceneObjects.Count);
+        foreach (var sceneObjectId in manifest.DestroyedSceneObjects)
+        {
+            writer.Write(sceneObjectId.Value.ToByteArray());
         }
 
         return stream.ToArray();
     }
 
-    public static IReadOnlyList<NetworkEntityBinding> ReadSceneBinding(byte[] payload)
+    public static NetworkEntityManifest ReadEntityManifest(byte[] payload)
     {
-        return ReadMessage(payload, SceneBindingType, reader =>
+        return ReadMessage(payload, EntityManifestType, reader =>
         {
-            var count = ReadCount(reader);
-            var bindings = new List<NetworkEntityBinding>();
-            for (var index = 0; index < count; index++)
-            {
-                var networkId = reader.ReadUInt32();
-                var sceneObjectId = new SceneObjectId(ReadGuid(reader));
-                var hasOwner = reader.ReadBoolean();
-                var ownerPeerId = hasOwner ? reader.ReadInt32() : (int?)null;
-                bindings.Add(new NetworkEntityBinding(networkId, sceneObjectId, ownerPeerId));
-            }
-
-            return bindings;
+            var sceneBindings = ReadSceneBindings(reader);
+            var spawnedEntities = ReadSpawnedEntities(reader);
+            var destroyedSceneObjects = ReadDestroyedSceneObjects(reader);
+            return new NetworkEntityManifest(sceneBindings, spawnedEntities, destroyedSceneObjects);
         });
     }
 
@@ -130,6 +138,96 @@ public static class TransformReplicationMessages
 
             return new ClientInputCommand(sequence, InputMovement.Clamp(movement));
         });
+    }
+
+    private static List<NetworkEntityBinding> ReadSceneBindings(BinaryReader reader)
+    {
+        var count = ReadCount(reader);
+        var bindings = new List<NetworkEntityBinding>();
+        for (var index = 0; index < count; index++)
+        {
+            bindings.Add(new NetworkEntityBinding(
+                reader.ReadUInt32(),
+                new SceneObjectId(ReadGuid(reader)),
+                ReadOwner(reader)));
+        }
+
+        return bindings;
+    }
+
+    private static List<NetworkSpawnEntry> ReadSpawnedEntities(BinaryReader reader)
+    {
+        var count = ReadCount(reader);
+        var entries = new List<NetworkSpawnEntry>();
+        for (var index = 0; index < count; index++)
+        {
+            entries.Add(new NetworkSpawnEntry(
+                reader.ReadUInt32(),
+                ReadSpawnKey(reader),
+                ReadOwner(reader),
+                ReadVector(reader),
+                ReadVector(reader),
+                ReadVector(reader)));
+        }
+
+        return entries;
+    }
+
+    private static List<SceneObjectId> ReadDestroyedSceneObjects(BinaryReader reader)
+    {
+        var count = ReadCount(reader);
+        var destroyedSceneObjects = new List<SceneObjectId>();
+        for (var index = 0; index < count; index++)
+        {
+            destroyedSceneObjects.Add(new SceneObjectId(ReadGuid(reader)));
+        }
+
+        return destroyedSceneObjects;
+    }
+
+    private static void WriteOwner(BinaryWriter writer, int? ownerPeerId)
+    {
+        writer.Write(ownerPeerId.HasValue);
+        if (ownerPeerId.HasValue)
+        {
+            writer.Write(ownerPeerId.Value);
+        }
+    }
+
+    private static int? ReadOwner(BinaryReader reader)
+    {
+        var hasOwner = reader.ReadBoolean();
+        return hasOwner ? reader.ReadInt32() : null;
+    }
+
+    private static void WriteSpawnKey(BinaryWriter writer, string spawnKey)
+    {
+        ArgumentNullException.ThrowIfNull(spawnKey);
+        var bytes = Encoding.UTF8.GetBytes(spawnKey);
+        if (bytes.Length > MaxSpawnKeyBytes)
+        {
+            throw new ArgumentException($"Spawn key cannot exceed {MaxSpawnKeyBytes} UTF-8 bytes.", nameof(spawnKey));
+        }
+
+        writer.Write((ushort)bytes.Length);
+        writer.Write(bytes);
+    }
+
+    private static string ReadSpawnKey(BinaryReader reader)
+    {
+        var byteCount = reader.ReadUInt16();
+        if (byteCount > MaxSpawnKeyBytes)
+        {
+            throw new NetworkReplicationException($"Spawn key cannot exceed {MaxSpawnKeyBytes} UTF-8 bytes.");
+        }
+
+        var bytes = reader.ReadBytes(byteCount);
+        if (bytes.Length != byteCount)
+        {
+            throw new NetworkReplicationException("Replication message payload is truncated.");
+        }
+
+        return Encoding.UTF8.GetString(bytes);
     }
 
     private static T ReadMessage<T>(byte[] payload, byte expectedType, Func<BinaryReader, T> readPayload)
