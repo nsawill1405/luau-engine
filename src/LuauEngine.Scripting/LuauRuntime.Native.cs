@@ -124,6 +124,12 @@ public sealed partial class LuauRuntime
         internal static extern void luau_bridge_call_push_string(IntPtr call, byte[] value, int length);
 
         [DllImport("luau_bridge", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void luau_bridge_call_push_number_array(
+            IntPtr call,
+            double[] values,
+            int count);
+
+        [DllImport("luau_bridge", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void luau_bridge_call_push_vector(IntPtr call, float x, float y, float z);
 
         [DllImport("luau_bridge", CallingConvention = CallingConvention.Cdecl)]

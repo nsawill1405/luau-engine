@@ -127,6 +127,13 @@ public sealed class LuauCall
         LuauRuntime.NativeMethods.luau_bridge_call_push_string(handle, bytes, bytes.Length);
     }
 
+    // pushes a new table with the values at integer keys 1 to count, the shape Lua lists use
+    public void PushNumberArray(double[] values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        LuauRuntime.NativeMethods.luau_bridge_call_push_number_array(handle, values, values.Length);
+    }
+
     public void PushVector(Vector3 value)
     {
         LuauRuntime.NativeMethods.luau_bridge_call_push_vector(handle, value.X, value.Y, value.Z);

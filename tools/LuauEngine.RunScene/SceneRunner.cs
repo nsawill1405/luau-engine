@@ -43,6 +43,18 @@ public static class SceneRunner
             backendName = RenderFinalFrame(world, assets, options, outputPath, warnings);
         }
 
+        List<ScriptLogMessage> scriptLogs = new();
+        List<ScriptLogMessage> scriptErrors = new();
+        foreach (LuauEngine.Gameplay.ScriptLogEntry entry in simulation.ScriptLogs)
+        {
+            ScriptLogMessage message = ScriptLogMessage.From(entry);
+            scriptLogs.Add(message);
+            if (entry.Level == LuauEngine.Gameplay.ScriptLogLevel.Error)
+            {
+                scriptErrors.Add(message);
+            }
+        }
+
         return new RunSceneReport(
             scenePath,
             options.Frames,
@@ -51,6 +63,8 @@ public static class SceneRunner
             world.Entities.Count,
             CollectObjects(world),
             simulation.FailedSystems,
+            scriptLogs,
+            scriptErrors,
             warnings,
             outputPath,
             backendName);

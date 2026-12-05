@@ -22,7 +22,7 @@ The goal is a practical engine, not a Roblox clone. It should feel quick and app
 
 Early implementation. The Avalonia editor shell now has the main Studio-like layout: hierarchy, inspector, viewport area, asset browser, console, toolbar, menus, status bar, selection, node creation, duplication, deletion, play mode state, and transform editing.
 
-The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. `LuauEngine.Rendering` now draws scenes offscreen: lit meshes, alpha-blended sprites, and an optional ground grid, shown in the editor viewport. `LuauEngine.Runtime` has keyboard and mouse input, named input actions, and a fixed-step game loop that drives physics and audio. Gameplay scripting and networked gameplay aren't wired up yet.
+The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. `LuauEngine.Rendering` now draws scenes offscreen: lit meshes, alpha-blended sprites, and an optional ground grid, shown in the editor viewport. `LuauEngine.Runtime` has keyboard and mouse input, named input actions, and a fixed-step game loop that drives scripts, physics and audio. Networked gameplay isn't wired up yet.
 
 `LuauEngine.Physics` adds 3D physics on BepuPhysics. Scenes can hold rigidbody, box, sphere, and capsule collider components. `PhysicsWorld` steps them against an ECS world, with collision layers, triggers, raycasts, and contact events. `PhysicsWorld2D` is a simpler deterministic engine for the world XY plane, with axis-aligned box and circle colliders, friction, bounciness, kinematic platforms, overlap queries, and the same layers and events. Cameras can be orthographic for 2D scenes.
 
@@ -58,6 +58,23 @@ dotnet run --project tools/LuauEngine.RenderScene -c Release -- \
   --scene samples/starter/assets/scenes/main.scene --project samples/starter \
   --out artifacts/render/starter.png [--width 1280 --height 720] [--grid] [--editor-camera]
 ```
+
+## Scripting
+
+Scenes carry behaviour in Luau scripts. Add a `script` component pointing at a `.luau` asset, and the script system runs lifecycle methods on one instance per entity: `start`, `update(dt)`, `fixed_update(dt)`, `destroy`, and physics callbacks such as `on_contact_began(other)`. Scripts use engine namespaces like `transform`, `input`, `time`, `physics`, `audio`, `scene`, `state`, `render` and `log`:
+
+```lua
+local Player = { speed = 6 }
+
+function Player:update(dt)
+	local move = input.axis("move")
+	transform.translate(self.entity, vector.create(move.x, 0, move.y) * (self.speed * dt))
+end
+
+return Player
+```
+
+Scripts are sandboxed: no file or process access, a 50 ms per-call budget, and errors disable only the broken instance. Everything it prints or logs lands in the host's script log with the asset path and entity name.
 
 ## Run a scene headlessly
 
