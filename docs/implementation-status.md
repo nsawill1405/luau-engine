@@ -18,7 +18,8 @@ This is the handoff for the next implementation agent. Work one section at a tim
 - Snapshot rates and bandwidth: snapshots are split to fit LiteNetLib's unreliable packet limit, sent every `SnapshotSettings.TicksPerSnapshot` ticks through `SendSnapshotIfDue`, and carry only changed transforms between keyframes. `LastSnapshotStats` reports what the last send cost.
 - Reconciliation and prediction (protocol version 4): the host buffers at most 8 inputs per peer and acknowledges the last applied input in every per-peer snapshot. Clients keep unacknowledged `PendingInputs`. With `EnablePrediction`, the owned entity moves on `SendInput` and is corrected to host state plus a replay of pending input when a snapshot includes it. Entities that change are resent for `RedundantSnapshots` snapshots so a lost packet doesn't leave them stale.
 - Interpolation: with `EnableInterpolation`, remote entities render `DelayTicks` behind the newest snapshot and blend between samples. Game code advances it with `AdvanceInterpolation`.
-- Editor scene model: the outliner and inspector edit a real `SceneDocument` through thin observable adapters (`SceneNode`, `TransformState`, `SceneComponent`). Save, Save As and Open go through `SceneSerializer`, with unsaved-changes tracking and a discard confirmation.
+- Sessions: `NetworkDisconnectReason` reports why a session ended (timeout, rejection, protocol mismatch, kick, host shutdown, local stop). The protocol version is checked in the connection request. Clients expose `State`, `LastDisconnectReason` and `RoundTripTimeMs`, `NetworkSettings` configures timeouts, and `TransformReplicationClient.IsSessionReady` turns true after the welcome and first manifest.
+- Editor scene model: the outliner and inspector edit a real `SceneDocument` through thin observable adapters (`SceneNode`, `TransformState`, `SceneComponent`). Save, Save As and Open go through `SceneSerializer`, with unsaved-changes tracking and a discard confirmation. Undo and redo restore serialized scene states (`SceneHistory`, 100 steps, edits to one field collapse into one step). The editor has platform shortcuts and asks before closing a window with unsaved changes.
 - Engine MCP server: `tools/LuauEngine.Mcp`, registered in `.devin/mcp_config.json`. It reads and edits `.scene` files and renders the real editor window to PNG headlessly through `src/LuauEngine.Editor.Headless`.
 
 ## Main projects
@@ -46,7 +47,7 @@ dotnet test LuauEngine.sln --configuration Release --no-build
 python3 ~/repos/agent-vault/tools/style_lint.py <changed-cs-files>
 ```
 
-Current test count before the next section: 158 passing tests.
+Current test count before the next section: 202 passing tests.
 
 Never verify UI by clicking, typing, or opening visible windows on William's machine; he works in the background. Use the headless UI tests (`[AvaloniaFact]` in the test project), the MCP `render_editor` tool, or `EditorSnapshotRenderer`.
 
@@ -59,21 +60,20 @@ If the machine only has a newer .NET runtime than net8.0, run the test and valid
 3. ✅ Integrate Luau scripting VM.
 4. ✅ Build Avalonia editor UI shell.
 5. ✅ Implement ECS scene model and serialization.
-6. 🔨 Implement small co-op networking — in progress.
-7. ⬜ Implement assets, physics, and audio foundations.
+6. ✅ Implement small co-op networking (encryption, NAT traversal and host migration deferred).
+7. 🔨 Implement assets, physics, and audio foundations — in progress.
 8. ⬜ Create playable 2D and 3D vertical slices.
 9. ✅ Migrate the editor’s temporary `SceneNode` document onto `LuauEngine.Scene`.
 
-## Immediate next section: finish small co-op networking
+## Immediate next section: assets, physics, and audio
 
-Input, ownership, spawn/destroy, snapshot rates, reconciliation, prediction, and interpolation are done. Continue with structured disconnect reasons, timeouts, and session state. Keep host authority final.
+Small co-op networking is done. Encryption, NAT traversal, and host migration wait until a vertical slice needs them. The editor's network chip still has no live session behind it.
 
-Prediction corrections are not smoothed visually yet, and input acks only cover the newest processed sequence. Session work should give the editor's network chip (`MainWindowViewModel.NetworkMode`) a real source.
+Next, in order:
 
-### Remaining networking work
-
-1. Structured disconnect reasons, timeouts, and session state.
-2. Encryption, NAT traversal, and host migration only after the small-session model works.
+1. Asset pipeline: sidecar `.meta` files with stable IDs, an `AssetDatabase`, importers for textures, meshes, audio, scripts, materials and scenes, and a real Assets panel.
+2. 3D physics through BepuPhysics behind engine-owned types: rigidbody and collider components, raycasts, layers, triggers and contact events. 2D physics comes later.
+3. Audio: loading clips through the asset pipeline, positional and non-positional playback, volume, pitch, looping, and voice limits.
 
 ## Important invariants
 
@@ -88,7 +88,7 @@ Prediction corrections are not smoothed visually yet, and input acks only cover 
 
 ## Editor notes
 
-The editor is backed by `SceneDocument`. The "Main Scene" root node is display-only and never saved. Object kinds come from components (`SceneNodeKinds`). Still missing: undo/redo, an unsaved-changes prompt when closing the window, component removal, drag-and-drop reparenting, and editing component fields other than the transform.
+The editor is backed by `SceneDocument`. The "Main Scene" root node is display-only and never saved. Object kinds come from components (`SceneNodeKinds`). Still missing: component removal, drag-and-drop reparenting, and editing component fields other than the transform.
 
 ## Validation notes
 

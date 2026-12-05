@@ -31,6 +31,10 @@ public sealed class SceneComponent
             SpriteRendererComponent => new SceneComponent("Sprite", "Object", component),
             ScriptComponent => new SceneComponent("Luau Script", "Scripting", component),
             NetworkReplicationComponent => new SceneComponent("Network Replication", "Network", component),
+            RigidbodyComponent => new SceneComponent("Rigidbody", "Physics", component),
+            BoxColliderComponent => new SceneComponent("Box Collider", "Physics", component),
+            SphereColliderComponent => new SceneComponent("Sphere Collider", "Physics", component),
+            CapsuleColliderComponent => new SceneComponent("Capsule Collider", "Physics", component),
             _ => throw new ArgumentException(
                 $"Component type {component.GetType().Name} cannot be shown in the editor.",
                 nameof(component))

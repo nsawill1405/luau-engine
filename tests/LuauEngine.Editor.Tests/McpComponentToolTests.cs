@@ -70,9 +70,61 @@ public sealed class McpComponentToolTests
         McpException duplicate = Assert.Throws<McpException>(
             () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "camera"));
         Assert.Throws<McpException>(
-            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "rigidbody"));
+            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "audio_source"));
 
         Assert.Contains("already has a camera component", duplicate.Message);
+        Assert.Equal(2, SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0].Components.Count);
+    }
+
+    [Fact]
+    public void AddComponentAddsColliderThenRigidbody()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "empty");
+
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "capsule_collider");
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "rigidbody");
+
+        SceneObjectView saved = SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0];
+        CapsuleColliderView capsule = Assert.IsType<CapsuleColliderView>(saved.Components[1]);
+        RigidbodyView rigidbody = Assert.IsType<RigidbodyView>(saved.Components[2]);
+        Assert.Equal(0.5, capsule.Radius);
+        Assert.Equal(1.0, capsule.Length);
+        Assert.Equal(new[] { 0.0, 0.0, 0.0 }, capsule.Center);
+        Assert.Equal(uint.MaxValue, capsule.CollidesWith);
+        Assert.Equal("Dynamic", rigidbody.BodyType);
+        Assert.Equal(1.0, rigidbody.Mass);
+        Assert.True(rigidbody.UseGravity);
+    }
+
+    [Theory]
+    [InlineData("box_collider", typeof(BoxColliderView))]
+    [InlineData("sphere_collider", typeof(SphereColliderView))]
+    public void AddComponentAddsEachColliderType(string type, Type expectedView)
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "empty");
+
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, type);
+
+        SceneObjectView saved = SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0];
+        Assert.IsType(expectedView, saved.Components[1]);
+    }
+
+    [Fact]
+    public void AddComponentRejectsInvalidPhysicsSetups()
+    {
+        using TempWorkspace workspace = new();
+        string id = CreateSceneWithObject(workspace, "empty");
+
+        McpException noCollider = Assert.Throws<McpException>(
+            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "rigidbody"));
+        SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "box_collider");
+        McpException secondCollider = Assert.Throws<McpException>(
+            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "sphere_collider"));
+
+        Assert.Contains("rigidbody but no collider", noCollider.Message);
+        Assert.Contains("more than one collider", secondCollider.Message);
         Assert.Equal(2, SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0].Components.Count);
     }
 
