@@ -140,6 +140,13 @@ public partial class MainWindowViewModel
             return;
         }
 
+        OpenScenePath(path);
+    }
+
+    // opens a scene file directly; a broken file logs an error and leaves the open scene alone
+    public void OpenScenePath(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         SceneDocument? loadedDocument = TryReadScene(path);
         if (loadedDocument is null)
         {
