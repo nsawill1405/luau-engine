@@ -23,6 +23,7 @@ public partial class ViewportPanel
     private double moveDragPlaneY;
     private double lastAxisParameter;
     private double lastRingAngle = double.NaN;
+    private System.Numerics.Vector3 lastPlaneHit;
 
     public ViewportDragMode DragMode => dragMode;
 
@@ -317,6 +318,12 @@ public partial class ViewportPanel
             {
                 lastRingAngle = RingAngle(ray, world.Translation, activeGizmoAxis, world);
             }
+            else if (activeGizmoAxis >= 3)
+            {
+                System.Numerics.Vector3 normal = PlaneDragNormal(activeGizmoAxis, world);
+                double? hit = RayPlaneHit(ray, world.Translation, normal);
+                lastPlaneHit = hit is null ? world.Translation : ray.At(hit.Value);
+            }
             else
             {
                 lastAxisParameter = ClosestParameterOnAxis(ray, world.Translation, AxisDirectionInWorld(activeGizmoAxis, world));
@@ -342,6 +349,21 @@ public partial class ViewportPanel
 
         if (viewModel.IsMoveTool)
         {
+            if (activeGizmoAxis >= 3)
+            {
+                // plane handles and the centre ball drag on their own plane through the object
+                System.Numerics.Vector3 normal = PlaneDragNormal(activeGizmoAxis, world);
+                double? hit = RayPlaneHit(ray, center, normal);
+                if (hit is not null)
+                {
+                    System.Numerics.Vector3 onPlane = ray.At(hit.Value);
+                    viewModel.MoveSelectionBy(onPlane - lastPlaneHit);
+                    lastPlaneHit = onPlane;
+                }
+
+                return;
+            }
+
             if (activeGizmoAxis >= 0)
             {
                 System.Numerics.Vector3 axisDirection = AxisDirectionInWorld(activeGizmoAxis, world);
@@ -415,6 +437,17 @@ public partial class ViewportPanel
             System.Numerics.Vector3.UnitZ,
         };
         return System.Numerics.Vector3.Normalize(System.Numerics.Vector3.TransformNormal(axes[axis], world));
+    }
+
+    // handles 3-5 drag in the plane perpendicular to axes 0-2; the ball uses the camera plane
+    private System.Numerics.Vector3 PlaneDragNormal(int handle, System.Numerics.Matrix4x4 world)
+    {
+        if (handle == 6)
+        {
+            return viewModel!.EditorCamera.Forward;
+        }
+
+        return AxisDirectionInWorld(handle - 3, world);
     }
 
     private static double? RayPlaneHit(Ray3 ray, System.Numerics.Vector3 planePoint, System.Numerics.Vector3 planeNormal)

@@ -10,19 +10,19 @@
     <Grid ColumnDefinitions="Auto,*,Auto">
       <Menu VerticalAlignment="Center">
         <MenuItem Header="File">
-          <MenuItem x:Name="NewSceneItem" Header="New Scene" Command="{Binding NewSceneCommand}" />
-          <MenuItem x:Name="OpenSceneItem" Header="Open Scene" Command="{Binding OpenSceneCommand}" />
-          <MenuItem x:Name="SaveSceneItem" Header="Save Scene" Command="{Binding SaveSceneCommand}" />
+          <MenuItem x:Name="NewSceneItem" Header="New Scene" HotKey="Ctrl+N" Command="{Binding NewSceneCommand}" />
+          <MenuItem x:Name="OpenSceneItem" Header="Open Scene" HotKey="Ctrl+O" Command="{Binding OpenSceneCommand}" />
+          <MenuItem x:Name="SaveSceneItem" Header="Save Scene" HotKey="Ctrl+S" Command="{Binding SaveSceneCommand}" />
           <MenuItem x:Name="SaveSceneAsItem" Header="Save Scene As" Command="{Binding SaveSceneAsCommand}" />
           <Separator />
           <MenuItem Header="Import Asset" Command="{Binding ImportAssetCommand}" />
         </MenuItem>
         <MenuItem Header="Edit">
-          <MenuItem x:Name="UndoItem" Header="{Binding UndoMenuText}" Command="{Binding UndoCommand}" />
-          <MenuItem x:Name="RedoItem" Header="{Binding RedoMenuText}" Command="{Binding RedoCommand}" />
+          <MenuItem x:Name="UndoItem" Header="{Binding UndoMenuText}" HotKey="Ctrl+Z" Command="{Binding UndoCommand}" />
+          <MenuItem x:Name="RedoItem" Header="{Binding RedoMenuText}" HotKey="Ctrl+Y" Command="{Binding RedoCommand}" />
           <Separator />
-          <MenuItem x:Name="DuplicateItem" Header="Duplicate Selection" Command="{Binding DuplicateSelectionCommand}" />
-          <MenuItem x:Name="DeleteItem" Header="Delete Selection" Command="{Binding DeleteSelectionCommand}" />
+          <MenuItem x:Name="DuplicateItem" Header="Duplicate Selection" HotKey="Ctrl+D" Command="{Binding DuplicateSelectionCommand}" />
+          <MenuItem x:Name="DeleteItem" Header="Delete Selection" HotKey="Delete" Command="{Binding DeleteSelectionCommand}" />
           <MenuItem x:Name="UnparentItem" Header="Unparent Selection" Command="{Binding UnparentSelectionCommand}" />
           <MenuItem x:Name="MoveUpItem" Header="Move Up" Command="{Binding MoveSelectionUpCommand}" />
           <MenuItem x:Name="MoveDownItem" Header="Move Down" Command="{Binding MoveSelectionDownCommand}" />
