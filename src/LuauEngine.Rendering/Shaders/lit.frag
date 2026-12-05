@@ -30,18 +30,34 @@ layout(location = 0) out vec4 OutColor;
 // keeps the inverse-square term finite when a surface touches the light
 const float MinimumDistanceSquared = 0.01;
 
+// specular stays subtle and plastic like roblox materials: broad lobe, modest strength
+const float SpecularShininess = 32.0;
+const float SpecularStrength = 0.35;
+
 void main()
 {
     // texture coordinates start at the bottom-left like OBJ files, texture rows start at the top
     vec2 textureCoordinate = vec2(fsTexCoord.x, 1.0 - fsTexCoord.y);
     vec4 surface = BaseColor * texture(sampler2D(BaseTexture, BaseSampler), textureCoordinate);
     vec3 normal = normalize(fsWorldNormal);
-    vec3 light = AmbientColor.rgb;
+    vec3 viewDirection = normalize(CameraPosition.xyz - fsWorldPosition);
+
+    // hemisphere ambient: the sky lights upward faces cool and bright, the ground bounces
+    // warm and dim, so even unlit faces pick up shape instead of one flat wash
+    float upAmount = normal.y * 0.5 + 0.5;
+    vec3 skyAmbient = AmbientColor.rgb * vec3(1.05, 1.1, 1.25);
+    vec3 groundAmbient = AmbientColor.rgb * vec3(0.55, 0.5, 0.42);
+    vec3 light = mix(groundAmbient, skyAmbient, upAmount);
+    vec3 specular = vec3(0.0);
 
     if (SunDirection.w > 0.5)
     {
-        float sunAmount = max(dot(normal, -SunDirection.xyz), 0.0);
-        light += SunColor.rgb * sunAmount;
+        vec3 sunDiffuse = SunColor.rgb * max(dot(normal, -SunDirection.xyz), 0.0);
+        vec3 halfway = normalize(viewDirection - SunDirection.xyz);
+        float sunSpec = pow(max(dot(normal, halfway), 0.0), SpecularShininess) * SpecularStrength;
+        // specular only appears where the diffuse term can see the sun at all
+        specular += SunColor.rgb * sunSpec * step(0.001, dot(normal, -SunDirection.xyz));
+        light += sunDiffuse;
     }
 
     int pointCount = int(LightCounts.x);
@@ -56,5 +72,6 @@ void main()
         light += PointColors[index].rgb * (falloff * window * facing);
     }
 
-    OutColor = vec4(min(surface.rgb * light, vec3(1.0)), surface.a);
+    vec3 litSurface = surface.rgb * light + specular * surface.rgb;
+    OutColor = vec4(min(litSurface, vec3(1.0)), surface.a);
 }

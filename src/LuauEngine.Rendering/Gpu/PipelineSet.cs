@@ -68,6 +68,16 @@ internal sealed class PipelineSet : IDisposable
             DepthStencilStateDescription.Disabled,
             RasterizerStateDescription.CullNone,
             PrimitiveTopology.TriangleList);
+        Sky = CreatePipeline(
+            factory,
+            "sky",
+            SkyVertexLayout(),
+            gridLayouts,
+            output,
+            BlendStateDescription.SingleAlphaBlend,
+            DepthStencilStateDescription.Disabled,
+            RasterizerStateDescription.CullNone,
+            PrimitiveTopology.TriangleList);
         Grid = CreatePipeline(
             factory,
             "grid",
@@ -89,6 +99,8 @@ internal sealed class PipelineSet : IDisposable
     public Pipeline Sprite { get; }
 
     public Pipeline Overlay { get; }
+
+    public Pipeline Sky { get; }
 
     public Pipeline Grid { get; }
 
@@ -139,6 +151,12 @@ internal sealed class PipelineSet : IDisposable
             Element("Position", VertexElementFormat.Float3),
             Element("Normal", VertexElementFormat.Float3),
             Element("TexCoord", VertexElementFormat.Float2));
+    }
+
+    private static VertexLayoutDescription SkyVertexLayout()
+    {
+        return new VertexLayoutDescription(
+            Element("vsNdcPosition", VertexElementFormat.Float2));
     }
 
     private static VertexLayoutDescription GridVertexLayout()
