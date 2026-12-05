@@ -6,4 +6,9 @@ public sealed class NetworkReplicationException : Exception
         : base(message)
     {
     }
+
+    public NetworkReplicationException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
 }

@@ -13,6 +13,7 @@ This is the handoff for the next implementation agent. Work one section at a tim
 - Networking transport: `LuauEngine.Networking` wraps LiteNetLib host/client setup behind engine-owned types with explicit polling.
 - Transform replication spike: replication is opt-in through `NetworkReplicationComponent`. Host-assigned network entity IDs are bound to scene object IDs, and transform snapshots replicate to clients.
 - Transform snapshots use LiteNetLib sequenced unreliable delivery. Bindings and control messages use reliable ordered delivery.
+- Input and ownership (protocol version 2): the host sends each joining peer a welcome with its host-side peer ID, then gives it one unowned entity marked `AssignToJoiningPeer`. Ownership is released and handed to a peer with no entity when the owner disconnects, and bindings are rebroadcast. Clients send one clamped, sequenced input command per fixed step through `TransformReplicationClient.SendInput`. The host rejects stale, duplicate, non-finite and malformed commands and counts them in `RejectedInputCount`. Valid commands are queued per peer, and game code applies at most one per peer per fixed step through `TransformReplicationHost.ApplyQueuedInputs`.
 
 ## Main projects
 
@@ -39,7 +40,9 @@ dotnet test LuauEngine.sln --configuration Release --no-build
 python3 ~/repos/agent-vault/tools/style_lint.py <changed-cs-files>
 ```
 
-Current test count before the next section: 19 passing tests.
+Current test count before the next section: 31 passing tests.
+
+If the machine only has a newer .NET runtime than net8.0, run the test and validation commands with `DOTNET_ROLL_FORWARD=Major`. Do not change the target framework for this.
 
 ## Task list
 
@@ -55,25 +58,9 @@ Current test count before the next section: 19 passing tests.
 
 ## Immediate next section: finish small co-op networking
 
-The next useful PR is client input commands and ownership. A spike was started but not finished or committed; do not look for it in `main`. Use these notes as the intended design, not as existing code.
+Input commands and ownership are done. Continue with the list below, starting with dynamic spawn and destruction replication. Keep host authority final.
 
-### Input and ownership design
-
-- Extend `NetworkReplicationComponent` with `AssignToJoiningPeer`.
-- Extend `NetworkEntityBinding` with `OwnerPeerId`.
-- Bump the replication protocol version because the binding layout changes.
-- Add a reliable ordered welcome message from host to client containing the host-side peer ID. The client cannot infer that ID from LiteNetLib.
-- When a peer joins, the host assigns it one unowned replicated entity marked `AssignToJoiningPeer`.
-- When a peer disconnects, release that ownership and rebroadcast bindings.
-- Add a sequenced unreliable client input command message. A command should contain a sequence number and clamped movement vector.
-- Clients send one input command per fixed simulation step.
-- The host queues input commands per peer. Do not mutate transforms directly inside the network receive event.
-- During each fixed step, the host applies at most one queued input command per peer to the entity whose `NetworkIdentityComponent.OwnerPeerId` matches that peer.
-- Ignore stale or duplicate input sequence numbers.
-- Clamp input magnitude to 1 and reject non-finite values.
-- Host authority is final. Client-side prediction is later work.
-
-### Networking work after input/ownership
+### Remaining networking work
 
 1. Dynamic spawn and destruction replication for runtime-created entities.
 2. Snapshot rates and bandwidth control.

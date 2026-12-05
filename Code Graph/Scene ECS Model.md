@@ -13,7 +13,7 @@ tags:
 
 `EcsWorld` creates integer runtime `Entity` values and stores typed `EngineComponent` instances by component type. `SceneWorldFactory` instantiates a document into a world, generates `NameComponent` and `HierarchyComponent`, and clones serialized components so runtime mutation does not edit the scene document.
 
-The current model is deliberately small. It supports transform, camera, light, mesh renderer, sprite renderer, and script asset reference components. Systems, prefab instances, editor-only nodes, network IDs, rigid bodies, colliders, and serialized script fields are still follow-up work.
+The current model is deliberately small. It supports transform, camera, light, mesh renderer, sprite renderer, script asset reference, network identity, and network replication components. Systems, prefab instances, editor-only nodes, rigid bodies, colliders, and serialized script fields are still follow-up work.
 
 ## Links
 

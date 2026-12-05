@@ -10,7 +10,7 @@ public sealed class TransformReplicationTests
     public void ReplicationMessagesRoundTrip()
     {
         var objectId = SceneObjectId.New();
-        var bindings = new[] { new NetworkEntityBinding(7, objectId) };
+        var bindings = new[] { new NetworkEntityBinding(7, objectId, null) };
         var bindingPayload = TransformReplicationMessages.WriteSceneBinding(bindings);
         var binding = Assert.Single(TransformReplicationMessages.ReadSceneBinding(bindingPayload));
         Assert.Equal((uint)7, binding.NetworkId);
@@ -52,29 +52,16 @@ public sealed class TransformReplicationTests
 
         host.Start(port, "replication-test");
         client.Connect("127.0.0.1", port, "replication-test");
-        PumpUntil(host, client, () => clientWorld.Query<NetworkIdentityComponent>().Any());
+        NetworkTestHelpers.PumpUntil(host, client, () => clientWorld.Query<NetworkIdentityComponent>().Any());
 
         var hostEntity = hostWorld.Query<NetworkIdentityComponent>().Single().Entity;
         var hostTransform = hostWorld.GetComponent<TransformComponent>(hostEntity);
         hostTransform.Position = new Vector3(4.0, 5.0, 6.0);
         replicationHost.SendSnapshot(hostWorld, 1);
-        PumpUntil(host, client, () => replicationClient.LatestTick == 1);
+        NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LatestTick == 1);
 
         var clientEntity = clientWorld.Query<NetworkIdentityComponent>().Single().Entity;
         var clientTransform = clientWorld.GetComponent<TransformComponent>(clientEntity);
         Assert.Equal(6.0, clientTransform.Position.Z, precision: 5);
-    }
-
-    private static void PumpUntil(NetworkHost host, NetworkClient client, Func<bool> completed)
-    {
-        var deadline = DateTime.UtcNow.AddSeconds(3);
-        while (!completed() && DateTime.UtcNow < deadline)
-        {
-            host.Poll();
-            client.Poll();
-            Thread.Sleep(5);
-        }
-
-        Assert.True(completed(), "Timed out waiting for network replication.");
     }
 }
