@@ -89,6 +89,16 @@ public sealed class NetworkHost : IDisposable
         }
     }
 
+    public void BroadcastSequenced(byte[] payload)
+    {
+        foreach (var peer in _peers.Values)
+        {
+            var writer = new NetDataWriter();
+            writer.PutBytesWithLength(payload);
+            peer.Send(writer, DeliveryMethod.Sequenced);
+        }
+    }
+
     public void Stop()
     {
         _manager?.Stop();

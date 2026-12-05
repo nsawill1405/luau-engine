@@ -58,7 +58,7 @@ public sealed class TransformReplicationHost
                 transform.Scale));
         }
 
-        _host.Broadcast(TransformReplicationMessages.WriteSnapshot(tick, entries));
+        _host.BroadcastSequenced(TransformReplicationMessages.WriteSnapshot(tick, entries));
     }
 
     private void SendBindingToPeer(int peerId)
