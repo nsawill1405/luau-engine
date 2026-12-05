@@ -7,39 +7,56 @@
              x:DataType="vm:MainWindowViewModel">
   <UserControl.Resources>
     <converters:SceneNodeKindBrushConverter x:Key="SceneNodeKindBrushConverter" />
+    <converters:SceneNodeKindGeometryConverter x:Key="SceneNodeKindGeometryConverter" />
     <converters:PeerColorConverter x:Key="PeerColorConverter" />
   </UserControl.Resources>
 
   <Border Classes="panel">
     <DockPanel>
+      <!-- Roblox Studio Explorer Header -->
       <Border Classes="panelHeader" DockPanel.Dock="Top">
-        <TextBlock Classes="panelTitle" Text="OUTLINER" VerticalAlignment="Center" />
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+            <Path Width="14" Height="14" Stroke="#4DA3FF" StrokeThickness="1.5" Fill="Transparent" Data="M1.5,3.5 H6 L7.5,5.2 H13.5 V12 H1.5 Z" VerticalAlignment="Center" />
+            <TextBlock Classes="panelTitle" Text="Explorer" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <Button Classes="iconTool" Width="24" Height="24" MinHeight="24" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" ToolTip.Tip="Insert Part">
+              <Path Width="13" Height="13" Stroke="#5CA8FF" StrokeThickness="1.5" Data="M6.5,1.2 L11.5,4 V9 L6.5,11.8 L1.5,9 V4 Z M6.5,6.5 L11.5,4 M6.5,6.5 L1.5,4 M6.5,6.5 V11.8" />
+            </Button>
+            <Button Classes="iconTool" Width="24" Height="24" MinHeight="24" Command="{Binding AddNodeCommand}" CommandParameter="Empty" ToolTip.Tip="Insert Empty Folder">
+              <Path Width="13" Height="13" Stroke="#A0A7B8" StrokeThickness="1.5" Data="M1.5,3 H5.2 L6.5,4.5 H11.5 V10.5 H1.5 Z" />
+            </Button>
+            <Button Classes="iconTool" Width="24" Height="24" MinHeight="24" Command="{Binding DuplicateSelectionCommand}" ToolTip.Tip="Duplicate">
+              <Path Width="13" Height="13" Stroke="#B6BCC9" StrokeThickness="1.4" Data="M4.5,4.5 H11.5 V11.5 H4.5 Z M9,4.5 V2 H2 V9 H4.5" />
+            </Button>
+            <Button Classes="iconTool" Width="24" Height="24" MinHeight="24" Command="{Binding DeleteSelectionCommand}" ToolTip.Tip="Delete">
+              <Path Width="13" Height="13" Stroke="#F05D5E" StrokeThickness="1.4" Data="M2.5,3.8 H10.5 M5,3.8 V2.2 H8 V3.8 M3.5,3.8 L4.1,11.5 H8.9 L9.5,3.8" />
+            </Button>
+          </StackPanel>
+        </Grid>
       </Border>
 
+      <!-- Filter workspace input -->
       <Border DockPanel.Dock="Top"
               BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="0,0,0,1"
               Padding="8,6">
-        <TextBox Watermark="Search" IsUndoEnabled="False" />
+        <TextBox Watermark="Filter workspace" IsUndoEnabled="False" MinHeight="26" />
       </Border>
 
+      <!-- Compact Studio quick-action footer -->
       <Border DockPanel.Dock="Bottom"
-              Background="{StaticResource EditorPanelBrush}"
+              Background="{StaticResource EditorPanelAltBrush}"
               BorderBrush="{StaticResource EditorBorderSoftBrush}"
               BorderThickness="0,1,0,0"
-              Padding="8,6">
-        <Grid RowDefinitions="Auto,Auto">
-          <WrapPanel>
-            <Button Content="+ Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
-            <Button Content="+ Mesh" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
-            <Button Content="+ Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
-          </WrapPanel>
-          <WrapPanel Grid.Row="1" Margin="0,2,0,0">
-            <Button Classes="ghost" Content="Duplicate" Command="{Binding DuplicateSelectionCommand}" />
-            <Button Classes="ghost" Content="Delete" Command="{Binding DeleteSelectionCommand}" />
-            <Button Classes="ghost" Content="Unparent" Command="{Binding UnparentSelectionCommand}" />
-          </WrapPanel>
-        </Grid>
+              Padding="8,5">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Button Classes="ghost" Padding="7,2" MinHeight="22" FontSize="11" Content="+ Part" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
+          <Button Classes="ghost" Padding="7,2" MinHeight="22" FontSize="11" Content="+ Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
+          <Button Classes="ghost" Padding="7,2" MinHeight="22" FontSize="11" Content="+ Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
+          <Button Classes="ghost" Padding="7,2" MinHeight="22" FontSize="11" Content="Unparent" Command="{Binding UnparentSelectionCommand}" />
+        </StackPanel>
       </Border>
 
       <Panel>
@@ -47,7 +64,7 @@
                   ItemsSource="{Binding RootNodes}"
                   SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
                   DragDrop.AllowDrop="True"
-                  Margin="3">
+                  Margin="4,3">
           <TreeView.Styles>
             <Style Selector="TreeViewItem">
               <Setter Property="IsExpanded" Value="True" />
@@ -55,24 +72,27 @@
           </TreeView.Styles>
           <TreeView.ItemTemplate>
             <TreeDataTemplate DataType="{x:Type models:SceneNode}" ItemsSource="{Binding Children}">
-              <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                <Border Width="8"
-                        Height="8"
-                        Background="{Binding Kind, Converter={StaticResource SceneNodeKindBrushConverter}}"
-                        CornerRadius="2"
-                        Margin="0,0,7,0"
-                        VerticalAlignment="Center" />
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Path Width="14"
+                      Height="14"
+                      Stretch="Uniform"
+                      Stroke="{Binding Kind, Converter={StaticResource SceneNodeKindBrushConverter}}"
+                      StrokeThickness="1.5"
+                      Fill="Transparent"
+                      Data="{Binding Kind, Converter={StaticResource SceneNodeKindGeometryConverter}}"
+                      Margin="0,0,7,0"
+                      VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12" />
                 <Border Grid.Column="2"
                         IsVisible="{Binding HasOwner}"
                         Background="{Binding OwnerPeerId, Converter={StaticResource PeerColorConverter}}"
-                        CornerRadius="7"
-                        Padding="5,1"
+                        CornerRadius="8"
+                        Padding="6,1"
                         Margin="6,0,0,0"
                         VerticalAlignment="Center">
                   <TextBlock Text="{Binding OwnerBadgeText}"
-                             Foreground="#101418"
-                             FontSize="11"
+                             Foreground="#0E1217"
+                             FontSize="10.5"
                              FontWeight="SemiBold" />
                 </Border>
               </Grid>
@@ -88,7 +108,7 @@
                   Background="{StaticResource EditorAccentBrush}"
                   IsVisible="False" />
           <Border x:Name="DropBox"
-                  CornerRadius="3"
+                  CornerRadius="5"
                   BorderThickness="1"
                   BorderBrush="{StaticResource EditorAccentBrush}"
                   Background="{StaticResource EditorAccentSoftBrush}"

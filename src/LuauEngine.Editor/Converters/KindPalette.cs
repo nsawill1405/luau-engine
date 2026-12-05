@@ -5,17 +5,18 @@ namespace LuauEngine.Editor.Converters;
 
 public static class KindPalette
 {
-    public static readonly SolidColorBrush SceneBrush = new(Color.Parse("#9AA3AE"));
-    public static readonly SolidColorBrush EmptyBrush = new(Color.Parse("#9AA3AE"));
-    public static readonly SolidColorBrush CameraBrush = new(Color.Parse("#5ED1E8"));
-    public static readonly SolidColorBrush LightBrush = new(Color.Parse("#F2C94C"));
-    public static readonly SolidColorBrush MeshBrush = new(Color.Parse("#F08A4B"));
-    public static readonly SolidColorBrush SpriteBrush = new(Color.Parse("#FF7AA8"));
-    public static readonly SolidColorBrush ScriptBrush = new(Color.Parse("#B48CFF"));
-    public static readonly SolidColorBrush NetworkBrush = new(Color.Parse("#3FCF8E"));
-    public static readonly SolidColorBrush PhysicsBrush = new(Color.Parse("#7FA8B8"));
+    public static readonly SolidColorBrush SceneBrush = new(Color.Parse("#4DA3FF"));
+    public static readonly SolidColorBrush EmptyBrush = new(Color.Parse("#A0A7B8"));
+    public static readonly SolidColorBrush CameraBrush = new(Color.Parse("#4ED4F0"));
+    public static readonly SolidColorBrush LightBrush = new(Color.Parse("#F6C945"));
+    public static readonly SolidColorBrush MeshBrush = new(Color.Parse("#5CA8FF"));
+    public static readonly SolidColorBrush SpriteBrush = new(Color.Parse("#FF78B4"));
+    public static readonly SolidColorBrush ScriptBrush = new(Color.Parse("#47D19A"));
+    public static readonly SolidColorBrush NetworkBrush = new(Color.Parse("#34D399"));
+    public static readonly SolidColorBrush PhysicsBrush = new(Color.Parse("#8B9EF8"));
     public static readonly SolidColorBrush AudioBrush = new(Color.Parse("#E39BD0"));
-    public static readonly SolidColorBrush CoreBrush = new(Color.Parse("#6B7480"));
+    public static readonly SolidColorBrush PostBrush = new(Color.Parse("#FB923C"));
+    public static readonly SolidColorBrush CoreBrush = new(Color.Parse("#6F7789"));
 
     public static SolidColorBrush ForKind(SceneNodeKind kind)
     {
