@@ -4,6 +4,8 @@ Updated: 2026-12-05.
 
 This is the handoff for the next implementation agent. Work one section at a time. Subagents are fine for independent parts. Do not enable Devin Review or other automated code-review analysis on this repository. Open PRs, but do not merge them unless William asks or merges them himself.
 
+Target platform: macOS only for now. CI runs on `macos-latest`. Leave existing cross-platform code in place, but don't add Linux or Windows work or CI until William asks.
+
 ## What is merged
 
 - Editor UI shell: Avalonia Workbench layout with cool grey surfaces and a Luau blue accent that only marks selection and the active tool. It has a floating viewport toolbar, outliner, inspector, viewport, assets, console, play-state UI, one colour per object type (`KindPalette`), and a status-bar network chip bound to `MainWindowViewModel.NetworkMode`.
