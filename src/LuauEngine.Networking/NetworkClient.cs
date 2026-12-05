@@ -70,6 +70,16 @@ public sealed class NetworkClient : IDisposable
 
     public void Send(byte[] payload)
     {
+        SendPayload(payload, DeliveryMethod.ReliableOrdered);
+    }
+
+    public void SendSequenced(byte[] payload)
+    {
+        SendPayload(payload, DeliveryMethod.Sequenced);
+    }
+
+    private void SendPayload(byte[] payload, DeliveryMethod deliveryMethod)
+    {
         ArgumentNullException.ThrowIfNull(payload);
         if (_serverPeer == null)
         {
@@ -78,7 +88,7 @@ public sealed class NetworkClient : IDisposable
 
         var writer = new NetDataWriter();
         writer.PutBytesWithLength(payload);
-        _serverPeer.Send(writer, DeliveryMethod.ReliableOrdered);
+        _serverPeer.Send(writer, deliveryMethod);
     }
 
     public void Stop()
@@ -86,8 +96,13 @@ public sealed class NetworkClient : IDisposable
         _manager?.Stop();
         _manager = null;
         _serverPeer = null;
+        var wasConnected = IsConnected;
         IsConnected = false;
         IsRunning = false;
+        if (wasConnected)
+        {
+            Disconnected?.Invoke();
+        }
     }
 
     public void Dispose()

@@ -17,7 +17,11 @@ public sealed class SceneModelTests
             Scale = Vector3.One
         });
         child.AddComponent(new CameraComponent { FieldOfViewDegrees = 75.0 });
-        child.AddComponent(new NetworkReplicationComponent { ReplicateTransform = true });
+        child.AddComponent(new NetworkReplicationComponent
+        {
+            ReplicateTransform = true,
+            AssignToJoiningPeer = true
+        });
 
         var json = SceneSerializer.Serialize(scene);
         var roundTripped = SceneSerializer.Deserialize(json);
@@ -29,6 +33,7 @@ public sealed class SceneModelTests
         Assert.Equal(3.0, roundTrippedChild.GetComponent<TransformComponent>()!.Position.Z);
         Assert.Equal(75.0, roundTrippedChild.GetComponent<CameraComponent>()!.FieldOfViewDegrees);
         Assert.True(roundTrippedChild.GetComponent<NetworkReplicationComponent>()!.ReplicateTransform);
+        Assert.True(roundTrippedChild.GetComponent<NetworkReplicationComponent>()!.AssignToJoiningPeer);
     }
 
     [Fact]
