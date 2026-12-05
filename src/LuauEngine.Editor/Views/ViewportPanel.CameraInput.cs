@@ -256,6 +256,20 @@ public partial class ViewportPanel
         double width = Bounds.Width;
         double height = Bounds.Height;
 
+        // a gizmo handle under the cursor wins over everything else
+        if (!viewModel.IsSelectTool)
+        {
+            int gizmoAxis = HitTestGizmo(point);
+            if (gizmoAxis >= 0)
+            {
+                activeGizmoAxis = gizmoAxis;
+                BeginToolDrag(point);
+                return true;
+            }
+        }
+
+        activeGizmoAxis = -1;
+
         // every tool picks first: clicking an object selects it, clicking empty space picks the scene root
         LuauEngine.Editor.Core.Models.SceneNode? hit = viewModel.PickNodeAt(point.X, point.Y, width, height);
         if (hit is not null)
@@ -308,18 +322,50 @@ public partial class ViewportPanel
             Ray3 endRay = viewModel.EditorCamera.ScreenPointToRay(point.X, point.Y, Bounds.Width, Bounds.Height);
             double? startHit = startRay.HitHorizontalPlane(moveDragPlaneY);
             double? endHit = endRay.HitHorizontalPlane(moveDragPlaneY);
-            if (startHit is not null && endHit is not null)
+            if (startHit is null || endHit is null)
             {
-                System.Numerics.Vector3 drag = endRay.At(endHit.Value) - startRay.At(startHit.Value);
-                viewModel.MoveSelectionBy(drag);
+                return;
             }
+
+            System.Numerics.Vector3 drag = endRay.At(endHit.Value) - startRay.At(startHit.Value);
+            if (activeGizmoAxis >= 0)
+            {
+                // project the drag onto the handle's world axis so the object slides along it
+                LuauEngine.Scene.SceneObject sceneObject = viewModel.SelectedNode.RequireSceneObject();
+                System.Numerics.Matrix4x4 world = LuauEngine.Editor.Core.Camera.SceneFraming.WorldMatrix(viewModel.Document, sceneObject);
+                System.Numerics.Vector3[] axes =
+                {
+                    System.Numerics.Vector3.UnitX,
+                    System.Numerics.Vector3.UnitY,
+                    System.Numerics.Vector3.UnitZ,
+                };
+                System.Numerics.Vector3 axisDirection = System.Numerics.Vector3.Normalize(
+                    System.Numerics.Vector3.TransformNormal(axes[activeGizmoAxis], world));
+                drag = axisDirection * System.Numerics.Vector3.Dot(drag, axisDirection);
+                viewModel.MoveSelectionAlongAxis(drag);
+                return;
+            }
+
+            viewModel.MoveSelectionBy(drag);
         }
         else if (viewModel.IsRotateTool)
         {
+            if (activeGizmoAxis >= 0)
+            {
+                viewModel.RotateSelectionAroundAxis(activeGizmoAxis, delta.X * 0.5);
+                return;
+            }
+
             viewModel.RotateSelectionBy(delta.X * 0.5);
         }
         else if (viewModel.IsScaleTool)
         {
+            if (activeGizmoAxis >= 0)
+            {
+                viewModel.ScaleSelectionAlongAxis(activeGizmoAxis, 1.0 + delta.X * 0.005);
+                return;
+            }
+
             viewModel.ScaleSelectionBy(1.0 + delta.X * 0.005);
         }
     }
