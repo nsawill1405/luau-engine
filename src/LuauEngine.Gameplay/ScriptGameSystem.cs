@@ -113,6 +113,7 @@ public sealed partial class ScriptGameSystem : IGameSystem
         }
 
         phase = ScriptPhase.Update;
+        Hud.Clear();
         StartNewInstances();
         ReleaseDisappearedInstances();
         foreach (ScriptInstance instance in LiveInstancesInOrder())

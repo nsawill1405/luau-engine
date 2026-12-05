@@ -17,7 +17,7 @@ Host calls cross the boundary once. A native trampoline reads the arguments, inv
 
 Scripts cannot use file or process APIs. Luau does not expose `io`, `require`, `loadstring`, or `os.execute` here. Each module thread receives a sandboxed global table, so global writes in one module do not leak into another. `print` is a host function and raises the runtime's `Printed` event instead of writing to stdout.
 
-Every module or method call runs under the configured instruction-time budget. The VM interrupt aborts runaway scripts with `script exceeded its time budget (N ms)`, and the VM remains usable. Method errors include the asset path, line, and a `stack:` traceback.
+Every module or method call runs under the configured time budget, measured as CPU time on the calling thread, so a busy machine that pauses the thread does not count against the script. The VM interrupt aborts runaway scripts with `script exceeded its time budget (N ms)`, and the VM remains usable. Method errors include the asset path, line, and a `stack:` traceback.
 
 The scripting project builds `libluau_bridge.dylib` with CMake when the native output is missing or stale. The library is copied as project output and travels through project references, so tests and stack validation can load it from their own output directories. The resolver also accepts `LUAU_BRIDGE_PATH` and the repository's `artifacts/luau-bridge-build` copy as fallbacks.
 

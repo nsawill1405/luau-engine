@@ -12,10 +12,13 @@ namespace LuauEngine.Gameplay;
 // by a step reach scripts at the start of the next one. RunScene and editor play mode share this wiring.
 public sealed class PlaySession : IDisposable
 {
+    private static readonly HudFrame EmptyHud = new();
+
     private readonly AudioSystem audio;
     private readonly PhysicsWorld? physics;
     private readonly PhysicsWorld2D? physics2D;
     private readonly GameLoop loop;
+    private readonly ScriptGameSystem? scripts;
     private bool disposed;
 
     public PlaySession(
@@ -35,7 +38,8 @@ public sealed class PlaySession : IDisposable
         List<IGameSystem> systems = new();
         if (SceneScripting.HasScripts(world))
         {
-            systems.Add(new ScriptGameSystem(assets, physics, audio, scriptLog, physics2D: physics2D));
+            scripts = new ScriptGameSystem(assets, physics, audio, scriptLog, physics2D: physics2D);
+            systems.Add(scripts);
         }
 
         if (physics is not null)
@@ -60,6 +64,9 @@ public sealed class PlaySession : IDisposable
     public EcsWorld World { get; }
 
     public InputState Input { get; }
+
+    // what scripts drew in the most recent update; empty when the scene has no scripts
+    public HudFrame Hud => scripts?.Hud ?? EmptyHud;
 
     public GameContext Context => loop.Context;
 

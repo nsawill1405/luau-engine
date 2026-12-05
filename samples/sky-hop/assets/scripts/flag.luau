@@ -15,6 +15,7 @@ function flag:on_trigger_entered(other: number)
 	local total = state.get("gems_total") or 0
 	if collected >= total then
 		self.won = true
+		state.set("won", true)
 		log.info("level complete")
 		return
 	end

@@ -42,7 +42,7 @@ public static class SceneRunner
         if (options.OutputPath is not null)
         {
             outputPath = Path.GetFullPath(options.OutputPath);
-            backendName = RenderFinalFrame(world, assets, options, outputPath, warnings);
+            backendName = RenderFinalFrame(world, assets, options, outputPath, warnings, simulation.Hud);
         }
 
         List<ScriptLogMessage> scriptLogs = new();
@@ -69,7 +69,8 @@ public static class SceneRunner
             scriptErrors,
             warnings,
             outputPath,
-            backendName);
+            backendName,
+            CollectHudTexts(simulation.Hud));
     }
 
     private static string RenderFinalFrame(
@@ -77,7 +78,8 @@ public static class SceneRunner
         AssetDatabase? assets,
         RunSceneOptions options,
         string outputPath,
-        List<string> warnings)
+        List<string> warnings,
+        LuauEngine.Gameplay.HudFrame hud)
     {
         RenderFrameRequest request = SceneRenderExtractor.Extract(
             world,
@@ -87,11 +89,23 @@ public static class SceneRunner
             options.Height,
             drawGrid: false);
         warnings.AddRange(request.Warnings);
+        request = request with { Overlay = LuauEngine.Gameplay.HudLayout.Resolve(hud, options.Width, options.Height) };
 
         using SceneRenderer renderer = new(options.Width, options.Height);
         RenderedFrame frame = renderer.Render(request);
         PngFile.Write(frame, outputPath);
         return renderer.BackendName;
+    }
+
+    private static List<string> CollectHudTexts(LuauEngine.Gameplay.HudFrame hud)
+    {
+        List<string> texts = new();
+        foreach (LuauEngine.Gameplay.HudText text in hud.Texts)
+        {
+            texts.Add(text.Text);
+        }
+
+        return texts;
     }
 
     private static List<ObjectPosition> CollectObjects(EcsWorld world)

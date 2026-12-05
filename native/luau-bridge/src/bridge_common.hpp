@@ -1,6 +1,6 @@
 #pragma once
 
-#include <chrono>
+#include <cstdint>
 #include <cstddef>
 #include <cstring>
 #include <mutex>
@@ -27,7 +27,8 @@ struct LuauBridgeVm
     bool sealed;
     int call_budget_ms;
     bool call_deadline_active;
-    std::chrono::steady_clock::time_point call_deadline;
+    // thread cpu time, so a busy machine pausing the thread doesn't count against the script
+    std::int64_t call_deadline_cpu_ns;
 };
 
 struct LuauBridgeCallFrame

@@ -21,6 +21,7 @@ Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, t
 - `SceneRenderer(width, height)` with `Resize` and `Render(request)` returning `RenderedFrame`. A device it cannot create surfaces as `RendererUnavailableException`.
 - `BuiltInMeshes.Cube` (24 vertices, 36 indices) and `Quad`, whose triangles follow the right-hand rule around their normals like the OBJ importer's output (the importer mirrors X and reverses winding, which keeps this). The left-handed view shows those as clockwise, so the `lit` pipeline treats clockwise faces as front.
 - `SceneRenderExtractor.Extract(world, assets, overrideCamera, width, height, drawGrid)` reads a running `EcsWorld`. The document overload builds a world with `SceneWorldFactory.CreateUnvalidatedWorld` and calls it, so documents and running games share one path. Both are pure CPU and covered by xUnit.
+- Overlay: `RenderFrameRequest.Overlay` (a `RenderOverlay` of `OverlayRect` and `OverlayText` elements in draw order) draws shapes and text on top of everything in final framebuffer pixels, origin top-left, +y down. Text is baked from the bundled Inter-Regular.ttf (OFL, licence in `Text/Inter-OFL.txt`) with StbTrueTypeSharp 1.26.13: printable ASCII 32-126, unknown characters become '?', '\n' breaks lines, one atlas per integer pixel size (clamped 8-160) cached in `FontAtlas`. `TextLayout` measures and lays out glyph quads in pure CPU.
 - `SceneImageExporter.Export(SceneRenderOptions)` loads a `.scene` file and its asset project (through `AssetProjectLoader`), renders, and writes a PNG through `PngFile` (StbImageWriteSharp 1.16.7).
 
 ## Extraction rules
@@ -34,7 +35,7 @@ Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, t
 
 ## GPU side
 
-- GLSL 450 sources in `Shaders/` are embedded resources, compiled at runtime with Veldrid.SPIRV 1.0.15 (`CreateFromSpirv`, cross-compiled to MSL on Metal). Pipelines: `lit` (base colour × texture, Lambert sun + ambient + point lights, back-face culling), `sprite` (alpha blend, no depth write, no culling) and `grid` (lines on y = 0).
+- GLSL 450 sources in `Shaders/` are embedded resources, compiled at runtime with Veldrid.SPIRV 1.0.15 (`CreateFromSpirv`, cross-compiled to MSL on Metal). Pipelines: `lit` (base colour × texture, Lambert sun + ambient + point lights, back-face culling), `sprite` (alpha blend, no depth write, no culling) `grid` (lines on y = 0) and `overlay` (alpha blend, no depth test or write, no culling, pixel-space orthographic projection from `CreateOrthographicOffCenter`). Overlay elements pack into one non-indexed vertex stream (`OverlayPacker`); each element is one draw with its own dynamic-offset slot, rects bind the shared white texel and text binds the size's atlas. The overlay shader flips v like the sprite one, so `FontAtlas` mirrors v to cancel it back out.
 - Every stage reads one uniform block, `DrawUniforms` (frame and object data together). Veldrid.SPIRV numbers Metal buffers by first use rather than by set, so two blocks in one stage could bind to the wrong slots.
 - All draw uniforms are written into one buffer before recording and bound with dynamic offsets, so no uniform buffer is updated between draws inside a command list.
 - GPU meshes and textures are cached by the caller's key and uploaded again when the data instance for a key changes. Using one key with two instances in the same frame throws.
@@ -43,7 +44,7 @@ Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, t
 ## Consumers
 
 - `tools/LuauEngine.RenderScene`: `--scene <path> --out <png> [--width --height --project --grid --editor-camera]`. `--editor-camera` passes the default `EditorCamera` view as the override camera.
-- `tools/LuauEngine.RunScene` and MCP `run_scene` render the last frame of a running world; see [[Game Loop and Input]].
+- `tools/LuauEngine.RunScene` and MCP `run_scene` render the last frame of a running world including its HUD overlay; see [[Game Loop and Input]].
 - MCP `render_scene` in [[Engine MCP Server]].
 - The [[Editor Shell]] viewport through `ViewportRenderSession`, with the editor camera as the override camera unless Scene Camera is on.
 - The "Scene rendering" check in [[Architecture Validation]].

@@ -29,6 +29,18 @@ function followCamera:start()
 	transform.set_rotation(self.entity, lookRotation(start, targetPosition))
 end
 
+-- reference-pixel hud: counter pinned to the top left, banner centred once every coin is in
+local function drawHud()
+	local collected: number = state.get("coins") or 0
+	local total: number = state.get("coins_total") or 0
+	ui.color(1, 1, 1)
+	ui.text("Coins " .. collected .. "/" .. total, 16, 12, 28)
+	if state.get("won") then
+		ui.color(1, 0.85, 0.2)
+		ui.text("You win!", 0, -60, 72, "center")
+	end
+end
+
 function followCamera:update(dt: number)
 	if self.target == nil or not scene.exists(self.target) then
 		return
@@ -42,6 +54,7 @@ function followCamera:update(dt: number)
 	local nextPosition: vector = current + (wanted - current) * blend
 	transform.set_position(self.entity, nextPosition)
 	transform.set_rotation(self.entity, lookRotation(nextPosition, targetPosition))
+	drawHud()
 end
 
 return followCamera

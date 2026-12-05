@@ -135,6 +135,10 @@ Each edit loads the file with `SceneSerializer`, changes it, and saves it again,
 - Small-session online co-op designed into the runtime from the start.
 - Proven libraries for platform integration, physics, audio, rendering, and networking where they do not compromise the engine architecture.
 
+## Bundled font
+
+Text rendering uses the Inter font (regular weight), licensed under the SIL Open Font License 1.1; the licence text ships next to the font at `src/LuauEngine.Rendering/Text/Inter-OFL.txt`.
+
 ## License
 
 [MIT](LICENSE)

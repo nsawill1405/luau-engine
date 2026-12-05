@@ -66,6 +66,58 @@ public sealed partial class SceneRenderer
         return _textures.Get(key, texture);
     }
 
+    // overlay elements draw in order after sprites; uniform slots and textures were prepared with the frame
+    private void RecordOverlay(OverlayPackResult pack, int firstOverlaySlot)
+    {
+        if (pack.Spans.Count == 0)
+        {
+            return;
+        }
+
+        EnsureOverlayVertexBuffer(pack.Vertices.Length);
+        _device.UpdateBuffer(_overlayVertexBuffer, 0, pack.Vertices);
+
+        _commands.SetPipeline(_pipelines.Overlay);
+        _commands.SetVertexBuffer(0, _overlayVertexBuffer);
+        for (int spanIndex = 0; spanIndex < pack.Spans.Count; spanIndex++)
+        {
+            OverlayDrawSpan span = pack.Spans[spanIndex];
+            uint[] dynamicOffsets = { _drawUniforms.OffsetOf(firstOverlaySlot + spanIndex) };
+            _commands.SetGraphicsResourceSet(0, _drawUniforms.ResourceSet, dynamicOffsets);
+            GpuTexture texture = span.TextureKey is FontAtlas atlas
+                ? _textures.Get(atlas, atlas.Texture)
+                : _textures.Get(WhiteTextureKey, WhiteTexture);
+            _commands.SetGraphicsResourceSet(1, texture.TextureSet);
+            _commands.Draw(span.VertexCount, instanceCount: 1, vertexStart: span.VertexStart, instanceStart: 0);
+        }
+    }
+
+    // textures upload before recording, like meshes, so no recorded draw references a replaced texture
+    private void PrepareOverlayTextures(OverlayPackResult pack)
+    {
+        foreach (OverlayDrawSpan span in pack.Spans)
+        {
+            if (span.TextureKey is FontAtlas atlas)
+            {
+                _textures.Get(atlas, atlas.Texture);
+            }
+        }
+    }
+
+    private void EnsureOverlayVertexBuffer(int floatCount)
+    {
+        if (_overlayVertexBuffer is not null && floatCount <= _overlayVertexCapacity)
+        {
+            return;
+        }
+
+        _overlayVertexBuffer?.Dispose();
+        int capacity = Math.Max(floatCount, 4096);
+        _overlayVertexBuffer = _device.ResourceFactory.CreateBuffer(
+            new BufferDescription((uint)(capacity * sizeof(float)), BufferUsage.VertexBuffer));
+        _overlayVertexCapacity = capacity;
+    }
+
     private void RecordDraws(IReadOnlyList<PreparedDraw> draws, int firstDrawIndex, int drawCount, Pipeline pipeline)
     {
         if (drawCount == 0)

@@ -9,5 +9,7 @@ public enum NetworkDisconnectReason
     ProtocolMismatch,
     Kicked,
     HostShutdown,
-    RemoteClosed
+    RemoteClosed,
+    AuthenticationFailed,
+    IntroductionFailed
 }

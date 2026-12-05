@@ -40,6 +40,7 @@ Entity arguments are numbers. Vectors are Luau vectors. Type errors name the fun
 | `scene` | `find(name)` `name(e)` `exists(e)` `destroy(e)` |
 | `state` | `get(key)` `set(key, value)` for number, string, boolean or nil |
 | `render` | `set_color(e, "#RRGGBB")` |
+| `ui` | `color(r, g, b [, a])` `text(text, x, y [, size [, anchor]])` `rect(x, y, w, h [, anchor])` |
 | `log` | `info(msg)` `warn(msg)` `error(msg)`; `print` also reaches the sink |
 
 Details worth knowing:
@@ -51,11 +52,12 @@ Details worth knowing:
 - `audio.play` returns the voice id, or 0 when voice limiting rejects it. The script system primes `AudioSystem.Update` in its own `Start`, so `play_source` works inside `start()`.
 - `state` is shared by every script in the world and cleared on `Stop`.
 - `render.set_color` writes the runtime-only `ColorTintComponent`, which [[Rendering]]'s extractor multiplies into the base color. The scene validator rejects it in saved scenes.
+- `ui` is immediate mode and only valid inside `update()`; calls in any other phase raise a Luau error. Positions are reference pixels on a 1280x720 frame scaled by framebuffer height / 720. Anchors are `top_left` `top` `top_right` `left` `center` `right` `bottom_left` `bottom` `bottom_right` (unknown names raise), measured inward with the element aligned to the point. `ui.color` tints later calls in the same script call and resets to white at the start of each. Non-finite numbers raise. Elements land in the system's `HudFrame`, which clears at the start of every `Update`; `HudLayout.Resolve(hud, width, height)` is the pure function that produces [[Rendering]]'s `RenderOverlay` for a real framebuffer size.
 - Script tables are number arrays at the ABI level through `luau_bridge_call_push_number_array`.
 
 ## Runner integration
 
-`PlaySession` in Gameplay owns the full live-run wiring: input, the game loop, physics worlds chosen by `ScenePhysicsKinds`, scripts, and audio, with the system order Script, physics, Audio. Both runners share it. `SceneSimulation` passes the asset database and the silent output; script logs land in the RunScene JSON as `scriptLogs` with `frame` and `fixedStep`, error-level entries are repeated under `scriptErrors`, and script errors never change the exit code. MCP `run_scene` returns the same shape. Editor play mode passes `AudioOutput.Default` in the real app and silent output in tests, and its console prefixes each script line with the frame, like `[f 412]`.
+`PlaySession` in Gameplay owns the full live-run wiring: input, the game loop, physics worlds chosen by `ScenePhysicsKinds`, scripts, and audio, with the system order Script, physics, Audio. Both runners share it. `SceneSimulation` passes the asset database and the silent output; the final frame's HUD renders into the output PNG and its text strings land in the JSON as `hud`; script logs land in the RunScene JSON as `scriptLogs` with `frame` and `fixedStep`, error-level entries are repeated under `scriptErrors`, and script errors never change the exit code. MCP `run_scene` returns the same shape. Editor play mode passes `AudioOutput.Default` in the real app and silent output in tests, its viewport draws the session HUD at the viewport's pixel size (edit mode draws no HUD), and its console prefixes each script line with the frame, like `[f 412]`.
 
 ## Links
 

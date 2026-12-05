@@ -31,6 +31,7 @@ function coin:on_trigger_entered(other: number)
 	log.info("coin collected (" .. collected .. "/" .. total .. ")")
 
 	if collected == total then
+		state.set("won", true)
 		log.info("you win")
 	end
 

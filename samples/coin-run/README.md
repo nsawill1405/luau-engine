@@ -1,4 +1,5 @@
 # Coin Run
+The camera script also draws the HUD with the `ui` API: a `Coins n/8` counter at the top-left and a centred `You win!` banner once the run is won.
 
 A small 3D game built on the engine: walk a blue box around a walled field and pick up all eight gold coins. One coin sits on a raised platform, so you have to jump for it. Picking up the last coin logs `you win`.
 

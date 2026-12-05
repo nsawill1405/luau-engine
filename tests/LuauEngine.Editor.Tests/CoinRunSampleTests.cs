@@ -35,6 +35,10 @@ public sealed class CoinRunSampleTests
 
         ObjectPosition player = report.Objects.Single(entry => entry.Name == "Player");
         Assert.True(player.Position.Y > 0.0, "Player should end above the ground, got " + player.Position.Y);
+
+        // the final frame's hud shows the full count and the win banner
+        Assert.Contains("Coins 8/8", report.Hud);
+        Assert.Contains("You win!", report.Hud);
     }
 
     private static string FindRepositoryRoot()

@@ -58,6 +58,16 @@ internal sealed class PipelineSet : IDisposable
             DepthStencilStateDescription.DepthOnlyLessEqualRead,
             RasterizerStateDescription.CullNone,
             PrimitiveTopology.TriangleList);
+        Overlay = CreatePipeline(
+            factory,
+            "overlay",
+            MeshVertexLayout(),
+            meshLayouts,
+            output,
+            BlendStateDescription.SingleAlphaBlend,
+            DepthStencilStateDescription.Disabled,
+            RasterizerStateDescription.CullNone,
+            PrimitiveTopology.TriangleList);
         Grid = CreatePipeline(
             factory,
             "grid",
@@ -77,6 +87,8 @@ internal sealed class PipelineSet : IDisposable
     public Pipeline Lit { get; }
 
     public Pipeline Sprite { get; }
+
+    public Pipeline Overlay { get; }
 
     public Pipeline Grid { get; }
 
