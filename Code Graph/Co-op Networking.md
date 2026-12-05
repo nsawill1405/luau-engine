@@ -69,3 +69,7 @@ Gameplay builds sessions on this with `NetworkPlayOptions` on `PlaySession` (off
 - Will replicate state from the [[Scene ECS Model]].
 - Will expose authority and ownership to [[Luau Scripting]].
 - Has a Steam transport in [[Steam Co-op]].
+
+## Script state replication
+
+Protocol 10 adds `ScriptStateMessage` (type 8): reliable diffs of declared script instance fields (number, string up to 1 KB, boolean, vector, nil, entity references as entity keys), with a full copy to late joiners right after the shared-state copy. The host ships only fields that changed since the last send; clients keep a `ScriptStateStore` so migration can restore them. `on_migrated()` fires once per restarted instance after restoration.

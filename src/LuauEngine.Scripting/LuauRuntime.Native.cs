@@ -179,6 +179,18 @@ public sealed partial class LuauRuntime
             float z);
 
         [DllImport("luau_bridge", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int luau_bridge_instance_get_field(
+            IntPtr vm,
+            int instanceReference,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string key,
+            out int type,
+            out double number,
+            [In, Out] float[] vector,
+            byte[] stringBuffer,
+            int stringBufferLength,
+            out int stringLength);
+
+        [DllImport("luau_bridge", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void luau_bridge_release_ref(IntPtr vm, int reference);
 
         [DllImport("luau_bridge", CallingConvention = CallingConvention.Cdecl)]

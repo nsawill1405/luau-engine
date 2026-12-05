@@ -96,6 +96,57 @@ public sealed partial class LuauRuntime
                 value.Z));
     }
 
+    private const int FieldStringBufferLength = 1088;
+
+    // reads one field off the instance table; unknown keys come back as Nil. strings longer than
+    // the buffer are truncated, which the sync layer never sees because it caps at 1 KB
+    public LuauInstanceField GetInstanceField(LuauInstance instance, string key)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        if (!instance.IsOwnedBy(this))
+        {
+            throw new ArgumentException("The Luau instance belongs to a different runtime.", nameof(instance));
+        }
+
+        lock (sync)
+        {
+            ThrowIfDisposed();
+            byte[] stringBuffer = new byte[FieldStringBufferLength];
+            float[] vector = new float[3];
+            int status = NativeMethods.luau_bridge_instance_get_field(
+                vm,
+                instance.Reference,
+                key,
+                out int type,
+                out double number,
+                vector,
+                stringBuffer,
+                stringBuffer.Length,
+                out int stringLength);
+            if (status == 0)
+            {
+                throw new LuauScriptException("Could not read the Luau instance field '" + key + "'.");
+            }
+
+            var luauType = (LuauType)type;
+            return luauType switch
+            {
+                LuauType.Boolean => new LuauInstanceField(luauType, 0.0, number != 0.0, null, default),
+                LuauType.Number => new LuauInstanceField(luauType, number, false, null, default),
+                LuauType.String => new LuauInstanceField(
+                    luauType,
+                    0.0,
+                    false,
+                    Encoding.UTF8.GetString(stringBuffer, 0, Math.Min(stringLength, stringBuffer.Length - 1)),
+                    default),
+                LuauType.Vector => new LuauInstanceField(
+                    luauType, 0.0, false, null, new System.Numerics.Vector3(vector[0], vector[1], vector[2])),
+                _ => new LuauInstanceField(luauType, 0.0, false, null, default),
+            };
+        }
+    }
+
     public bool CallMethod(LuauInstance instance, string methodName, double? argument = null)
     {
         ArgumentNullException.ThrowIfNull(instance);

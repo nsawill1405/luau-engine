@@ -130,6 +130,8 @@ public sealed class NetworkHostReplicationSystem : IGameSystem
 {
     private readonly TransformReplicationHost replication;
     private readonly HashSet<string> dirtyStateKeys = new(StringComparer.Ordinal);
+    private readonly Dictionary<ScriptInstanceStateKey, Dictionary<string, ScriptStateValue>> lastSentScriptState =
+        new();
     private ScriptGameSystem? scripts;
     private uint tick;
 
@@ -158,6 +160,7 @@ public sealed class NetworkHostReplicationSystem : IGameSystem
         replication.ExpireMigrationReservations();
         replication.SendSnapshotIfDue(context.World, tick);
         FlushStateDiff();
+        FlushScriptStateDiff();
     }
 
     public void Update(GameContext context, double deltaSeconds)
@@ -178,6 +181,70 @@ public sealed class NetworkHostReplicationSystem : IGameSystem
         }
 
         replication.SendSharedStateTo(peerId, ScriptGameSystem.ToWireDiff(scripts.SharedState));
+        if (lastSentScriptState.Count > 0)
+        {
+            replication.SendScriptStateTo(peerId, SnapshotScriptState());
+        }
+    }
+
+    // scripts declare fields with net.sync; each fixed step the host reads them and ships only
+    // what changed since the last send, keyed so values survive migration
+    private void FlushScriptStateDiff()
+    {
+        if (scripts is null)
+        {
+            return;
+        }
+
+        List<ScriptInstanceStateUpdate> diff = new();
+        foreach (ScriptInstanceStateUpdate update in scripts.ExtractSyncedInstanceStates())
+        {
+            lastSentScriptState.TryGetValue(update.Key, out Dictionary<string, ScriptStateValue>? sent);
+            Dictionary<string, ScriptStateValue> changed = new(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, ScriptStateValue> field in update.Fields)
+            {
+                if (sent is null ||
+                    !sent.TryGetValue(field.Key, out ScriptStateValue? previous) ||
+                    !previous.Equals(field.Value))
+                {
+                    changed[field.Key] = field.Value;
+                }
+            }
+
+            if (changed.Count == 0)
+            {
+                continue;
+            }
+
+            Dictionary<string, ScriptStateValue> merged = sent is null
+                ? new Dictionary<string, ScriptStateValue>(StringComparer.Ordinal)
+                : new Dictionary<string, ScriptStateValue>(sent, StringComparer.Ordinal);
+            foreach (KeyValuePair<string, ScriptStateValue> field in changed)
+            {
+                merged[field.Key] = field.Value;
+            }
+
+            lastSentScriptState[update.Key] = merged;
+            diff.Add(new ScriptInstanceStateUpdate(update.Key, changed));
+        }
+
+        if (diff.Count > 0)
+        {
+            replication.SendScriptStateToAll(diff);
+        }
+    }
+
+    private IReadOnlyList<ScriptInstanceStateUpdate> SnapshotScriptState()
+    {
+        List<ScriptInstanceStateUpdate> snapshot = new();
+        foreach (KeyValuePair<ScriptInstanceStateKey, Dictionary<string, ScriptStateValue>> pair in lastSentScriptState)
+        {
+            snapshot.Add(new ScriptInstanceStateUpdate(
+                pair.Key,
+                new Dictionary<string, ScriptStateValue>(pair.Value, StringComparer.Ordinal)));
+        }
+
+        return snapshot;
     }
 
     private void FlushStateDiff()

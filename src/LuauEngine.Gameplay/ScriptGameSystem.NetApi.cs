@@ -10,6 +10,7 @@ public sealed partial class ScriptGameSystem
 {
     private void RegisterNetApi()
     {
+        RegisterNetSyncApi();
         runtime.Register("net", "mode", call =>
         {
             string mode = (networkHooks?.Mode ?? NetworkPlayMode.Offline) switch
