@@ -23,8 +23,15 @@ public sealed class SpawnReplicationTests
         var replicationClient = new TransformReplicationClient(client, CreateAvatarRegistry());
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(SpawnMoveDestroyPort, "spawn-replication-test");
-        client.Connect("127.0.0.1", SpawnMoveDestroyPort, "spawn-replication-test");
+        host.Start(
+            SpawnMoveDestroyPort,
+            "spawn-replication-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            SpawnMoveDestroyPort,
+            "spawn-replication-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LocalPeerId != null);
         var hostPeerId = host.PeerIds.Single();
         Entity? clientSpawnedEntity = null;
@@ -93,8 +100,15 @@ public sealed class SpawnReplicationTests
         keptTransform.Position = new Vector3(7.0, 8.0, 9.0);
         replicationHost.Destroy(hostSceneEntities[destroyedSceneObject.Id]);
         replicationHost.Destroy(destroyedSpawn);
-        host.Start(LateJoinerPort, "spawn-late-join-test");
-        client.Connect("127.0.0.1", LateJoinerPort, "spawn-late-join-test");
+        host.Start(
+            LateJoinerPort,
+            "spawn-late-join-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            LateJoinerPort,
+            "spawn-late-join-test",
+            TransformReplicationMessages.ProtocolVersion);
 
         NetworkTestHelpers.PumpUntil(
             host,
@@ -126,8 +140,15 @@ public sealed class SpawnReplicationTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(DestroyReassignmentPort, "destroy-reassignment-test");
-        client.Connect("127.0.0.1", DestroyReassignmentPort, "destroy-reassignment-test");
+        host.Start(
+            DestroyReassignmentPort,
+            "destroy-reassignment-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            DestroyReassignmentPort,
+            "destroy-reassignment-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.OwnedNetworkId != null);
         var hostPeerId = host.PeerIds.Single();
         var originalNetworkId = replicationClient.OwnedNetworkId!.Value;
@@ -159,8 +180,15 @@ public sealed class SpawnReplicationTests
         var replicationClient = new TransformReplicationClient(client, CreateAvatarRegistry(assignToJoiningPeer: true));
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(AssignableSpawnPort, "assignable-spawn-test");
-        client.Connect("127.0.0.1", AssignableSpawnPort, "assignable-spawn-test");
+        host.Start(
+            AssignableSpawnPort,
+            "assignable-spawn-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            AssignableSpawnPort,
+            "assignable-spawn-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LocalPeerId != null);
         Assert.Null(replicationClient.OwnedNetworkId);
 
@@ -183,8 +211,15 @@ public sealed class SpawnReplicationTests
         var replicationClient = new TransformReplicationClient(client, CreateAvatarRegistry());
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(ClientStopPort, "client-stop-spawn-test");
-        client.Connect("127.0.0.1", ClientStopPort, "client-stop-spawn-test");
+        host.Start(
+            ClientStopPort,
+            "client-stop-spawn-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            ClientStopPort,
+            "client-stop-spawn-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => replicationClient.LocalPeerId != null);
         Entity? clientSpawnedEntity = null;
         uint? destroyedEventNetworkId = null;

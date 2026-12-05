@@ -28,8 +28,15 @@ public sealed class NetworkOwnershipTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(OwnershipInputPort, "ownership-input-test");
-        client.Connect("127.0.0.1", OwnershipInputPort, "ownership-input-test");
+        host.Start(
+            OwnershipInputPort,
+            "ownership-input-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            OwnershipInputPort,
+            "ownership-input-test",
+            TransformReplicationMessages.ProtocolVersion);
 
         NetworkTestHelpers.PumpUntil(
             host,
@@ -101,15 +108,26 @@ public sealed class NetworkOwnershipTests
         firstReplicationClient.AttachWorld(firstClientWorld);
         secondReplicationClient.AttachWorld(secondClientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(DisconnectPort, "ownership-disconnect-test");
-        firstClient.Connect("127.0.0.1", DisconnectPort, "ownership-disconnect-test");
+        host.Start(
+            DisconnectPort,
+            "ownership-disconnect-test",
+            TransformReplicationMessages.ProtocolVersion);
+        firstClient.Connect(
+            "127.0.0.1",
+            DisconnectPort,
+            "ownership-disconnect-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             firstClient,
             () => firstReplicationClient.OwnedNetworkId != null);
         var ownedNetworkId = firstReplicationClient.OwnedNetworkId!.Value;
 
-        secondClient.Connect("127.0.0.1", DisconnectPort, "ownership-disconnect-test");
+        secondClient.Connect(
+            "127.0.0.1",
+            DisconnectPort,
+            "ownership-disconnect-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             new[] { firstClient, secondClient },
@@ -142,8 +160,15 @@ public sealed class NetworkOwnershipTests
         var replicationHost = new TransformReplicationHost(host);
         var replicationClient = new TransformReplicationClient(client);
         replicationHost.BindScene(hostWorld);
-        host.Start(LateAttachPort, "late-attach-test");
-        client.Connect("127.0.0.1", LateAttachPort, "late-attach-test");
+        host.Start(
+            LateAttachPort,
+            "late-attach-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            LateAttachPort,
+            "late-attach-test",
+            TransformReplicationMessages.ProtocolVersion);
 
         NetworkTestHelpers.PumpUntil(
             host,
@@ -162,8 +187,15 @@ public sealed class NetworkOwnershipTests
         using var host = new NetworkHost();
         using var client = new NetworkClient();
         var replicationHost = new TransformReplicationHost(host);
-        host.Start(RejectedInputPort, "rejected-input-test");
-        client.Connect("127.0.0.1", RejectedInputPort, "rejected-input-test");
+        host.Start(
+            RejectedInputPort,
+            "rejected-input-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            RejectedInputPort,
+            "rejected-input-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
         var malformedPayload = new byte[]
         {

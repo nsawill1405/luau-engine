@@ -6,22 +6,30 @@ namespace LuauEngine.Networking;
 public sealed class NetworkClient : IDisposable
 {
     private readonly EventBasedNetListener _listener = new();
+    private readonly NetworkSettings _settings;
     private NetManager? _manager;
     private NetPeer? _serverPeer;
 
     public NetworkClient()
+        : this(new NetworkSettings())
     {
+    }
+
+    public NetworkClient(NetworkSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        settings.Validate();
+        _settings = settings;
         _listener.PeerConnectedEvent += peer =>
         {
             _serverPeer = peer;
             IsConnected = true;
+            SetState(NetworkSessionState.Connected);
             Connected?.Invoke();
         };
         _listener.PeerDisconnectedEvent += (peer, disconnectInfo) =>
         {
-            _serverPeer = null;
-            IsConnected = false;
-            Disconnected?.Invoke();
+            HandleRemoteDisconnected(NetworkDisconnectMapper.Map(disconnectInfo));
         };
         _listener.NetworkReceiveEvent += (peer, reader, channel, deliveryMethod) =>
         {
@@ -36,15 +44,23 @@ public sealed class NetworkClient : IDisposable
 
     public event Action? Connected;
 
-    public event Action? Disconnected;
+    public event Action<NetworkDisconnectReason>? Disconnected;
 
     public event Action<byte[]>? MessageReceived;
+
+    public event Action<NetworkSessionState>? StateChanged;
 
     public bool IsConnected { get; private set; }
 
     public bool IsRunning { get; private set; }
 
-    public void Connect(string host, int port, string connectionKey)
+    public NetworkSessionState State { get; private set; } = NetworkSessionState.Idle;
+
+    public NetworkDisconnectReason? LastDisconnectReason { get; private set; }
+
+    public int? RoundTripTimeMs => _serverPeer?.RoundTripTime;
+
+    public void Connect(string host, int port, string connectionKey, int protocolVersion)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(host);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionKey);
@@ -53,14 +69,19 @@ public sealed class NetworkClient : IDisposable
             throw new InvalidOperationException("The network client is already running.");
         }
 
-        _manager = new NetManager(_listener);
+        _manager = CreateManager();
         if (!_manager.Start())
         {
             throw new InvalidOperationException("Could not start the network client.");
         }
 
         IsRunning = true;
-        _manager.Connect(host, port, connectionKey);
+        LastDisconnectReason = null;
+        SetState(NetworkSessionState.Connecting);
+        var connectionData = new NetDataWriter();
+        connectionData.Put(connectionKey);
+        connectionData.Put(protocolVersion);
+        _manager.Connect(host, port, connectionData);
     }
 
     public void Poll()
@@ -93,20 +114,58 @@ public sealed class NetworkClient : IDisposable
 
     public void Stop()
     {
+        var hadActiveSession = State != NetworkSessionState.Idle;
         _manager?.Stop();
         _manager = null;
         _serverPeer = null;
-        var wasConnected = IsConnected;
         IsConnected = false;
         IsRunning = false;
-        if (wasConnected)
+        if (!hadActiveSession)
         {
-            Disconnected?.Invoke();
+            return;
         }
+
+        LastDisconnectReason = NetworkDisconnectReason.LocalStop;
+        SetState(NetworkSessionState.Idle);
+        Disconnected?.Invoke(NetworkDisconnectReason.LocalStop);
     }
 
     public void Dispose()
     {
         Stop();
+    }
+
+    private NetManager CreateManager()
+    {
+        return new NetManager(_listener)
+        {
+            DisconnectTimeout = _settings.DisconnectTimeoutMs,
+            PingInterval = _settings.PingIntervalMs,
+            MaxConnectAttempts = _settings.MaxConnectAttempts,
+            ReconnectDelay = _settings.ReconnectDelayMs
+        };
+    }
+
+    private void HandleRemoteDisconnected(NetworkDisconnectReason reason)
+    {
+        _manager?.Stop();
+        _manager = null;
+        _serverPeer = null;
+        IsConnected = false;
+        IsRunning = false;
+        LastDisconnectReason = reason;
+        SetState(NetworkSessionState.Idle);
+        Disconnected?.Invoke(reason);
+    }
+
+    private void SetState(NetworkSessionState state)
+    {
+        if (State == state)
+        {
+            return;
+        }
+
+        State = state;
+        StateChanged?.Invoke(state);
     }
 }

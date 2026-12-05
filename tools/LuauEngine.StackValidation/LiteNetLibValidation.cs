@@ -19,8 +19,15 @@ internal static class LiteNetLibValidation
             host.MessageReceived += (peerId, payload) => host.Send(peerId, payload);
             client.MessageReceived += payload => echoed = payload;
 
-            host.Start(Port, Key);
-            client.Connect("127.0.0.1", Port, Key);
+            host.Start(
+                Port,
+                Key,
+                TransformReplicationMessages.ProtocolVersion);
+            client.Connect(
+                "127.0.0.1",
+                Port,
+                Key,
+                TransformReplicationMessages.ProtocolVersion);
 
             var deadline = DateTime.UtcNow.AddSeconds(3);
             var sent = false;

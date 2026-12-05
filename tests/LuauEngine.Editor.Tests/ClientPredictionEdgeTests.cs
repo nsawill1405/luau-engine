@@ -26,15 +26,26 @@ public sealed class ClientPredictionEdgeTests
         firstReplicationClient.AttachWorld(firstClientWorld);
         secondReplicationClient.AttachWorld(secondClientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(RemoteEntityPort, "remote-prediction-test");
-        firstClient.Connect("127.0.0.1", RemoteEntityPort, "remote-prediction-test");
+        host.Start(
+            RemoteEntityPort,
+            "remote-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
+        firstClient.Connect(
+            "127.0.0.1",
+            RemoteEntityPort,
+            "remote-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             firstClient,
             () => firstClient.IsConnected &&
                 host.PeerIds.Count == 1 &&
                 firstReplicationClient.OwnedNetworkId != null);
-        secondClient.Connect("127.0.0.1", RemoteEntityPort, "remote-prediction-test");
+        secondClient.Connect(
+            "127.0.0.1",
+            RemoteEntityPort,
+            "remote-prediction-test",
+            TransformReplicationMessages.ProtocolVersion);
         var clients = new[] { firstClient, secondClient };
         NetworkTestHelpers.PumpUntil(
             host,
@@ -78,8 +89,15 @@ public sealed class ClientPredictionEdgeTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(MissingOwnedEntryPort, "missing-owned-entry-test");
-        client.Connect("127.0.0.1", MissingOwnedEntryPort, "missing-owned-entry-test");
+        host.Start(
+            MissingOwnedEntryPort,
+            "missing-owned-entry-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            MissingOwnedEntryPort,
+            "missing-owned-entry-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,
@@ -110,8 +128,15 @@ public sealed class ClientPredictionEdgeTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(DisconnectResetPort, "disconnect-prediction-reset-test");
-        client.Connect("127.0.0.1", DisconnectResetPort, "disconnect-prediction-reset-test");
+        host.Start(
+            DisconnectResetPort,
+            "disconnect-prediction-reset-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            DisconnectResetPort,
+            "disconnect-prediction-reset-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,

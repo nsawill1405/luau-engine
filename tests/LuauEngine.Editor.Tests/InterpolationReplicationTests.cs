@@ -29,9 +29,20 @@ public sealed class InterpolationReplicationTests
             ClientPredictionTestHelpers.CreateMovementCallback(ownerWorld));
         ownerReplicationClient.EnableInterpolation(new InterpolationSettings(DelayTicks: 1));
         remoteReplicationClient.EnableInterpolation(new InterpolationSettings(DelayTicks: 1));
-        host.Start(InterpolatedRemotePort, "interpolated-remote-test");
-        ownerClient.Connect("127.0.0.1", InterpolatedRemotePort, "interpolated-remote-test");
-        remoteClient.Connect("127.0.0.1", InterpolatedRemotePort, "interpolated-remote-test");
+        host.Start(
+            InterpolatedRemotePort,
+            "interpolated-remote-test",
+            TransformReplicationMessages.ProtocolVersion);
+        ownerClient.Connect(
+            "127.0.0.1",
+            InterpolatedRemotePort,
+            "interpolated-remote-test",
+            TransformReplicationMessages.ProtocolVersion);
+        remoteClient.Connect(
+            "127.0.0.1",
+            InterpolatedRemotePort,
+            "interpolated-remote-test",
+            TransformReplicationMessages.ProtocolVersion);
         var clients = new[] { ownerClient, remoteClient };
         NetworkTestHelpers.PumpUntil(
             host,
@@ -80,8 +91,15 @@ public sealed class InterpolationReplicationTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(DisabledInterpolationPort, "disabled-interpolation-test");
-        client.Connect("127.0.0.1", DisabledInterpolationPort, "disabled-interpolation-test");
+        host.Start(
+            DisabledInterpolationPort,
+            "disabled-interpolation-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            DisabledInterpolationPort,
+            "disabled-interpolation-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,

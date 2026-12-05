@@ -57,8 +57,15 @@ public sealed class TransformReplicationTests
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
 
-        host.Start(port, "replication-test");
-        client.Connect("127.0.0.1", port, "replication-test");
+        host.Start(
+            port,
+            "replication-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            port,
+            "replication-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => clientWorld.Query<NetworkIdentityComponent>().Any());
 
         var hostEntity = hostWorld.Query<NetworkIdentityComponent>().Single().Entity;

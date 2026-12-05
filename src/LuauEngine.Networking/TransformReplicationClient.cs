@@ -29,7 +29,7 @@ public sealed class TransformReplicationClient
         _manifestReconciler.EntityDestroyed += networkId => EntityDestroyed?.Invoke(networkId);
         _snapshotProcessor.PredictionCorrected += error => PredictionCorrected?.Invoke(error);
         _client.MessageReceived += HandleMessage;
-        _client.Disconnected += HandleDisconnected;
+        _client.Disconnected += reason => HandleDisconnected(reason);
     }
 
     public event Action<uint>? SnapshotApplied;
@@ -39,6 +39,10 @@ public sealed class TransformReplicationClient
     public event Action<uint>? EntityDestroyed;
 
     public event Action<double>? PredictionCorrected;
+
+    public bool IsSessionReady { get; private set; }
+
+    public event Action? SessionReady;
 
     public uint? LatestTick => _latestTick;
 
@@ -75,6 +79,7 @@ public sealed class TransformReplicationClient
         _manifestReconciler.Reconcile(_manifest);
         _snapshotProcessor.PruneInterpolationTargets(_manifest);
         UpdateOwnedNetworkId();
+        UpdateSessionReady();
     }
 
     public void SendInput(Vector3 movement)
@@ -114,6 +119,7 @@ public sealed class TransformReplicationClient
             _manifestReconciler.Reconcile(_manifest);
             _snapshotProcessor.PruneInterpolationTargets(_manifest);
             UpdateOwnedNetworkId();
+            UpdateSessionReady();
             return;
         }
 
@@ -121,6 +127,7 @@ public sealed class TransformReplicationClient
         {
             LocalPeerId = TransformReplicationMessages.ReadWelcome(payload);
             UpdateOwnedNetworkId();
+            UpdateSessionReady();
             return;
         }
 
@@ -157,6 +164,24 @@ public sealed class TransformReplicationClient
         _pendingInputs.RemoveAll(command => command.Sequence <= acknowledgedSequence);
     }
 
+    private void UpdateSessionReady()
+    {
+        var isReady = _client.IsConnected &&
+            LocalPeerId != null &&
+            _manifest != null &&
+            _manifestReconciler.HasWorld;
+        if (isReady == IsSessionReady)
+        {
+            return;
+        }
+
+        IsSessionReady = isReady;
+        if (isReady)
+        {
+            SessionReady?.Invoke();
+        }
+    }
+
     private void UpdateOwnedNetworkId()
     {
         OwnedNetworkId = null;
@@ -189,7 +214,7 @@ public sealed class TransformReplicationClient
         }
     }
 
-    private void HandleDisconnected()
+    private void HandleDisconnected(NetworkDisconnectReason reason)
     {
         _manifestReconciler.ClearSession();
         _snapshotProcessor.ClearSession();
@@ -198,6 +223,7 @@ public sealed class TransformReplicationClient
         LastAcknowledgedInput = null;
         LocalPeerId = null;
         OwnedNetworkId = null;
+        IsSessionReady = false;
         _nextInputSequence = 0;
     }
 }

@@ -19,8 +19,15 @@ public sealed class ClientPendingInputTests
         var replicationHost = new TransformReplicationHost(host);
         var replicationClient = new TransformReplicationClient(client);
         replicationHost.BindScene(world);
-        host.Start(PendingAckPort, "pending-input-ack-test");
-        client.Connect("127.0.0.1", PendingAckPort, "pending-input-ack-test");
+        host.Start(
+            PendingAckPort,
+            "pending-input-ack-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            PendingAckPort,
+            "pending-input-ack-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
 
         replicationClient.SendInput(Vector3.One);
@@ -47,8 +54,15 @@ public sealed class ClientPendingInputTests
         using var client = new NetworkClient();
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(SceneWorldFactory.CreateWorld(new SceneDocument()));
-        host.Start(FutureAckPort, "future-ack-test");
-        client.Connect("127.0.0.1", FutureAckPort, "future-ack-test");
+        host.Start(
+            FutureAckPort,
+            "future-ack-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            FutureAckPort,
+            "future-ack-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
         replicationClient.SendInput(Vector3.One);
         var peerId = host.PeerIds.Single();
@@ -74,8 +88,15 @@ public sealed class ClientPendingInputTests
         using var host = new NetworkHost();
         using var client = new NetworkClient();
         var replicationClient = new TransformReplicationClient(client);
-        host.Start(PendingCapPort, "pending-input-cap-test");
-        client.Connect("127.0.0.1", PendingCapPort, "pending-input-cap-test");
+        host.Start(
+            PendingCapPort,
+            "pending-input-cap-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            PendingCapPort,
+            "pending-input-cap-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
 
         for (var index = 0; index < 129; index++)

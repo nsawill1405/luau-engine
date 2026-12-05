@@ -158,7 +158,7 @@ public sealed class TransformReplicationHost
         BroadcastManifest(_world);
     }
 
-    private void HandlePeerDisconnected(int peerId)
+    private void HandlePeerDisconnected(int peerId, NetworkDisconnectReason reason)
     {
         _inputProcessor.RemovePeer(peerId);
         if (_world == null)

@@ -24,8 +24,15 @@ public sealed class SnapshotFilteringTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(ChangedSnapshotPort, "changed-snapshot-test");
-        client.Connect("127.0.0.1", ChangedSnapshotPort, "changed-snapshot-test");
+        host.Start(
+            ChangedSnapshotPort,
+            "changed-snapshot-test",
+            TransformReplicationMessages.ProtocolVersion);
+        client.Connect(
+            "127.0.0.1",
+            ChangedSnapshotPort,
+            "changed-snapshot-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(
             host,
             client,
@@ -90,11 +97,18 @@ public sealed class SnapshotFilteringTests
         var replicationClient = new TransformReplicationClient(client);
         replicationClient.AttachWorld(clientWorld);
         replicationHost.BindScene(hostWorld);
-        host.Start(JoinKeyframePort, "join-keyframe-test");
+        host.Start(
+            JoinKeyframePort,
+            "join-keyframe-test",
+            TransformReplicationMessages.ProtocolVersion);
         replicationHost.SendSnapshot(hostWorld, 1);
         Assert.True(replicationHost.LastSnapshotStats.IsKeyframe);
 
-        client.Connect("127.0.0.1", JoinKeyframePort, "join-keyframe-test");
+        client.Connect(
+            "127.0.0.1",
+            JoinKeyframePort,
+            "join-keyframe-test",
+            TransformReplicationMessages.ProtocolVersion);
         NetworkTestHelpers.PumpUntil(host, client, () => client.IsConnected && host.PeerIds.Count == 1);
         replicationHost.SendSnapshot(hostWorld, 2);
 
