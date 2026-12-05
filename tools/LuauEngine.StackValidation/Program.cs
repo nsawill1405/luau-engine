@@ -7,6 +7,7 @@ var results = new[]
     LuauBridgeValidation.Run(),
     LiteNetLibValidation.Run(),
     BepuPhysicsValidation.Run(),
+    OpenAlAudioValidation.Run(),
 };
 
 foreach (var result in results)

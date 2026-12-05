@@ -24,7 +24,9 @@ Early implementation. The Avalonia editor shell now has the main Studio-like lay
 
 The architecture stack has an executable validation harness for fixed timestep behavior, Veldrid offscreen rendering, embedded Luau execution, and LiteNetLib networking. These are dependency proofs, not integrated engine systems yet. There is still no renderer, runtime simulation, scene saving, script components, or networked gameplay.
 
-`LuauEngine.Physics` adds 3D physics on BepuPhysics. Scenes can hold rigidbody, box, sphere, and capsule collider components. `PhysicsWorld` steps them against an ECS world, with collision layers, triggers, raycasts, and contact events. 2D physics is not started. Read [DESIGN.md](DESIGN.md) for the engine plan and [docs/validation/architecture-stack.md](docs/validation/architecture-stack.md) for validation evidence.
+`LuauEngine.Physics` adds 3D physics on BepuPhysics. Scenes can hold rigidbody, box, sphere, and capsule collider components. `PhysicsWorld` steps them against an ECS world, with collision layers, triggers, raycasts, and contact events. 2D physics is not started.
+
+`LuauEngine.Audio` adds positional and non-positional playback through OpenAL Soft, with volume, pitch, looping, voice limiting, and scene audio source and listener components. Tests and validation use OpenAL Soft's silent null backend. Read [DESIGN.md](DESIGN.md) for the engine plan and [docs/validation/architecture-stack.md](docs/validation/architecture-stack.md) for validation evidence.
 
 ## Run locally
 
@@ -41,7 +43,7 @@ Run the tests:
 dotnet test
 ```
 
-Validate the native scripting, rendering, networking, physics, and simulation stack. This also requires CMake and a C++ compiler:
+Validate the native scripting, rendering, networking, physics, audio, and simulation stack. This also requires CMake and a C++ compiler:
 
 ```sh
 ./tools/validate-stack.sh
@@ -63,7 +65,7 @@ Validate the native scripting, rendering, networking, physics, and simulation st
 | `remove_object` | Removes an object and its descendants. |
 | `rename_object` | Renames an object. |
 | `set_transform` | Sets position, rotation in degrees, or scale. |
-| `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script`, `network_replication`, `rigidbody`, `box_collider`, `sphere_collider` or `capsule_collider` component. |
+| `add_component` | Adds a `camera`, `light`, `mesh`, `sprite`, `script`, `network_replication`, `rigidbody`, `box_collider`, `sphere_collider`, `capsule_collider`, `audio_source` or `audio_listener` component. |
 | `render_editor` | Renders the editor to a PNG, optionally with a scene open, and returns the image. |
 | `list_assets` | Refreshes and lists assets under the workspace `assets/` folder. |
 | `refresh_assets` | Creates missing meta files and returns added, moved, orphaned, conflicting, and invalid assets. |

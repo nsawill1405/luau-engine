@@ -8,7 +8,7 @@ public static class ComponentTypeNames
 {
     public const string Allowed =
         "camera, light, mesh, sprite, script, network_replication, " +
-        "rigidbody, box_collider, sphere_collider, capsule_collider";
+        "rigidbody, box_collider, sphere_collider, capsule_collider, audio_source, audio_listener";
 
     public static EngineComponent Create(string typeName)
     {
@@ -24,6 +24,8 @@ public static class ComponentTypeNames
             "box_collider" => new BoxColliderComponent(),
             "sphere_collider" => new SphereColliderComponent(),
             "capsule_collider" => new CapsuleColliderComponent(),
+            "audio_source" => new AudioSourceComponent(),
+            "audio_listener" => new AudioListenerComponent(),
             _ => throw new McpException("Unknown component type '" + typeName + "'. Use one of: " + Allowed + ".")
         };
     }
