@@ -1,10 +1,12 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using LuauEngine.Assets;
+using LuauEngine.Scene;
 
 namespace LuauEngine.Editor.Core.Services;
 
-// writes luau-lsp type definitions, hover docs, .luaurc, and .vscode/settings.json inside a project
-// root so opening any script in VS Code, Cursor, Windsurf, or Devin gives immediate autocomplete
+// writes luau-lsp type definitions, hover docs, snippets, .luaurc, and .vscode/settings.json inside
+// a project root so opening any script in VS Code, Cursor, or Windsurf gives immediate autocomplete
 public static class LuauWorkspaceConfigurator
 {
     public const string TypeDefinitionsRelativePath = ".luau-engine/luau-engine.d.luau";
@@ -16,7 +18,10 @@ public static class LuauWorkspaceConfigurator
         WriteIndented = true
     };
 
-    public static void EnsureWorkspaceConfigured(string projectRoot)
+    public static void EnsureWorkspaceConfigured(
+        string projectRoot,
+        SceneDocument? document = null,
+        AssetDatabase? assets = null)
     {
         if (string.IsNullOrWhiteSpace(projectRoot) || !Directory.Exists(projectRoot))
         {
@@ -26,10 +31,13 @@ public static class LuauWorkspaceConfigurator
         string fullRoot = Path.GetFullPath(projectRoot);
         WriteIfChanged(
             Path.Combine(fullRoot, ".luau-engine", "luau-engine.d.luau"),
-            LuauEngineTypeDefinitions.DefinitionFileContent);
+            LuauEngineTypeDefinitions.Build(document, assets));
         WriteIfChanged(
             Path.Combine(fullRoot, ".luau-engine", "luau-engine.docs.json"),
             LuauEngineDocs.BuildJson());
+        WriteIfChanged(
+            Path.Combine(fullRoot, ".vscode", "luau-engine.code-snippets"),
+            LuauEngineSnippets.CodeSnippetsJson + "\n");
 
         EnsureLuauRc(Path.Combine(fullRoot, ".luaurc"));
         MergeVsCodeSettings(Path.Combine(fullRoot, ".vscode", "settings.json"));
@@ -57,6 +65,13 @@ public static class LuauWorkspaceConfigurator
         root["luau-lsp.types.roblox"] = false;
         root["luau-lsp.sourcemap.enabled"] = false;
         root["luau-lsp.sourcemap.autogenerate"] = false;
+        root["luau-lsp.completion.enabled"] = true;
+        root["luau-lsp.completion.fillCallArguments"] = true;
+        root["luau-lsp.completion.addParentheses"] = true;
+        root["luau-lsp.hover.enabled"] = true;
+        root["luau-lsp.signatureHelp.enabled"] = true;
+        root["luau-lsp.inlayHints.parameterNames"] = "literals";
+        root["luau-lsp.inlayHints.functionReturnTypes"] = true;
 
         JsonObject definitionFiles = root["luau-lsp.types.definitionFiles"] as JsonObject ?? new JsonObject();
         definitionFiles["@luau-engine"] = TypeDefinitionsRelativePath;
