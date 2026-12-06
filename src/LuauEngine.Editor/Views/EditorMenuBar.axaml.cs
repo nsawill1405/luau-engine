@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using Avalonia.Interactivity;
 using LuauEngine.Editor.Input;
 
@@ -10,6 +11,61 @@ public partial class EditorMenuBar : UserControl
     {
         InitializeComponent();
         ShowShortcutGestures(EditorShortcuts.ForCurrentPlatform());
+    }
+
+    private async void ExportMacOsApp_Click(object? sender, RoutedEventArgs args)
+    {
+        if (DataContext is not LuauEngine.Editor.Core.ViewModels.MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is null)
+        {
+            return;
+        }
+
+        var pickerOptions = new FolderPickerOpenOptions
+        {
+            Title = "Choose export folder",
+            AllowMultiple = false
+        };
+        if (viewModel.AssetProjectRootPath is string projectRoot)
+        {
+            string suggested = Path.Combine(projectRoot, "exports");
+            string startFolder = Directory.Exists(suggested) ? suggested : projectRoot;
+            IStorageFolder? startLocation =
+                await topLevel.StorageProvider.TryGetFolderFromPathAsync(new System.Uri(startFolder));
+            if (startLocation is not null)
+            {
+                pickerOptions.SuggestedStartLocation = startLocation;
+            }
+        }
+
+        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(pickerOptions);
+        if (folders.Count == 0 || folders[0].TryGetLocalPath() is not string folderPath)
+        {
+            return;
+        }
+
+        LuauEngine.Editor.Core.Services.MacOsExportResult? result = viewModel.ExportMacOsApp(folderPath);
+        if (result is null)
+        {
+            return;
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            // reveals the finished bundle in Finder
+            var reveal = new System.Diagnostics.ProcessStartInfo("open")
+            {
+                UseShellExecute = false
+            };
+            reveal.ArgumentList.Add("-R");
+            reveal.ArgumentList.Add(result.AppBundlePath);
+            System.Diagnostics.Process.Start(reveal);
+        }
     }
 
     private void JoinButton_Click(object? sender, RoutedEventArgs args)
