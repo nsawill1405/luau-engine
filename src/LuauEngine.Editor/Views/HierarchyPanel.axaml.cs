@@ -20,20 +20,33 @@ public partial class HierarchyPanel : UserControl
     public static readonly DataFormat<string> AssetEntryFormat =
         DataFormat.CreateStringApplicationFormat("LuauEngine.AssetEntry");
 
+    public static readonly StyledProperty<bool> ShowTitleHeaderProperty =
+        AvaloniaProperty.Register<HierarchyPanel, bool>(nameof(ShowTitleHeader), defaultValue: true);
+
     private const double DragStartDistance = 4.0;
 
     private SceneNode? pressedNode;
     private Point pressedPoint;
 
+    public bool ShowTitleHeader
+    {
+        get => GetValue(ShowTitleHeaderProperty);
+        set => SetValue(ShowTitleHeaderProperty, value);
+    }
+
     public HierarchyPanel()
     {
         InitializeComponent();
+        TitleHeaderBorder.Bind(
+            Visual.IsVisibleProperty,
+            new Avalonia.Data.Binding(nameof(ShowTitleHeader)) { Source = this });
         OutlinerTree.AddHandler(PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
         OutlinerTree.AddHandler(PointerMovedEvent, OnTreePointerMoved, RoutingStrategies.Tunnel);
         OutlinerTree.AddHandler(PointerReleasedEvent, OnTreePointerReleased, RoutingStrategies.Tunnel);
         OutlinerTree.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
         OutlinerTree.AddHandler(DragDrop.DragLeaveEvent, OnTreeDragLeave);
         OutlinerTree.AddHandler(DragDrop.DropEvent, OnTreeDrop);
+        AddHandler(KeyDownEvent, OnPanelKeyDown, RoutingStrategies.Bubble);
     }
 
     private void OnTreePointerPressed(object? sender, PointerPressedEventArgs e)
@@ -52,6 +65,11 @@ public partial class HierarchyPanel : UserControl
         }
 
         if (!point.Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        if (IsSmartAddButtonSource(e.Source))
         {
             return;
         }
