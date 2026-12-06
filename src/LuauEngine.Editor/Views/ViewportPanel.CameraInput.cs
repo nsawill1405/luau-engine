@@ -17,11 +17,41 @@ public partial class ViewportPanel
     private readonly HashSet<Key> flyKeys = new();
     private ViewportDragMode dragMode = ViewportDragMode.None;
     private Point lastDragPoint;
+    private Point rightPressPoint;
+    private bool rightDragExceededThreshold;
+    private bool orbitStartedWithRightButton;
 
     public ViewportDragMode DragMode => dragMode;
 
     private void InitialiseToolInput()
     {
+        // gui elements sit behind the viewport chrome (camera pill) at the edges, and a press
+        // landing on a button there is otherwise swallowed before the bubble reaches the panel.
+        // the tunnel pass only claims presses that actually hit a gui element and leaves the rest
+        // for the overlay buttons.
+        AddHandler(
+            InputElement.PointerPressedEvent,
+            OnTunnelScreenGuiPress,
+            RoutingStrategies.Tunnel);
+    }
+
+    private void OnTunnelScreenGuiPress(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Handled || viewModel is null || dragMode != ViewportDragMode.None || !viewModel.CanEditScene)
+        {
+            return;
+        }
+
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.KeyModifiers != KeyModifiers.None)
+        {
+            return;
+        }
+
+        if (TryBeginScreenGuiInteraction(e.GetPosition(this)))
+        {
+            e.Pointer.Capture(this);
+            e.Handled = true;
+        }
     }
 
     protected override void OnLostFocus(RoutedEventArgs e)
@@ -76,6 +106,17 @@ public partial class ViewportPanel
         CancelCameraSnap();
         dragMode = mode;
         lastDragPoint = e.GetPosition(this);
+        if (mode == ViewportDragMode.Orbit && pressProperties.IsRightButtonPressed)
+        {
+            orbitStartedWithRightButton = true;
+            rightPressPoint = e.GetPosition(this);
+            rightDragExceededThreshold = false;
+        }
+        else
+        {
+            orbitStartedWithRightButton = false;
+        }
+
         e.Pointer.Capture(this);
         e.Handled = true;
     }
@@ -125,6 +166,15 @@ public partial class ViewportPanel
             return;
         }
 
+        if (dragMode == ViewportDragMode.Orbit && orbitStartedWithRightButton)
+        {
+            Vector travel = point - rightPressPoint;
+            if (Math.Abs(travel.X) >= 4.0 || Math.Abs(travel.Y) >= 4.0)
+            {
+                rightDragExceededThreshold = true;
+            }
+        }
+
         lastDragPoint = point;
         EditorCamera camera = viewModel.EditorCamera;
         if (dragMode == ViewportDragMode.Orbit)
@@ -165,7 +215,9 @@ public partial class ViewportPanel
         }
 
         ViewportDragMode finishedMode = dragMode;
+        bool wasRightClickOrbit = finishedMode == ViewportDragMode.Orbit && orbitStartedWithRightButton;
         dragMode = ViewportDragMode.None;
+        orbitStartedWithRightButton = false;
         activeGizmoAxis = -1;
         dragSnapshots = Array.Empty<TransformDragSnapshot>();
         guiDragNode = null;
@@ -173,6 +225,11 @@ public partial class ViewportPanel
         if (finishedMode == ViewportDragMode.MarqueeSelect)
         {
             FinishMarquee(e.GetPosition(this));
+        }
+
+        if (wasRightClickOrbit && !rightDragExceededThreshold && viewModel is not null && !viewModel.IsPlaying)
+        {
+            ShowViewportContextMenu(rightPressPoint);
         }
 
         e.Pointer.Capture(null);

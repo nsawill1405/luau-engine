@@ -67,6 +67,17 @@
                         ToolTip.Tip="{Binding SteamStatusText}"
                         ToolTip.ShowOnDisabled="True" />
             </MenuItem>
+            <MenuItem Header="Window">
+              <MenuItem x:Name="WindowExplorerItem" Header="Explorer" Command="{Binding TogglePanelVisibleCommand}" CommandParameter="Explorer" />
+              <MenuItem x:Name="WindowPropertiesItem" Header="Properties" Command="{Binding TogglePanelVisibleCommand}" CommandParameter="Properties" />
+              <MenuItem x:Name="WindowBottomDockItem" Header="Output &amp; Assets" Command="{Binding TogglePanelVisibleCommand}" CommandParameter="BottomDock" />
+              <Separator />
+              <MenuItem x:Name="PresetDefaultItem" Header="Preset: Default (Roblox Studio)" Command="{Binding ApplyLayoutPresetCommand}" CommandParameter="Default" />
+              <MenuItem x:Name="PresetExplorerLeftItem" Header="Preset: Explorer Left / Properties Right" Command="{Binding ApplyLayoutPresetCommand}" CommandParameter="ExplorerLeft" />
+              <MenuItem x:Name="PresetSideBySideItem" Header="Preset: Side-by-Side Explorer &amp; Properties" Command="{Binding ApplyLayoutPresetCommand}" CommandParameter="SideBySide" />
+              <Separator />
+              <MenuItem x:Name="ResetLayoutItem" Header="Reset Layout" Command="{Binding ResetLayoutCommand}" />
+            </MenuItem>
           </Menu>
 
           <Border Width="1" Height="18" Background="{StaticResource EditorBorderBrush}" VerticalAlignment="Center" />
@@ -508,6 +519,37 @@
             <StackPanel Spacing="3" HorizontalAlignment="Center">
               <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M15,9 A6,6 0 1,1 13.2,4.7 M13.2,2.2 V5.2 H10.2" />
               <TextBlock Text="Reset Cam" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Height="34" Background="{StaticResource EditorBorderBrush}" Margin="6,0" VerticalAlignment="Center" />
+          <Button Classes="ribbonTool" Command="{Binding TogglePanelVisibleCommand}" CommandParameter="Explorer" ToolTip.Tip="Show or hide the Explorer panel">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.5" Fill="Transparent" Data="M3,3 H15 V15 H3 Z M3,6.5 H15 M6.5,6.5 V15" />
+              <TextBlock Text="Explorer" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding TogglePanelVisibleCommand}" CommandParameter="Properties" ToolTip.Tip="Show or hide the Properties panel">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.5" Fill="Transparent" Data="M3,3 H15 V15 H3 Z M3,6.5 H15 M6.5,9 H11.5 M6.5,12 H11.5" />
+              <TextBlock Text="Props" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding TogglePanelVisibleCommand}" CommandParameter="BottomDock" ToolTip.Tip="Show or hide the Output and Assets panel">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.5" Fill="Transparent" Data="M3,3 H15 V15 H3 Z M3,10 H15" />
+              <TextBlock Text="Assets/Out" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding ApplyLayoutPresetCommand}" CommandParameter="SideBySide" ToolTip.Tip="Split Explorer and Properties side by side">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.5" Fill="Transparent" Data="M3,3 H15 V15 H3 Z M9,3 V15" />
+              <TextBlock Text="Split L/R" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ribbonTool" Command="{Binding ResetLayoutCommand}" ToolTip.Tip="Reset the panel layout to default">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#B6BCC9" StrokeThickness="1.6" Fill="Transparent" Data="M15,9 A6,6 0 1,1 13.2,4.7 M13.2,2.2 V5.2 H10.2" />
+              <TextBlock Text="Reset Layout" />
             </StackPanel>
           </Button>
         </StackPanel>

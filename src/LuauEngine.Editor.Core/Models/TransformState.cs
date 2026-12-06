@@ -108,6 +108,19 @@ public sealed class TransformState : ObservableObject
         RaiseEdited(propertyName);
     }
 
+    public void NotifyAxesChanged()
+    {
+        OnPropertyChanged(nameof(PositionX));
+        OnPropertyChanged(nameof(PositionY));
+        OnPropertyChanged(nameof(PositionZ));
+        OnPropertyChanged(nameof(RotationX));
+        OnPropertyChanged(nameof(RotationY));
+        OnPropertyChanged(nameof(RotationZ));
+        OnPropertyChanged(nameof(ScaleX));
+        OnPropertyChanged(nameof(ScaleY));
+        OnPropertyChanged(nameof(ScaleZ));
+    }
+
     private void RaiseEditing(string propertyName)
     {
         PropertyEditingEventArgs args = new(propertyName);

@@ -12,31 +12,7 @@
   <Grid RowDefinitions="Auto,*,Auto" Background="{StaticResource EditorBackgroundBrush}">
     <views:EditorMenuBar Grid.Row="0" />
 
-    <!-- Next-Gen Roblox Studio floating panel cards with clean gutters -->
-    <Grid Grid.Row="1" ColumnDefinitions="*,6,372" Margin="6,6,6,4">
-      <Grid Grid.Column="0" RowDefinitions="*,6,240">
-        <views:ViewportPanel Grid.Row="0" />
-        <GridSplitter Grid.Row="1"
-                      Height="6"
-                      HorizontalAlignment="Stretch"
-                      Background="Transparent" />
-        <views:BottomDock Grid.Row="2" />
-      </Grid>
-
-      <GridSplitter Grid.Column="1"
-                    Width="6"
-                    HorizontalAlignment="Stretch"
-                    Background="Transparent" />
-
-      <Grid Grid.Column="2" RowDefinitions="320,6,*">
-        <views:HierarchyPanel Grid.Row="0" IsEnabled="{Binding CanEditScene}" />
-        <GridSplitter Grid.Row="1"
-                      Height="6"
-                      HorizontalAlignment="Stretch"
-                      Background="Transparent" />
-        <views:InspectorPanel Grid.Row="2" IsEnabled="{Binding CanEditScene}" />
-      </Grid>
-    </Grid>
+    <views:DockWorkspaceControl x:Name="DockWorkspace" Grid.Row="1" Margin="6,6,6,4" />
 
     <views:EditorStatusBar Grid.Row="2" />
 

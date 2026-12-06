@@ -84,8 +84,38 @@
                   Margin="4,3">
           <TreeView.ContextMenu>
             <ContextMenu>
-              <MenuItem Header="Save as Prefab"
-                        Command="{Binding SaveSelectedAsPrefabCommand}" />
+              <MenuItem Header="Insert Object">
+                <MenuItem Header="Part (Mesh)" Command="{Binding AddNodeCommand}" CommandParameter="Mesh" />
+                <MenuItem Header="Sprite" Command="{Binding AddNodeCommand}" CommandParameter="Sprite" />
+                <MenuItem Header="Directional Light" Command="{Binding AddNodeCommand}" CommandParameter="DirectionalLight" />
+                <MenuItem Header="Camera" Command="{Binding AddNodeCommand}" CommandParameter="Camera" />
+                <MenuItem Header="Empty" Command="{Binding AddNodeCommand}" CommandParameter="Empty" />
+                <Separator />
+                <MenuItem Header="ScreenGui" Command="{Binding AddScreenGuiCommand}" />
+                <MenuItem Header="UI Frame" Command="{Binding AddGuiElementCommand}" CommandParameter="Frame" />
+                <MenuItem Header="UI TextLabel" Command="{Binding AddGuiElementCommand}" CommandParameter="TextLabel" />
+                <MenuItem Header="UI TextButton" Command="{Binding AddGuiElementCommand}" CommandParameter="TextButton" />
+                <MenuItem Header="UI ProgressBar" Command="{Binding AddGuiElementCommand}" CommandParameter="ProgressBar" />
+              </MenuItem>
+              <MenuItem Header="Add Luau Script" Command="{Binding AddScriptComponentCommand}" />
+              <MenuItem Header="Add Component..." Command="{Binding ToggleAddComponentPickerCommand}" />
+              <Separator />
+              <MenuItem Header="Focus in Viewport" Command="{Binding FrameSelectionCommand}" />
+              <MenuItem Header="Duplicate" Command="{Binding DuplicateSelectionCommand}" />
+              <MenuItem Header="Delete" Command="{Binding DeleteSelectionCommand}" />
+              <Separator />
+              <MenuItem Header="Unparent" Command="{Binding UnparentSelectionCommand}" />
+              <MenuItem Header="Move Up" Command="{Binding MoveSelectionUpCommand}" />
+              <MenuItem Header="Move Down" Command="{Binding MoveSelectionDownCommand}" />
+              <Separator />
+              <MenuItem Header="Reset Transform" Command="{Binding ResetSelectedTransformCommand}" />
+              <MenuItem Header="Save as Prefab" Command="{Binding SaveSelectedAsPrefabCommand}" />
+              <Separator />
+              <MenuItem Header="Copy Name" Click="OnCopyNodeNameClicked" />
+              <MenuItem Header="Copy Object ID" Click="OnCopyNodeIdClicked" />
+              <Separator />
+              <MenuItem Header="Expand All" Click="OnExpandAllClicked" />
+              <MenuItem Header="Collapse All" Click="OnCollapseAllClicked" />
             </ContextMenu>
           </TreeView.ContextMenu>
           <TreeView.Styles>

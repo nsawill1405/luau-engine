@@ -89,4 +89,24 @@ public partial class InspectorPanel : UserControl
         binding?.UpdateSource();
         e.Handled = true;
     }
+    private async void OnCopyPositionClicked(object? sender, RoutedEventArgs e)
+    {
+        if (viewModel?.SelectedNode is null)
+        {
+            return;
+        }
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel?.Clipboard is null)
+        {
+            return;
+        }
+
+        SceneNode node = viewModel.SelectedNode;
+        string positionText = string.Create(
+            System.Globalization.CultureInfo.InvariantCulture,
+            $"{node.Transform.PositionX}, {node.Transform.PositionY}, {node.Transform.PositionZ}");
+        await topLevel.Clipboard.SetTextAsync(positionText);
+    }
+
 }

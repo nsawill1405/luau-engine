@@ -33,6 +33,7 @@ public partial class BottomDock : UserControl
         AssetGridList.AddHandler(PointerMovedEvent, OnAssetListPointerMoved, RoutingStrategies.Tunnel);
         AssetDetailList.AddHandler(PointerMovedEvent, OnAssetListPointerMoved, RoutingStrategies.Tunnel);
         ImportButton.Click += OnImportClicked;
+        AssetFolderTree.AddHandler(PointerPressedEvent, OnFolderTreePointerPressed, RoutingStrategies.Tunnel);
         AddHandler(DragDrop.DragOverEvent, OnFileDragOver);
         AddHandler(DragDrop.DropEvent, OnFileDrop);
     }
@@ -136,7 +137,19 @@ public partial class BottomDock : UserControl
             return;
         }
 
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        PointerPointProperties pressProperties = e.GetCurrentPoint(this).Properties;
+        if (pressProperties.IsRightButtonPressed)
+        {
+            AssetBrowserEntry? rightClickedEntry = FindClickedEntry(e.Source);
+            if (rightClickedEntry is not null)
+            {
+                viewModel.SelectedAssetEntry = rightClickedEntry;
+            }
+
+            return;
+        }
+
+        if (!pressProperties.IsLeftButtonPressed)
         {
             return;
         }
@@ -197,6 +210,95 @@ public partial class BottomDock : UserControl
         {
             viewModel.NavigateUpFolderCommand.Execute(null);
             e.Handled = true;
+        }
+    }
+
+    private void OnFolderTreePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
+        {
+            return;
+        }
+
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        Visual? current = e.Source as Visual;
+        while (current is not null)
+        {
+            if (current is StyledElement styled && styled.DataContext is AssetFolderNode folderNode)
+            {
+                viewModel.SelectedAssetFolder = folderNode;
+                return;
+            }
+
+            current = current.GetVisualParent();
+        }
+    }
+
+    private async void OnCopySelectedConsoleMessageClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ConsoleList.SelectedItem is not EditorConsoleEntry entry)
+        {
+            return;
+        }
+
+        await CopyTextToClipboard(entry.Message);
+    }
+
+    private async void OnCopyAllConsoleOutputClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        await CopyTextToClipboard(viewModel.GetAllConsoleText());
+    }
+
+    private async void OnCopyAssetIdClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        await CopyTextToClipboard(viewModel.GetAssetIdText(viewModel.SelectedAssetEntry));
+    }
+
+    private async void OnCopyAssetPathClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel || viewModel.SelectedAssetEntry is null)
+        {
+            return;
+        }
+
+        await CopyTextToClipboard(viewModel.SelectedAssetEntry.RelativePath);
+    }
+
+    private async void OnCopyFolderPathClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel || viewModel.SelectedAssetFolder is null)
+        {
+            return;
+        }
+
+        await CopyTextToClipboard(viewModel.SelectedAssetFolder.RelativePath);
+    }
+
+    private async System.Threading.Tasks.Task CopyTextToClipboard(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return;
+        }
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel?.Clipboard is not null)
+        {
+            await topLevel.Clipboard.SetTextAsync(text);
         }
     }
 

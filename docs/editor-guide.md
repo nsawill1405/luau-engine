@@ -16,14 +16,32 @@ Passing a `.scene` path opens that scene immediately and loads its nearest paren
 
 ## Top bar and ribbon tabs
 
-The upper-left mezzanine holds menus (`File`, `Edit`, `Scene`, `Network`) and the live play cluster (`Play`, `Pause`, `Host`, `Join`). Centered tabs switch the ribbon toolbar:
+The upper-left mezzanine holds menus (`File`, `Edit`, `Scene`, `Network`, `Window`) and the live play cluster (`Play`, `Pause`, `Host`, `Join`). Centered tabs switch the ribbon toolbar:
 
 - **Home.** Select, Move, Scale, and Rotate tools, grid snapping with inline Move/Rotate step fields, object insertion (`Part`, `Sprite`, `Light`, `Camera`, `Empty`), `Script`, `Post FX`, `Duplicate`, `Delete`, `World` space toggle, and `Grid`.
 - **Model.** Transform tools plus hierarchy ordering (`Unparent`, `Move Up`, `Move Down`).
 - **UI.** ScreenGui creation (`ScreenGui`, `Frame`, `TextLabel`, `TextButton`, `Progress`), a 9-point Anchor quick-align grid, and the `UI Preview` toggle. See [ScreenGui and UI](screengui.md).
 - **Script.** Quick `Add Script` and `Add PostFX` actions, `Refresh` assets, and `Clear Log`.
 - **Network.** Host, Join, Steam Host, Invite Friends, and Join Steam Lobby. See [Co-op networking](networking.md).
-- **View.** Toggles for `Grid`, `Gizmos` (colliders, camera frustums, light rays), `UI Preview`, `World` space, `Scene Cam`, `Focus`, and `Reset Cam`.
+- **View.** Toggles for `Grid`, `Gizmos` (colliders, camera frustums, light rays), `UI Preview`, `World` space, `Scene Cam`, `Focus`, `Reset Cam`, panel visibility (`Explorer`, `Properties`, `Assets/Out`), `Split L/R`, and `Reset Layout`.
+
+## Movable, splittable, and floating panels
+
+All four main editor panels (`Viewport`, `Explorer`, `Properties`, `Output & Assets`) live in a dockable split-tree workspace whose layout persists to `~/.config/luau-engine/dock-layout.json`:
+
+- **Drag to move, split, or tab.** Drag any panel tab header over another panel to drop it onto the Left, Right, Top, or Bottom edge (creating a resizable split) or onto the Center (tabbing panels together). Press `Escape` to cancel a drag.
+- **Float in a separate window.** Click the `↗` icon on a panel header (or right-click the header and pick `Float in Window`) to pop `Explorer`, `Properties`, or `Output & Assets` into its own OS window. Click `Dock Back` or close the floating window to return it to the main window.
+- **Presets and visibility.** Use the `Window` menu or `View` ribbon to hide/show panels, switch between `Default (Roblox Studio)`, `Explorer Left / Properties Right`, and `Side-by-Side Explorer & Properties`, or `Reset Layout`.
+
+## Right-click context menus
+
+Right-clicking works across the editor:
+
+- **Explorer.** Right-click any object (automatically selects it) for `Insert Object`, `Add Luau Script`, `Add Component...`, `Focus in Viewport`, `Duplicate`, `Delete`, `Unparent`, `Move Up/Down`, `Reset Transform`, `Save as Prefab`, `Copy Name`, `Copy Object ID`, and `Expand/Collapse All`.
+- **Viewport.** Right-click without dragging (`< 4px` travel; right-drag still orbits the camera) to open object actions, `Insert Object`, `Tool` selection, and viewport toggles.
+- **Properties.** Right-click the `Transform` header to reset Position, Rotation, Scale, or all Transform fields (single undo step) or copy Position; right-click any component card header to `Reset Component` or `Remove Component`.
+- **Assets and Output.** Right-click assets or folders for `Open`, `Instantiate in Scene`, `Attach to Selected Object`, `Duplicate`, `Delete`, `Copy Asset ID`, `Copy Relative Path`, `Reveal in Finder`, `Create`, `Import Files...`, and `Refresh`. Right-click the Output list to copy a message, copy all output, or clear the log.
+- **Panel headers.** Right-click any dock tab to dock to an edge, switch layout presets, float, hide, or reset the layout.
 
 The upper-right mezzanine provides `Save`, `Undo`, `Redo`, and the live network status chip.
 

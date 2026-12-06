@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LuauEngine.Editor.Views.FloatingPanelWindow"
+        Width="420"
+        Height="640"
+        MinWidth="280"
+        MinHeight="200"
+        Background="{StaticResource EditorBackgroundBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Top"
+            Height="28"
+            Background="#1A1C22"
+            BorderBrush="#2A2D36"
+            BorderThickness="0,0,0,1"
+            Padding="8,0">
+      <DockPanel>
+        <TextBlock x:Name="PanelTitle"
+                   DockPanel.Dock="Left"
+                   FontSize="11.5"
+                   FontWeight="SemiBold"
+                   Foreground="#ECEEF2"
+                   VerticalAlignment="Center" />
+        <Button DockPanel.Dock="Right"
+                Content="Dock Back"
+                FontSize="11"
+                Padding="8,1"
+                MinHeight="20"
+                VerticalAlignment="Center"
+                Click="DockBack_Click" />
+      </DockPanel>
+    </Border>
+    <ContentControl x:Name="PanelContent" />
+  </DockPanel>
+</Window>
