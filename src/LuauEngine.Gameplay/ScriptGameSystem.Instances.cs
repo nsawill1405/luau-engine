@@ -313,6 +313,22 @@ public sealed partial class ScriptGameSystem
         }
     }
 
+    private void DispatchAnimationEvents()
+    {
+        GameContext current = RequireContext();
+        foreach (ScriptInstance instance in LiveInstancesInOrder())
+        {
+            if (!current.World.TryGetComponent(instance.Entity, out SpriteAnimatorComponent? animator) ||
+                string.IsNullOrEmpty(animator.FinishedClip))
+            {
+                continue;
+            }
+
+            animator.FinishedClip = string.Empty;
+            CallLifecycle(instance, "on_animation_finished", null);
+        }
+    }
+
     // physics events fire inside the physics step; they are queued and dispatched at the start
     // of the next FixedUpdate, before fixed_update, in the order they arrived
     private void DispatchPhysicsEvents()

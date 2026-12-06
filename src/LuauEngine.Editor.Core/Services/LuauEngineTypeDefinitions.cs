@@ -139,6 +139,7 @@ public static class LuauEngineTypeDefinitions
             on_contact_ended: ((self: any, other: EntityId) -> ())?,
             on_trigger_entered: ((self: any, other: EntityId) -> ())?,
             on_trigger_exited: ((self: any, other: EntityId) -> ())?,
+            on_animation_finished: ((self: any) -> ())?,
             on_migrated: ((self: any) -> ())?,
             [string]: any,
         }
@@ -160,11 +161,15 @@ public static class LuauEngineTypeDefinitions
             axis: (axisName: InputAxisName) -> vector,
             action_down: (actionName: InputActionName) -> boolean,
             action_pressed: (actionName: InputActionName) -> boolean,
+            action_released: (actionName: InputActionName) -> boolean,
             key_down: (keyName: KeyName) -> boolean,
+            key_pressed: (keyName: KeyName) -> boolean,
+            key_released: (keyName: KeyName) -> boolean,
             mouse_position: () -> (number, number),
             mouse_delta: () -> (number, number),
             mouse_down: (button: MouseButton) -> boolean,
             mouse_pressed: (button: MouseButton) -> boolean,
+            mouse_released: (button: MouseButton) -> boolean,
             wheel: () -> number,
             screen_size: () -> (number, number),
         }
@@ -175,6 +180,10 @@ public static class LuauEngineTypeDefinitions
             resume: (entity: EntityId) -> (),
             stop: (entity: EntityId) -> (),
             set_speed: (entity: EntityId, speed: number) -> (),
+            set_state: (entity: EntityId, stateName: string) -> (),
+            current_state: (entity: EntityId) -> string,
+            set_parameter: (entity: EntityId, parameterName: string, value: number) -> (),
+            get_parameter: (entity: EntityId, parameterName: string) -> number,
             current_clip: (entity: EntityId) -> string,
             current_frame: (entity: EntityId) -> number,
             is_playing: (entity: EntityId) -> boolean,
@@ -226,7 +235,11 @@ public static class LuauEngineTypeDefinitions
         }
 
         declare audio: {
-            play: (clipAssetId: AudioClipAssetId, position: vector?) -> number,
+            play: (clipAssetId: AudioClipAssetId, position: vector?, volume: number?, pitch: number?) -> number,
+            stop: (handle: number) -> (),
+            is_playing: (handle: number) -> boolean,
+            set_volume: (handle: number, volume: number) -> (),
+            set_pitch: (handle: number, pitch: number) -> (),
             play_source: (entity: EntityId) -> (),
             stop_source: (entity: EntityId) -> (),
         }

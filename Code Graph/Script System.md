@@ -61,6 +61,11 @@ Details worth knowing:
 
 `PlaySession` in Gameplay owns the full live-run wiring: input, the game loop, physics worlds chosen by `ScenePhysicsKinds`, scripts, and audio, with the system order Script, physics, Audio. Both runners share it. `SceneSimulation` passes the asset database and the silent output; the final frame's HUD renders into the output PNG and its text strings land in the JSON as `hud`; script logs land in the RunScene JSON as `scriptLogs` with `frame` and `fixedStep`, error-level entries are repeated under `scriptErrors`, and script errors never change the exit code. MCP `run_scene` returns the same shape. Editor play mode passes `AudioOutput.Default` in the real app and silent output in tests, its viewport draws the session HUD at the viewport's pixel size (edit mode draws no HUD), and its console prefixes each script line with the frame, like `[f 412]`. `PlaySession` also takes optional `NetworkPlayOptions` (offline, host or client) that reshape the wiring: host mode adds input application before scripts and snapshot plus shared-state broadcasting after physics, client mode drops physics, runs only `everyone` scripts, interpolates replicated transforms, applies replicated shared state into `state`, and sends the local input command each fixed step. The detail lives in [[Co-op Networking]].
 
+
+Animation callbacks are fixed-step events. `SpriteAnimationSystem` marks `FinishedClip` when a non-looping clip completes, and `ScriptGameSystem.DispatchAnimationEvents` calls `on_animation_finished` before `fixed_update` on that same step. The callback sees the completed clip before state-machine transitions move on.
+
+One-shot sound handles exposed to Luau are opaque script ids, not raw `SoundHandle` ids. `ScriptGameSystem` maps each script handle to the generationed runtime handle so scripts can stop or retune exactly the sound they started without touching a recycled voice.
+
 ## Links
 
 - Builds on the sandboxed runtime in [[Luau Scripting]].

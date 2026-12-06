@@ -161,6 +161,73 @@ public sealed class SpriteAnimationTests
     }
 
     [Fact]
+    public void StateMachineTransitionsUseScriptParameters()
+    {
+        using ScriptTestHarness harness = new();
+        string animationId = CreateHarnessStateMachine(harness);
+        Entity hero = harness.AddEntity("Hero");
+        harness.World.AddComponent(hero, new SpriteAnimatorComponent
+        {
+            AnimationAssetId = animationId,
+            InitialClip = "idle"
+        });
+        string scriptId = harness.AddScript("state_test.luau", """
+            local S = {}
+            function S:fixed_update(dt: number)
+              if time.frame() == 2 then
+                animation.set_parameter(self.entity, 'speed', 1)
+              elseif time.frame() == 6 then
+                animation.set_parameter(self.entity, 'speed', 0)
+              end
+            end
+            return S
+            """);
+        harness.World.AddComponent(hero, new ScriptComponent { ScriptAssetId = scriptId });
+
+        harness.Loop.Start();
+        harness.TickFrames(4);
+        SpriteAnimatorComponent animator = harness.World.GetComponent<SpriteAnimatorComponent>(hero);
+        Assert.Equal("run", animator.ActiveState);
+        Assert.Equal("run", animator.ActiveClip);
+        Assert.Equal(1.0, animator.RuntimeParameters["speed"]);
+
+        harness.TickFrames(6);
+        Assert.Equal("idle", animator.ActiveState);
+        Assert.Equal("idle", animator.ActiveClip);
+        harness.Loop.Stop();
+    }
+
+    [Fact]
+    public void FinishedParameterAndCallbackFireBeforeReturningToIdle()
+    {
+        using ScriptTestHarness harness = new();
+        string animationId = CreateHarnessStateMachine(harness);
+        Entity hero = harness.AddEntity("Hero");
+        harness.World.AddComponent(hero, new SpriteAnimatorComponent
+        {
+            AnimationAssetId = animationId,
+            InitialClip = "attack"
+        });
+        string scriptId = harness.AddScript("finish_test.luau", """
+            local S = {}
+            function S:on_animation_finished()
+              log.info('finished ' .. animation.current_clip(self.entity))
+            end
+            return S
+            """);
+        harness.World.AddComponent(hero, new ScriptComponent { ScriptAssetId = scriptId });
+
+        harness.Loop.Start();
+        harness.TickFrames(45);
+        harness.Loop.Stop();
+
+        SpriteAnimatorComponent animator = harness.World.GetComponent<SpriteAnimatorComponent>(hero);
+        Assert.Equal("idle", animator.ActiveState);
+        Assert.Equal(0.0, animator.RuntimeParameters["finished"]);
+        Assert.Equal(1, harness.CountLogs("finished attack"));
+    }
+
+    [Fact]
     public void SpriteAnimationImporterRejectsUnknownFieldsAndDuplicateClips()
     {
         using TempAssetProject project = new();
@@ -197,6 +264,30 @@ public sealed class SpriteAnimationTests
         assets.Refresh();
         Assert.True(assets.TryGetId("assets/hero.spriteanim", out animationId));
         return assets;
+    }
+
+    private static string CreateHarnessStateMachine(ScriptTestHarness harness)
+    {
+        harness.WriteAssetBytes(
+            "hero.spriteanim",
+            System.Text.Encoding.UTF8.GetBytes(
+                "{\"formatVersion\":1,\"texture\":null,\"frameWidth\":16,\"frameHeight\":16," +
+                "\"spacing\":0,\"margin\":0,\"clips\":[" +
+                "{\"name\":\"idle\",\"frames\":[0],\"framesPerSecond\":4,\"loop\":true}," +
+                "{\"name\":\"run\",\"frames\":[0,1],\"framesPerSecond\":4,\"loop\":true}," +
+                "{\"name\":\"attack\",\"frames\":[0,1],\"framesPerSecond\":4,\"loop\":false}" +
+                "],\"states\":[" +
+                "{\"name\":\"idle\",\"clip\":\"idle\",\"speed\":1}," +
+                "{\"name\":\"run\",\"clip\":\"run\",\"speed\":2}," +
+                "{\"name\":\"attack\",\"clip\":\"attack\",\"speed\":1}" +
+                "],\"transitions\":[" +
+                "{\"from\":\"idle\",\"to\":\"run\",\"parameter\":\"speed\",\"condition\":\"greater\",\"value\":0.5}," +
+                "{\"from\":\"run\",\"to\":\"idle\",\"parameter\":\"speed\",\"condition\":\"less\",\"value\":0.5}," +
+                "{\"from\":\"attack\",\"to\":\"idle\",\"parameter\":\"finished\",\"condition\":\"equal\",\"value\":1}" +
+                "]}"));
+        harness.Assets.Refresh();
+        Assert.True(harness.Assets.TryGetId("assets/hero.spriteanim", out AssetId animationId));
+        return animationId.ToString();
     }
 
     private static string CreateHarnessAnimation(ScriptTestHarness harness)

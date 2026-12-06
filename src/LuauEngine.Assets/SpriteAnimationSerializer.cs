@@ -54,6 +54,40 @@ public static class SpriteAnimationSerializer
             }
 
             writer.WriteEndArray();
+            if (data.States.Count > 0)
+            {
+                writer.WritePropertyName("states");
+                writer.WriteStartArray();
+                foreach (SpriteAnimationStateData state in data.States)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("name", state.Name);
+                    writer.WriteString("clip", state.Clip);
+                    writer.WriteNumber("speed", state.Speed);
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+            }
+
+            if (data.Transitions.Count > 0)
+            {
+                writer.WritePropertyName("transitions");
+                writer.WriteStartArray();
+                foreach (SpriteAnimationTransitionData transition in data.Transitions)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("from", transition.From);
+                    writer.WriteString("to", transition.To);
+                    writer.WriteString("parameter", transition.Parameter);
+                    writer.WriteString("condition", ConditionName(transition.Condition));
+                    writer.WriteNumber("value", transition.Value);
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+            }
+
             writer.WriteEndObject();
         }
 
@@ -103,4 +137,16 @@ public static class SpriteAnimationSerializer
             }
         }
     }
+    private static string ConditionName(SpriteAnimationTransitionCondition condition)
+    {
+        return condition switch
+        {
+            SpriteAnimationTransitionCondition.Greater => "greater",
+            SpriteAnimationTransitionCondition.Less => "less",
+            SpriteAnimationTransitionCondition.Equal => "equal",
+            SpriteAnimationTransitionCondition.NotEqual => "notEqual",
+            _ => throw new InvalidOperationException("Unknown sprite animation transition condition.")
+        };
+    }
+
 }

@@ -124,8 +124,13 @@ public sealed class ScriptGameSystemIntegrationTests
             local Script = {}
 
             function Script:start()
-                local handle = audio.play("CLIP_ID")
+                local handle = audio.play("CLIP_ID", nil, 0.7, 1.2)
                 log.info("handle positive " .. tostring(handle > 0))
+                log.info("playing " .. tostring(audio.is_playing(handle)))
+                audio.set_volume(handle, 0.4)
+                audio.set_pitch(handle, 0.9)
+                audio.stop(handle)
+                log.info("stopped " .. tostring(not audio.is_playing(handle)))
                 audio.play_source(self.entity)
                 audio.stop_source(self.entity)
             end
@@ -140,6 +145,8 @@ public sealed class ScriptGameSystemIntegrationTests
         harness.Loop.Stop();
 
         Assert.Equal(1, harness.CountLogs("handle positive true"));
+        Assert.Equal(1, harness.CountLogs("playing true"));
+        Assert.Equal(1, harness.CountLogs("stopped true"));
         Assert.DoesNotContain(harness.Logs, entry => entry.Level == ScriptLogLevel.Error);
     }
 

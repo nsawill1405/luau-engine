@@ -19,6 +19,12 @@ public sealed class SpriteAnimatorComponent : EngineComponent
     public string ActiveClip { get; set; } = string.Empty;
 
     [JsonIgnore]
+    public string ActiveState { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public Dictionary<string, double> RuntimeParameters { get; } = new(StringComparer.Ordinal);
+
+    [JsonIgnore]
     public double ActiveClipTime { get; set; }
 
     [JsonIgnore]
@@ -26,6 +32,9 @@ public sealed class SpriteAnimatorComponent : EngineComponent
 
     [JsonIgnore]
     public bool RuntimePlaying { get; set; }
+
+    [JsonIgnore]
+    public string FinishedClip { get; set; } = string.Empty;
 
     public override EngineComponent Clone()
     {

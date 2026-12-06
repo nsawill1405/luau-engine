@@ -41,6 +41,7 @@ Every instance automatically receives `self.entity` (its numeric `EntityId`) and
 | `on_contact_ended(self, other)` | When a solid 3D or 2D collision ends with `other`. |
 | `on_trigger_entered(self, other)` | When an entity enters a trigger collider. |
 | `on_trigger_exited(self, other)` | When an entity leaves a trigger collider. |
+| `on_animation_finished(self)` | When the entity's non-looping sprite animation reaches its final frame. |
 | `on_migrated(self)` | On a new host right after host migration restores synced script fields. |
 
 ### Sandboxing and error isolation
@@ -102,11 +103,15 @@ The built-in bindings below are the default when a project has no `.inputmap` as
 - `input.axis(axisName) -> vector` (2D axis in `x, y, 0`)
 - `input.action_down(actionName) -> boolean`
 - `input.action_pressed(actionName) -> boolean`
+- `input.action_released(actionName) -> boolean`
 - `input.key_down(keyName) -> boolean` (for example `"W"`, `"Space"`, `"LeftShift"`, `"F1"`)
+- `input.key_pressed(keyName) -> boolean`
+- `input.key_released(keyName) -> boolean`
 - `input.mouse_position() -> (number, number)` (viewport pixels, origin top-left)
 - `input.mouse_delta() -> (number, number)` (pixels moved since previous frame)
 - `input.mouse_down(button) -> boolean` (`"left"`, `"right"`, or `"middle"`)
 - `input.mouse_pressed(button) -> boolean`
+- `input.mouse_released(button) -> boolean`
 - `input.wheel() -> number`
 - `input.screen_size() -> (number, number)`
 
@@ -135,7 +140,11 @@ The built-in bindings below are the default when a project has no `.inputmap` as
 
 ### `audio`
 
-- `audio.play(clipAssetId, position?) -> number` (one-shot sound by `.wav` asset GUID, optional 3D world position)
+- `audio.play(clipAssetId, position?, volume?, pitch?) -> number` (one-shot sound; pass `nil` for position when only setting volume or pitch)
+- `audio.stop(handle)`
+- `audio.is_playing(handle) -> boolean`
+- `audio.set_volume(handle, volume)` (finite and non-negative)
+- `audio.set_pitch(handle, pitch)` (finite and positive)
 - `audio.play_source(entity)` (starts the entity's `AudioSourceComponent`)
 - `audio.stop_source(entity)` (stops the entity's `AudioSourceComponent`)
 
@@ -183,11 +192,15 @@ Tile changes rebuild generated static 2D collision on the next fixed step. See [
 - `animation.resume(entity)`
 - `animation.stop(entity)`
 - `animation.set_speed(entity, speed)`
+- `animation.set_state(entity, stateName)`
+- `animation.current_state(entity) -> string`
+- `animation.set_parameter(entity, parameterName, value)`
+- `animation.get_parameter(entity, parameterName) -> number`
 - `animation.current_clip(entity) -> string`
 - `animation.current_frame(entity) -> number`
 - `animation.is_playing(entity) -> boolean`
 
-Sprite animation playback advances on the fixed timestep. See [Sprite animation](sprite-animation.md).
+Sprite animation playback advances on the fixed timestep. State machines use numeric parameters and the reserved `finished` parameter. See [Sprite animation](sprite-animation.md).
 
 ### `ui`
 

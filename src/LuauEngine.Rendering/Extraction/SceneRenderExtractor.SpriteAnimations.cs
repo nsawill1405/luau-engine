@@ -47,6 +47,17 @@ public static partial class SceneRenderExtractor
             string clipName = !string.IsNullOrEmpty(animator.ActiveClip)
                 ? animator.ActiveClip
                 : animator.InitialClip;
+            double stateSpeed = 1.0;
+            if (string.IsNullOrEmpty(animator.ActiveClip))
+            {
+                SpriteAnimationStateData? state = ResolveAnimationState(animation, animator.InitialClip);
+                if (state is not null)
+                {
+                    clipName = state.Clip;
+                    stateSpeed = state.Speed;
+                }
+            }
+
             SpriteAnimationClipData? clip = ResolveAnimationClip(animation, clipName);
             if (clip is null)
             {
@@ -54,7 +65,7 @@ public static partial class SceneRenderExtractor
                 continue;
             }
 
-            int frame = ChooseAnimationFrame(animator, clip, elapsedSeconds);
+            int frame = ChooseAnimationFrame(animator, clip, stateSpeed, elapsedSeconds);
             int columns = AnimationFrameColumns(animation, texture.Width);
             int rows = AnimationFrameRows(animation, texture.Height);
             int frameCount = columns * rows;
@@ -106,9 +117,26 @@ public static partial class SceneRenderExtractor
             clip => string.Equals(clip.Name, clipName, StringComparison.Ordinal));
     }
 
+    private static SpriteAnimationStateData? ResolveAnimationState(SpriteAnimationData animation, string stateName)
+    {
+        if (animation.States.Count == 0)
+        {
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(stateName))
+        {
+            return animation.States[0];
+        }
+
+        return animation.States.FirstOrDefault(
+            state => string.Equals(state.Name, stateName, StringComparison.Ordinal));
+    }
+
     private static int ChooseAnimationFrame(
         SpriteAnimatorComponent animator,
         SpriteAnimationClipData clip,
+        double stateSpeed,
         double elapsedSeconds)
     {
         if (!string.IsNullOrEmpty(animator.ActiveClip))
@@ -121,7 +149,7 @@ public static partial class SceneRenderExtractor
             return clip.Frames[0];
         }
 
-        double framePosition = Math.Floor(elapsedSeconds * clip.FramesPerSecond * animator.Speed);
+        double framePosition = Math.Floor(elapsedSeconds * clip.FramesPerSecond * animator.Speed * stateSpeed);
         int index;
         if (clip.Loop)
         {

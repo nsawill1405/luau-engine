@@ -34,6 +34,12 @@ public sealed partial class SpriteAnimationAssetEditorViewModel : ObservableObje
     private string marginText = "0";
 
     [ObservableProperty]
+    private string statesText = string.Empty;
+
+    [ObservableProperty]
+    private string transitionsText = string.Empty;
+
+    [ObservableProperty]
     private string validationError = string.Empty;
 
     [ObservableProperty]
@@ -105,6 +111,12 @@ public sealed partial class SpriteAnimationAssetEditorViewModel : ObservableObje
                 clip.Loop,
                 RemoveClip));
         }
+
+        StatesText = string.Join("\n", data.States.Select(state =>
+            state.Name + " | " + state.Clip + " | " + state.Speed.ToString(CultureInfo.InvariantCulture)));
+        TransitionsText = string.Join("\n", data.Transitions.Select(transition =>
+            transition.From + " | " + transition.To + " | " + transition.Parameter + " | " +
+            ConditionName(transition.Condition) + " | " + transition.Value.ToString(CultureInfo.InvariantCulture)));
     }
 
     private bool TryBuildAnimation(out SpriteAnimationData? animation, out string error)
@@ -162,7 +174,21 @@ public sealed partial class SpriteAnimationAssetEditorViewModel : ObservableObje
             return false;
         }
 
-        animation = new SpriteAnimationData(texture, frameWidth, frameHeight, spacing, margin, clips);
+        if (!TryReadStates(clips, out IReadOnlyList<SpriteAnimationStateData> states, out error) ||
+            !TryReadTransitions(states, out IReadOnlyList<SpriteAnimationTransitionData> transitions, out error))
+        {
+            return false;
+        }
+
+        animation = new SpriteAnimationData(
+            texture,
+            frameWidth,
+            frameHeight,
+            spacing,
+            margin,
+            clips,
+            states,
+            transitions);
         error = string.Empty;
         return true;
     }
@@ -231,6 +257,113 @@ public sealed partial class SpriteAnimationAssetEditorViewModel : ObservableObje
         frames = parsed;
         error = string.Empty;
         return true;
+    }
+
+    private bool TryReadStates(
+        IReadOnlyList<SpriteAnimationClipData> clips,
+        out IReadOnlyList<SpriteAnimationStateData> states,
+        out string error)
+    {
+        List<SpriteAnimationStateData> parsed = new();
+        HashSet<string> names = new(StringComparer.Ordinal);
+        foreach (string line in ReadLines(StatesText))
+        {
+            string[] parts = line.Split('|', StringSplitOptions.TrimEntries);
+            if (parts.Length != 3 ||
+                string.IsNullOrWhiteSpace(parts[0]) ||
+                string.IsNullOrWhiteSpace(parts[1]) ||
+                !double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out double speed) ||
+                !double.IsFinite(speed) || speed <= 0.0)
+            {
+                states = Array.Empty<SpriteAnimationStateData>();
+                error = "States must use: name | clip | positive speed.";
+                return false;
+            }
+
+            if (!names.Add(parts[0]))
+            {
+                states = Array.Empty<SpriteAnimationStateData>();
+                error = "State name '" + parts[0] + "' is used twice.";
+                return false;
+            }
+
+            if (!clips.Any(clip => clip.Name == parts[1]))
+            {
+                states = Array.Empty<SpriteAnimationStateData>();
+                error = "State '" + parts[0] + "' uses missing clip '" + parts[1] + "'.";
+                return false;
+            }
+
+            parsed.Add(new SpriteAnimationStateData(parts[0], parts[1], speed));
+        }
+
+        states = parsed;
+        error = string.Empty;
+        return true;
+    }
+
+    private bool TryReadTransitions(
+        IReadOnlyList<SpriteAnimationStateData> states,
+        out IReadOnlyList<SpriteAnimationTransitionData> transitions,
+        out string error)
+    {
+        List<SpriteAnimationTransitionData> parsed = new();
+        foreach (string line in ReadLines(TransitionsText))
+        {
+            string[] parts = line.Split('|', StringSplitOptions.TrimEntries);
+            if (parts.Length != 5)
+            {
+                transitions = Array.Empty<SpriteAnimationTransitionData>();
+                error = "Transitions must use: from | to | parameter | condition | value.";
+                return false;
+            }
+
+            SpriteAnimationTransitionCondition? condition = parts[3] switch
+            {
+                "greater" => SpriteAnimationTransitionCondition.Greater,
+                "less" => SpriteAnimationTransitionCondition.Less,
+                "equal" => SpriteAnimationTransitionCondition.Equal,
+                "notEqual" => SpriteAnimationTransitionCondition.NotEqual,
+                _ => null
+            };
+            bool validStates = (parts[0] == "*" || states.Any(state => state.Name == parts[0])) &&
+                states.Any(state => state.Name == parts[1]);
+            if (condition is null || !validStates || string.IsNullOrWhiteSpace(parts[2]) ||
+                !double.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ||
+                !double.IsFinite(value))
+            {
+                transitions = Array.Empty<SpriteAnimationTransitionData>();
+                error = "Transition '" + line + "' is invalid. Conditions: greater, less, equal, notEqual.";
+                return false;
+            }
+
+            parsed.Add(new SpriteAnimationTransitionData(
+                parts[0],
+                parts[1],
+                parts[2],
+                condition.Value,
+                value));
+        }
+
+        transitions = parsed;
+        error = string.Empty;
+        return true;
+    }
+
+    private static IEnumerable<string> ReadLines(string text)
+    {
+        return text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    private static string ConditionName(SpriteAnimationTransitionCondition condition)
+    {
+        return condition switch
+        {
+            SpriteAnimationTransitionCondition.Greater => "greater",
+            SpriteAnimationTransitionCondition.Less => "less",
+            SpriteAnimationTransitionCondition.Equal => "equal",
+            _ => "notEqual"
+        };
     }
 
     private void RemoveClip(SpriteAnimationClipRowViewModel row)

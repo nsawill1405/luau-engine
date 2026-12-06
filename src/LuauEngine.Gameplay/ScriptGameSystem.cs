@@ -28,6 +28,8 @@ public sealed partial class ScriptGameSystem : IGameSystem
     private readonly Dictionary<string, object?> sharedState = new(StringComparer.Ordinal);
     private readonly List<QueuedPhysicsEvent> physicsEvents = new();
     private readonly List<Entity> pendingDestroys = new();
+    private readonly Dictionary<int, SoundHandle> scriptSoundHandles = new();
+    private int nextScriptSoundHandle;
     private ScriptRunOn? runOnFilter;
     private readonly NetworkScriptHooks? networkHooks;
 
@@ -140,6 +142,7 @@ public sealed partial class ScriptGameSystem : IGameSystem
         physics2D?.Sync(context.World);
         phase = ScriptPhase.FixedUpdate;
         DispatchPhysicsEvents();
+        DispatchAnimationEvents();
         foreach (ScriptInstance instance in LiveInstancesInOrder())
         {
             CallLifecycle(instance, "fixed_update", fixedDeltaSeconds);
