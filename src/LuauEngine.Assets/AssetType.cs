@@ -11,5 +11,6 @@ public enum AssetType
     Shader,
     PostEffect,
     Prefab,
-    InputMap
+    InputMap,
+    Tileset
 }

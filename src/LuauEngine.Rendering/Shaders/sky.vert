@@ -21,6 +21,7 @@ layout(set = 0, binding = 0) uniform DrawUniforms
     vec4 SpotPositions[4];
     vec4 SpotDirections[4];
     vec4 SpotColors[4];
+    vec4 TextureRect;
 };
 
 layout(location = 0) in vec2 vsNdcPosition;

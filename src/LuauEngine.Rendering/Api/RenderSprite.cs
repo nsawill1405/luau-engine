@@ -13,4 +13,7 @@ public sealed record RenderSprite(
 {
     // multiplied into the texture in the sprite shader; particles use it for color and fade
     public Vector4 Tint { get; init; } = Vector4.One;
+
+    // normalized uv rect in bottom-left texture space; the default uses the whole image
+    public Vector4 SourceRect { get; init; } = new(0f, 0f, 1f, 1f);
 }

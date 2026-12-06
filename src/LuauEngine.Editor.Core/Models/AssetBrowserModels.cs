@@ -16,6 +16,7 @@ public enum AssetEntryKind
     PostEffect,
     Prefab,
     InputMap,
+    Tileset,
     File
 }
 

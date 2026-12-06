@@ -220,6 +220,7 @@ internal static class AssetBrowserScanner
                 AssetType.PostEffect => AssetEntryKind.PostEffect,
                 AssetType.Prefab => AssetEntryKind.Prefab,
                 AssetType.InputMap => AssetEntryKind.InputMap,
+                AssetType.Tileset => AssetEntryKind.Tileset,
                 _ => AssetEntryKind.File
             };
         }
@@ -236,6 +237,7 @@ internal static class AssetBrowserScanner
             ".shader" => AssetEntryKind.Shader,
             ".post" => AssetEntryKind.PostEffect,
             ".inputmap" => AssetEntryKind.InputMap,
+            ".tileset" => AssetEntryKind.Tileset,
             _ => AssetEntryKind.File
         };
     }
@@ -255,6 +257,7 @@ internal static class AssetBrowserScanner
             AssetEntryKind.PostEffect => "Post Effect",
             AssetEntryKind.Prefab => "Prefab",
             AssetEntryKind.InputMap => "Input Map",
+            AssetEntryKind.Tileset => "Tileset",
             _ => "File"
         };
     }

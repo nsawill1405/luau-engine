@@ -16,6 +16,7 @@ public partial class MainWindowViewModel
         ".post",
         ".material",
         ".inputmap",
+        ".tileset",
         ".json",
         ".txt",
         ".md",

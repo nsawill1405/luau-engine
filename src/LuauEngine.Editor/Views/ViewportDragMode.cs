@@ -8,5 +8,6 @@ public enum ViewportDragMode
     ToolDrag,
     MarqueeSelect,
     GuiMove,
-    GuiResize
+    GuiResize,
+    TilemapPaint
 }

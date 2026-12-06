@@ -145,6 +145,7 @@ public partial class MainWindowViewModel
             AssetType.PostEffect => "Post Effect",
             AssetType.Prefab => "Prefab",
             AssetType.InputMap => "Input Map",
+            AssetType.Tileset => "Tileset",
             _ => type.ToString()
         };
     }

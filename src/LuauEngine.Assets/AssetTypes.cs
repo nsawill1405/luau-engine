@@ -15,7 +15,8 @@ internal static class AssetTypes
         [".shader"] = AssetType.Shader,
         [".post"] = AssetType.PostEffect,
         [".prefab"] = AssetType.Prefab,
-        [".inputmap"] = AssetType.InputMap
+        [".inputmap"] = AssetType.InputMap,
+        [".tileset"] = AssetType.Tileset
     };
 
     internal static bool TryFromPath(string path, out AssetType type)

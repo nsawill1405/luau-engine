@@ -22,6 +22,7 @@ public static partial class ComponentFieldCatalog
             ParticleEmitterComponent particleEmitter => ParticleEmitterFields(particleEmitter),
             MeshRendererComponent mesh => MeshRendererFields(mesh),
             SpriteRendererComponent sprite => SpriteRendererFields(sprite),
+            TilemapComponent tilemap => TilemapFields(tilemap),
             ScriptComponent script => ScriptFields(script),
             NetworkReplicationComponent replication => NetworkReplicationFields(replication),
             NetworkPlayerComponent => Array.Empty<ComponentField>(),
@@ -195,6 +196,59 @@ public static partial class ComponentFieldCatalog
                 value => sprite.SortingOrder = (int)value,
                 int.MinValue,
                 int.MaxValue)
+        };
+    }
+
+
+    private static List<ComponentField> TilemapFields(TilemapComponent tilemap)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.AssetReference(
+                nameof(TilemapComponent.TilesetAssetId),
+                "Tileset",
+                AssetType.Tileset,
+                () => tilemap.TilesetAssetId,
+                value => tilemap.TilesetAssetId = value),
+            ComponentField.Integer(
+                nameof(TilemapComponent.Width),
+                "Width",
+                () => tilemap.Width,
+                value => tilemap.Resize((int)value, tilemap.Height),
+                1,
+                512),
+            ComponentField.Integer(
+                nameof(TilemapComponent.Height),
+                "Height",
+                () => tilemap.Height,
+                value => tilemap.Resize(tilemap.Width, (int)value),
+                1,
+                512),
+            ComponentField.Number(
+                nameof(TilemapComponent.CellSize),
+                "Cell size",
+                () => tilemap.CellSize,
+                value => tilemap.CellSize = value,
+                minimum: 0.0),
+            ComponentField.Integer(
+                nameof(TilemapComponent.SortingOrder),
+                "Sorting order",
+                () => tilemap.SortingOrder,
+                value => tilemap.SortingOrder = (int)value,
+                int.MinValue,
+                int.MaxValue),
+            ComponentField.Boolean(
+                nameof(TilemapComponent.CollisionEnabled),
+                "Collision",
+                () => tilemap.CollisionEnabled,
+                value => tilemap.CollisionEnabled = value),
+            ComponentField.Integer(
+                nameof(TilemapComponent.CollisionLayer),
+                "Collision layer",
+                () => tilemap.CollisionLayer,
+                value => tilemap.CollisionLayer = (int)value,
+                0,
+                31)
         };
     }
 

@@ -33,6 +33,7 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanPause))]
     [NotifyPropertyChangedFor(nameof(ModeText))]
     [NotifyPropertyChangedFor(nameof(CanEditScene))]
+    [NotifyPropertyChangedFor(nameof(IsTilemapSelected))]
     [NotifyPropertyChangedFor(nameof(CanOpenAddComponentPicker))]
     [NotifyCanExecuteChangedFor(nameof(UndoCommand))]
     [NotifyCanExecuteChangedFor(nameof(RedoCommand))]

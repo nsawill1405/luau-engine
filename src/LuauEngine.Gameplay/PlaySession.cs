@@ -79,6 +79,7 @@ public sealed partial class PlaySession : IDisposable
 
         if (physics2D is not null)
         {
+            systems.Add(new TilemapCollisionSystem());
             systems.Add(new PhysicsGameSystem2D(physics2D));
         }
 

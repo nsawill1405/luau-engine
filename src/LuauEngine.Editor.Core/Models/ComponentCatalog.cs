@@ -21,6 +21,13 @@ public static class ComponentCatalog
             typeof(SpriteRendererComponent),
             () => new SpriteRendererComponent()),
         new(
+            "tilemap",
+            "Tilemap",
+            "Rendering",
+            "Draws and collides a grid of tileset cells",
+            typeof(TilemapComponent),
+            () => new TilemapComponent()),
+        new(
             "camera",
             "Camera",
             "Rendering",

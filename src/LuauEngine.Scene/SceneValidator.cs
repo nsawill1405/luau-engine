@@ -53,6 +53,7 @@ public static class SceneValidator
             GuiComponentValidator.Validate(sceneObject);
             LightComponentValidator.Validate(sceneObject);
             ParticleEmitterValidator.Validate(sceneObject);
+            ValidateTilemap(sceneObject);
         }
 
         int networkPlayerCount = 0;
@@ -154,4 +155,43 @@ public static class SceneValidator
             }
         }
     }
+    private static void ValidateTilemap(SceneObject sceneObject)
+    {
+        TilemapComponent? tilemap = sceneObject.Components.OfType<TilemapComponent>().FirstOrDefault();
+        if (tilemap is null)
+        {
+            return;
+        }
+
+        if (tilemap.Width <= 0 || tilemap.Height <= 0)
+        {
+            throw new SceneSerializationException(
+                $"Scene object '{sceneObject.Name}' has a tilemap size that is not positive.");
+        }
+
+        if (!double.IsFinite(tilemap.CellSize) || tilemap.CellSize <= 0.0)
+        {
+            throw new SceneSerializationException(
+                $"Scene object '{sceneObject.Name}' has a tilemap cell size that is not finite and positive.");
+        }
+
+        if (tilemap.Tiles.Length != tilemap.Width * tilemap.Height)
+        {
+            throw new SceneSerializationException(
+                $"Scene object '{sceneObject.Name}' tilemap tile count does not equal width times height.");
+        }
+
+        if (tilemap.Tiles.Any(tile => tile < 0))
+        {
+            throw new SceneSerializationException(
+                $"Scene object '{sceneObject.Name}' tilemap contains a negative tile id.");
+        }
+
+        if (tilemap.CollisionLayer < 0 || tilemap.CollisionLayer > ColliderComponent.MaximumLayer)
+        {
+            throw new SceneSerializationException(
+                $"Scene object '{sceneObject.Name}' tilemap collision layer must be between 0 and 31.");
+        }
+    }
+
 }

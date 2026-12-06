@@ -21,6 +21,7 @@ layout(set = 0, binding = 0) uniform DrawUniforms
     vec4 SpotPositions[4];
     vec4 SpotDirections[4];
     vec4 SpotColors[4];
+    vec4 TextureRect;
 };
 
 layout(location = 0) in vec3 Position;
@@ -31,6 +32,6 @@ layout(location = 0) out vec2 fsTexCoord;
 
 void main()
 {
-    fsTexCoord = TexCoord;
+    fsTexCoord = TextureRect.xy + (TexCoord * TextureRect.zw);
     gl_Position = Projection * View * World * vec4(Position, 1.0);
 }

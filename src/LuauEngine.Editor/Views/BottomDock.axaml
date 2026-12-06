@@ -241,6 +241,7 @@
                       <MenuItem Header="New Shader" Command="{Binding CreateNewShaderCommand}" />
                       <MenuItem Header="New Post Effect" Command="{Binding CreateNewPostEffectCommand}" />
                       <MenuItem Header="Input Map" Command="{Binding CreateNewInputMapCommand}" />
+                      <MenuItem Header="Tileset" Command="{Binding CreateNewTilesetCommand}" />
                       <Separator />
                       <MenuItem Header="Reveal in Finder" Command="{Binding RevealSelectedAssetCommand}" />
                       <MenuItem Header="Copy Relative Path" Click="OnCopyFolderPathClicked" />
@@ -307,6 +308,7 @@
                       <MenuItem Header="Shader" Command="{Binding CreateNewShaderCommand}" />
                       <MenuItem Header="Post Effect" Command="{Binding CreateNewPostEffectCommand}" />
                       <MenuItem Header="Input Map" Command="{Binding CreateNewInputMapCommand}" />
+                      <MenuItem Header="Tileset" Command="{Binding CreateNewTilesetCommand}" />
                     </MenuItem>
                     <MenuItem Header="Import Files..." Click="OnImportClicked" />
                     <MenuItem Header="Refresh" Command="{Binding RefreshAssetsCommand}" />

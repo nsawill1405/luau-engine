@@ -169,6 +169,13 @@ public static class LuauEngineTypeDefinitions
             screen_size: () -> (number, number),
         }
 
+        declare tilemap: {
+            get_tile: (entity: EntityId, x: number, y: number) -> number,
+            set_tile: (entity: EntityId, x: number, y: number, tileId: number) -> (),
+            width: (entity: EntityId) -> number,
+            height: (entity: EntityId) -> number,
+        }
+
         declare time: {
             delta: () -> number,
             fixed_delta: () -> number,

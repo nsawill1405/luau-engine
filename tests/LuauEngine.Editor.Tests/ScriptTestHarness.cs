@@ -46,6 +46,7 @@ internal sealed class ScriptTestHarness : IDisposable
 
         if (Physics2D is not null)
         {
+            systems.Add(new TilemapCollisionSystem());
             systems.Add(new PhysicsGameSystem2D(Physics2D));
         }
 

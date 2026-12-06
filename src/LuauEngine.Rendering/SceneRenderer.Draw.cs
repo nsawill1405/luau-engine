@@ -22,7 +22,9 @@ public sealed partial class SceneRenderer
         {
             Matrix4x4 size = Matrix4x4.CreateScale(sprite.SizeWorldUnits.X, sprite.SizeWorldUnits.Y, 1f);
             Matrix4x4 world = size * sprite.World;
-            draws.Add(DrawUniformsBuilder.ForObject(frame, world, sprite.Tint));
+            DrawUniforms spriteDraw = DrawUniformsBuilder.ForObject(frame, world, sprite.Tint);
+            spriteDraw.TextureRect = sprite.SourceRect;
+            draws.Add(spriteDraw);
         }
 
         draws.Add(DrawUniformsBuilder.ForObject(frame, Matrix4x4.Identity, Vector4.One));

@@ -44,6 +44,16 @@ public static class AssetFileTemplates
         }
     }
 
+    public const string DefaultTilesetContent =
+        "{\n" +
+        "  \"formatVersion\": 1,\n" +
+        "  \"texture\": null,\n" +
+        "  \"tileWidth\": 16,\n" +
+        "  \"tileHeight\": 16,\n" +
+        "  \"spacing\": 0,\n" +
+        "  \"margin\": 0\n" +
+        "}\n";
+
     public const string DefaultPostEffectContent =
         "void shader_main()\n" +
         "{\n" +

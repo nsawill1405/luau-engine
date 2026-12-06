@@ -21,6 +21,7 @@ public static class ScenePhysicsKinds
         bool hasRigidbody = world.Query<Rigidbody2DComponent>().Any();
         bool hasBox = world.Query<BoxCollider2DComponent>().Any();
         bool hasCircle = world.Query<CircleCollider2DComponent>().Any();
-        return hasRigidbody || hasBox || hasCircle;
+        bool hasTilemap = world.Query<TilemapComponent>().Any(pair => pair.Component.CollisionEnabled);
+        return hasRigidbody || hasBox || hasCircle || hasTilemap;
     }
 }
