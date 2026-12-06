@@ -18,6 +18,7 @@ local player = {}
 --Functions
 function player:start()
 	self.spawn = transform.get_position(self.entity)
+	log.info("hey kingggg")
 end
 
 -- casts a short ray down from the middle of the box and ignores the player's own layer
