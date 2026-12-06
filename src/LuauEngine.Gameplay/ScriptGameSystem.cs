@@ -39,6 +39,10 @@ public sealed partial class ScriptGameSystem : IGameSystem
     // lets specific entities run scripts the run-on filter would otherwise exclude; clients use it
     // so the entities they own with owner authority run their authority scripts locally
     public Func<Entity, bool>? ExtraEligibility { get; set; }
+
+    public int ActiveScriptCount => instances.Values.Count(instance => !instance.Disabled);
+
+    public int DisabledScriptCount => instances.Values.Count(instance => instance.Disabled);
     private GameContext? context;
     private ScriptPhase phase = ScriptPhase.None;
     private ScriptInstance? currentInstance;

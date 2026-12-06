@@ -41,6 +41,12 @@ public partial class MainWindowViewModel
     }
 
     [RelayCommand]
+    private void TogglePlayDiagnostics()
+    {
+        ShowPlayDiagnostics = !ShowPlayDiagnostics;
+    }
+
+    [RelayCommand]
     private void ToggleOverlays()
     {
         ShowOverlays = !ShowOverlays;

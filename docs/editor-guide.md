@@ -75,6 +75,7 @@ Click any axis on the 3D **XYZ View Selector** in the top-right corner of the vi
 
 The top-left viewport pill exposes three quick toggles:
 
+- **Stats.** Shows a play-mode diagnostics panel with measured frame rate and frame time, frame and fixed-step counts, entity/emitter/tilemap counts, active or disabled script counts, and network mode, peer count, or ping.
 - **Scene Camera.** Switches between the free editor camera and the scene's first `CameraComponent`.
 - **Gizmos.** Toggles wireframe overlays for selected 3D/2D colliders (green), scene camera frustums (cyan), and directional or point light guides (gold).
 - **UI.** Shows or hides `ScreenGui` overlays and 2D UI editing handles in Edit mode.

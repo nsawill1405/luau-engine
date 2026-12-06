@@ -44,6 +44,28 @@ public sealed class EditorPlayModeTests
 
 
     [Fact]
+    public void PlayDiagnosticsOverlayReportsFrameWorldScriptAndNetworkStats()
+    {
+        using StarterProjectCopy project = new();
+        MainWindowViewModel viewModel = OpenStarterScene(project);
+        Assert.False(viewModel.IsPlayDiagnosticsVisible);
+
+        viewModel.TogglePlayDiagnosticsCommand.Execute(null);
+        viewModel.TogglePlayCommand.Execute(null);
+        viewModel.AdvancePlay(FrameSeconds);
+
+        Assert.True(viewModel.IsPlayDiagnosticsVisible);
+        Assert.Contains("FPS", viewModel.PlayDiagnosticsText);
+        Assert.Contains("entities", viewModel.PlayDiagnosticsText);
+        Assert.Contains("scripts 1", viewModel.PlayDiagnosticsText);
+        Assert.Contains("offline", viewModel.PlayDiagnosticsText);
+
+        viewModel.TogglePlayCommand.Execute(null);
+        Assert.False(viewModel.IsPlayDiagnosticsVisible);
+        Assert.Equal(string.Empty, viewModel.PlayDiagnosticsText);
+    }
+
+    [Fact]
     public void ProjectInputMapRemapsPlayModeInput()
     {
         using StarterProjectCopy project = new();
