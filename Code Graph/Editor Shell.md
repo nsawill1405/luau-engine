@@ -55,6 +55,8 @@ Outliner drag and drop carries the object id as the payload. `HierarchyPanel.Dro
 
 Tilemap painting lives in `MainWindowViewModel.TilemapPainting.cs` and `ViewportPanel.CameraInput.cs`. Selecting a tilemap object shows the viewport tile palette; a Select-mode press hit-tests the tilemap plane through the inverse object world matrix, paints or erases the cell, and records one undo entry for the whole stroke. The tunnel only claims Select mode, so gizmo tools keep priority.
 
+Play-mode diagnostics are a viewport overlay owned by `MainWindowViewModel.Play.cs`: the Stats toggle shows measured frame rate, frame and fixed-step counts, entity/emitter/tilemap counts, active and disabled script counts, and network state. The overlay uses data already exposed by `PlaySession`; it does not add wall-clock timing to the deterministic game loop.
+
 ## Links
 
 - Edits nodes from the [[Scene Document Model]] through selection, hierarchy actions, and inspector bindings.

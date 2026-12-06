@@ -23,6 +23,15 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     private int playFrame;
 
+    [ObservableProperty]
+    private bool showPlayDiagnostics;
+
+    [ObservableProperty]
+    private bool isPlayDiagnosticsVisible;
+
+    [ObservableProperty]
+    private string playDiagnosticsText = string.Empty;
+
     public bool CanEditScene => !IsPlaying;
 
     public EcsWorld? PlayWorld => playSession?.World;
@@ -39,15 +48,73 @@ public partial class MainWindowViewModel
             return;
         }
 
-        playSession.Tick(frameSeconds);
+        int fixedStepsThisFrame = playSession.Tick(frameSeconds);
         PlayFrame += 1;
         RefreshNetworkStatus();
+        UpdatePlayDiagnostics(frameSeconds, fixedStepsThisFrame);
         if (pendingNetworkDisconnect is not null)
         {
             NetworkDisconnectReason reason = pendingNetworkDisconnect.Value;
             pendingNetworkDisconnect = null;
             LogError("Network session ended: " + reason + ".");
             StopPlay();
+        }
+    }
+
+    private void UpdatePlayDiagnostics(double frameSeconds, int fixedStepsThisFrame)
+    {
+        if (playSession is null)
+        {
+            IsPlayDiagnosticsVisible = false;
+            PlayDiagnosticsText = string.Empty;
+            return;
+        }
+
+        IsPlayDiagnosticsVisible = ShowPlayDiagnostics;
+        if (!ShowPlayDiagnostics)
+        {
+            PlayDiagnosticsText = string.Empty;
+            return;
+        }
+
+        double milliseconds = frameSeconds * 1000.0;
+        double fps = frameSeconds > 0.0 ? 1.0 / frameSeconds : 0.0;
+        GameTime time = playSession.Context.Time;
+        int entityCount = playSession.World.Entities.Count;
+        int particleEmitters = playSession.World.Query<ParticleEmitterComponent>().Count();
+        int tilemaps = playSession.World.Query<TilemapComponent>().Count();
+        string scriptsLine = "scripts off";
+        if (playSession.Scripts is not null)
+        {
+            scriptsLine = "scripts " + playSession.Scripts.ActiveScriptCount;
+            if (playSession.Scripts.DisabledScriptCount > 0)
+            {
+                scriptsLine += " · " + playSession.Scripts.DisabledScriptCount + " disabled";
+            }
+        }
+
+        string networkLine = playSession.NetworkMode switch
+        {
+            NetworkPlayMode.Host => "host · " + (playSession.HostPeerCount ?? 0) + " peers",
+            NetworkPlayMode.Client => "client · " +
+                (playSession.NetworkPingMs?.ToString(CultureInfo.InvariantCulture) ?? "?") + " ms",
+            _ => "offline"
+        };
+        PlayDiagnosticsText =
+            fps.ToString("0.0", CultureInfo.InvariantCulture) + " FPS · " +
+            milliseconds.ToString("0.0", CultureInfo.InvariantCulture) + " ms\n" +
+            "frame " + time.FrameNumber + " · fixed " + time.FixedStepNumber +
+            " · +" + fixedStepsThisFrame + " steps\n" +
+            entityCount + " entities · " + particleEmitters + " emitters · " + tilemaps + " tilemaps\n" +
+            scriptsLine + " · " + networkLine;
+    }
+
+    partial void OnShowPlayDiagnosticsChanged(bool value)
+    {
+        IsPlayDiagnosticsVisible = value && IsPlaying;
+        if (!value)
+        {
+            PlayDiagnosticsText = string.Empty;
         }
     }
 
@@ -129,6 +196,8 @@ public partial class MainWindowViewModel
         playSession = session;
         IsPlaying = true;
         IsPaused = false;
+        IsPlayDiagnosticsVisible = ShowPlayDiagnostics;
+        PlayDiagnosticsText = string.Empty;
         StatusText = "Running scene";
         LogInfo(network is null ? "Entered play mode." : "Entered networked play mode.");
     }
@@ -146,6 +215,8 @@ public partial class MainWindowViewModel
         playSession = null;
         IsPlaying = false;
         IsPaused = false;
+        IsPlayDiagnosticsVisible = false;
+        PlayDiagnosticsText = string.Empty;
         StatusText = "Ready";
         ResetNetworkStatus();
         AdvanceSceneVersion();

@@ -496,6 +496,12 @@
               <TextBlock Text="UI Preview" />
             </StackPanel>
           </Button>
+          <Button Classes="ribbonTool" Classes.toolActive="{Binding ShowPlayDiagnostics}" Command="{Binding TogglePlayDiagnosticsCommand}" ToolTip.Tip="Show frame, entity, script, and network diagnostics while playing">
+            <StackPanel Spacing="3" HorizontalAlignment="Center">
+              <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#FACC15" StrokeThickness="1.5" Fill="Transparent" Data="M3,15.5 L3,9 M7.5,15.5 L7.5,5 M12,15.5 L12,11 M16,15.5 L16,2.5" />
+              <TextBlock Text="Stats" />
+            </StackPanel>
+          </Button>
           <Button Classes="ribbonTool" Classes.toolActive="{Binding UseWorldSpace}" Command="{Binding ToggleGizmoSpaceCommand}" ToolTip.Tip="Toggle World vs Local gizmo axes">
             <StackPanel Spacing="3" HorizontalAlignment="Center">
               <Path Width="18" Height="18" HorizontalAlignment="Center" Stroke="#38BDF8" StrokeThickness="1.5" Fill="Transparent" Data="M9,2.2 A6.8,6.8 0 1,0 9,15.8 A6.8,6.8 0 1,0 9,2.2 M2.4,9 H15.6 M9,2.2 C11.4,4.7 11.4,13.3 9,15.8 M9,2.2 C6.6,4.7 6.6,13.3 9,15.8" />
