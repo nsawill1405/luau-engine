@@ -263,6 +263,16 @@ public partial class MainWindowViewModel
     }
 
     [RelayCommand]
+    private void CreateNewSpriteAnimation()
+    {
+        CreateAssetFile(
+            "new_sprite_animation",
+            ".spriteanim",
+            AssetFileTemplates.DefaultSpriteAnimationContent,
+            openAfterCreate: true);
+    }
+
+    [RelayCommand]
     private void CreateNewTileset()
     {
         CreateAssetFile("new_tileset", ".tileset", AssetFileTemplates.DefaultTilesetContent, openAfterCreate: true);

@@ -52,6 +52,22 @@ public static class LuauEngineDocs
         ("physics2d.overlap_box", "Returns an array of entity IDs overlapping the 2D box."),
         ("physics2d.overlap_circle", "Returns an array of entity IDs overlapping the 2D circle."),
 
+        ("tilemap", "Read and mutate TilemapComponent grid cells at runtime."),
+        ("tilemap.get_tile", "Returns the tile id at integer cell `(x, y)`, or `0` outside the map."),
+        ("tilemap.set_tile", "Sets the tile id at integer cell `(x, y)`; `0` clears the cell and rebuilds collision."),
+        ("tilemap.width", "Returns the tilemap width in cells."),
+        ("tilemap.height", "Returns the tilemap height in cells."),
+
+        ("animation", "Control SpriteAnimatorComponent clip playback."),
+        ("animation.play", "Plays a named `.spriteanim` clip from the first frame."),
+        ("animation.pause", "Pauses the current sprite animation without resetting its time."),
+        ("animation.resume", "Resumes a paused sprite animation."),
+        ("animation.stop", "Stops playback and returns to the first frame of the current clip."),
+        ("animation.set_speed", "Sets the non-negative playback speed multiplier."),
+        ("animation.current_clip", "Returns the active or initial sprite animation clip name."),
+        ("animation.current_frame", "Returns the active atlas frame index."),
+        ("animation.is_playing", "Returns `true` while sprite animation playback is active."),
+
         ("particles", "Control ParticleEmitterComponent emission on entities."),
         ("particles.set_enabled", "Turns the particle emitter on `entity` on or off."),
         ("particles.set_rate", "Sets how many particles per second the emitter on `entity` spawns."),

@@ -28,6 +28,13 @@ public static class ComponentCatalog
             typeof(TilemapComponent),
             () => new TilemapComponent()),
         new(
+            "sprite_animator",
+            "Sprite Animator",
+            "Rendering",
+            "Plays a named sprite-sheet animation clip",
+            typeof(SpriteAnimatorComponent),
+            () => new SpriteAnimatorComponent()),
+        new(
             "camera",
             "Camera",
             "Rendering",

@@ -57,6 +57,8 @@ public sealed partial class PlaySession : IDisposable
             systems.Add(clientSystem);
         }
 
+        systems.Add(new SpriteAnimationSystem(assets));
+
         if (SceneScripting.HasScripts(world))
         {
             ScriptRunOn? filter = isClient ? ScriptRunOn.Everyone : null;

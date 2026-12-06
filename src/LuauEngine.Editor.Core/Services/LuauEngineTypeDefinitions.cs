@@ -169,6 +169,17 @@ public static class LuauEngineTypeDefinitions
             screen_size: () -> (number, number),
         }
 
+        declare animation: {
+            play: (entity: EntityId, clipName: string) -> (),
+            pause: (entity: EntityId) -> (),
+            resume: (entity: EntityId) -> (),
+            stop: (entity: EntityId) -> (),
+            set_speed: (entity: EntityId, speed: number) -> (),
+            current_clip: (entity: EntityId) -> string,
+            current_frame: (entity: EntityId) -> number,
+            is_playing: (entity: EntityId) -> boolean,
+        }
+
         declare tilemap: {
             get_tile: (entity: EntityId, x: number, y: number) -> number,
             set_tile: (entity: EntityId, x: number, y: number, tileId: number) -> (),

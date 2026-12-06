@@ -17,6 +17,7 @@ public partial class MainWindowViewModel
         ".material",
         ".inputmap",
         ".tileset",
+        ".spriteanim",
         ".json",
         ".txt",
         ".md",

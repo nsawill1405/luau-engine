@@ -146,6 +146,7 @@ public partial class MainWindowViewModel
             AssetType.Prefab => "Prefab",
             AssetType.InputMap => "Input Map",
             AssetType.Tileset => "Tileset",
+            AssetType.SpriteAnimation => "Sprite Animation",
             _ => type.ToString()
         };
     }

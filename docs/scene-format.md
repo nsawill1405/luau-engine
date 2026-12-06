@@ -32,7 +32,7 @@ Object order is significant. Siblings keep the order in which they appear in the
 
 ## Component types
 
-Version `1` supports 21 serialized component types:
+Version `1` supports 23 serialized component types:
 
 - `transform`: position, `rotationDegrees`, and scale.
 - `camera`: `fieldOfViewDegrees`, `nearClip`, `farClip`, `projection` (`perspective` or `orthographic`), and `orthographicSize` (half the view height in world units).
@@ -40,6 +40,8 @@ Version `1` supports 21 serialized component types:
 - `light`: `kind` (`directional`, `point` or `spot`), `color` (`#RRGGBB`), and `intensity`. Spot lights also carry `innerConeAngleDegrees` and `outerConeAngleDegrees` (both in `0..90`, inner `<=` outer, defaults `20` and `35`); the keys are only written for spot lights or non-default values, and older scenes load with the defaults.
 - `meshRenderer`: `meshAssetId` and `materialAssetId`.
 - `spriteRenderer`: `spriteAssetId` and `sortingOrder`.
+- `tilemap`: `tilesetAssetId`, `width`, `height`, `cellSize`, `sortingOrder`, `collisionEnabled`, `collisionLayer`, `collisionMask`, and row-major integer `tiles`; `0` is empty. Width, height, tile count, cell size, tile ids, and collision layer are validated.
+- `spriteAnimator`: `animationAssetId`, `initialClip`, `autoPlay`, non-negative finite `speed`, and `sortingOrder`. Runtime playback state is not serialized, and the component cannot share an object with `spriteRenderer`.
 - `script`: `scriptAssetId` and `runOn` (`authority` or `everyone`). Optional `properties` holds per-object overrides for `-- @field` declarations as `"name": { "type": "number" | "boolean" | "string" | "vector3", "value": ... }` entries (vectors serialize as `[x, y, z]`); the key is omitted when empty.
 - `particleEmitter`: `enabled`, `emissionRate` (per second, `>= 0`), `lifetime` (seconds, `> 0`), `speed`, `spreadDegrees` (`0..180`), `startSize`, `endSize`, `startColor` / `endColor` (`#RRGGBB`), `gravity` and `maxParticles` (`1..512`). Particles render as soft billboards evaluated deterministically from the frame clock.
 - `networkReplication`: `replicateTransform`, `assignToJoiningPeer`, `authority` (`host` or `owner`), and `maxOwnerSpeed`.
@@ -68,7 +70,7 @@ Every component carries its own `version`. Unknown component types, unsupported 
 - An object cannot contain two components of the same CLR type.
 - 3D and 2D physics components cannot be mixed on the same object; `rigidbody` requires a 3D collider and `rigidbody2d` requires a 2D collider; at most one collider per object.
 - At most one `audioListener` and one `networkPlayer` can exist per scene; `networkPlayer` requires `networkReplication`.
-- `camera`, `audioSource`, `networkReplication`, `screenGui`, and `guiElement` validate numeric bounds and `#RRGGBB` hex colors.
+- `camera`, `audioSource`, `networkReplication`, `screenGui`, `guiElement`, `tilemap`, and `spriteAnimator` validate numeric bounds, references, and `#RRGGBB` hex colors where applicable.
 
 ## Assets referenced from scenes
 

@@ -12,5 +12,6 @@ public enum AssetType
     PostEffect,
     Prefab,
     InputMap,
-    Tileset
+    Tileset,
+    SpriteAnimation
 }

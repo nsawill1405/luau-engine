@@ -49,6 +49,9 @@ Convention: left-handed world, Y up, +Z forward, +X right; rotation applies Z, t
 - The [[Editor Shell]] viewport through `ViewportRenderSession`, with the editor camera as the override camera unless Scene Camera is on.
 - The "Scene rendering" check in [[Architecture Validation]].
 
+
+Sprite atlas regions are carried on `RenderSprite.SourceRect` and packed into the tail of `DrawUniforms` as `TextureRect`. Tilemaps and sprite animation extraction both use that path, so normal sprites still use the default full-texture `(0, 0, 1, 1)` rect.
+
 ## Links
 
 - Reads [[Scene Document Model]] documents and [[Asset Pipeline]] data.

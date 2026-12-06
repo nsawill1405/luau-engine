@@ -22,4 +22,6 @@ namespace LuauEngine.Mcp.Views;
 [JsonDerivedType(typeof(ScreenGuiView), "screenGui")]
 [JsonDerivedType(typeof(GuiElementView), "guiElement")]
 [JsonDerivedType(typeof(ParticleEmitterView), "particleEmitter")]
+[JsonDerivedType(typeof(TilemapView), "tilemap")]
+[JsonDerivedType(typeof(SpriteAnimatorView), "spriteAnimator")]
 public abstract record ComponentView;

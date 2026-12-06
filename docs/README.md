@@ -6,6 +6,9 @@ Luau Engine is a macOS-first 2D and 3D game engine with a C# runtime, embedded L
 
 - [Editor guide](editor-guide.md). Workspace layout, camera controls, transform gizmos, viewport tools, Explorer search, Inspector components, Assets browser, and external IDE setup.
 - [Luau scripting API](scripting-api.md). Lifecycle hooks, sandbox limits, default input map, and every runtime namespace (`transform`, `input`, `time`, `physics`, `physics2d`, `audio`, `scene`, `state`, `render`, `ui`, `net`, `log`).
+- [Input remapping](input-remapping.md). Project `.inputmap` assets, action and axis editing, validation, and play-mode hot reload.
+- [Tilemaps and grid levels](tilemaps.md). Tileset assets, tilemap painting, generated 2D collision, and runtime tile access.
+- [Sprite animation](sprite-animation.md). `.spriteanim` atlas clips, fixed-step playback, editor preview, and Luau control.
 - [ScreenGui and UI](screengui.md). Visual HUD and menu design in the viewport, 9-point anchoring, 1280x720 scaling, and interactive Luau UI scripts.
 - [Shaders and post-processing](shaders-and-postfx.md). Writing custom `.shader` mesh passes, `.post` fullscreen effects, and `.material` files.
 - [Scene format](scene-format.md). JSON schema, all serialized component types, and validation rules.

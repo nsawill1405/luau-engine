@@ -242,6 +242,7 @@
                       <MenuItem Header="New Post Effect" Command="{Binding CreateNewPostEffectCommand}" />
                       <MenuItem Header="Input Map" Command="{Binding CreateNewInputMapCommand}" />
                       <MenuItem Header="Tileset" Command="{Binding CreateNewTilesetCommand}" />
+                      <MenuItem Header="Sprite Animation" Command="{Binding CreateNewSpriteAnimationCommand}" />
                       <Separator />
                       <MenuItem Header="Reveal in Finder" Command="{Binding RevealSelectedAssetCommand}" />
                       <MenuItem Header="Copy Relative Path" Click="OnCopyFolderPathClicked" />
@@ -309,6 +310,7 @@
                       <MenuItem Header="Post Effect" Command="{Binding CreateNewPostEffectCommand}" />
                       <MenuItem Header="Input Map" Command="{Binding CreateNewInputMapCommand}" />
                       <MenuItem Header="Tileset" Command="{Binding CreateNewTilesetCommand}" />
+                      <MenuItem Header="Sprite Animation" Command="{Binding CreateNewSpriteAnimationCommand}" />
                     </MenuItem>
                     <MenuItem Header="Import Files..." Click="OnImportClicked" />
                     <MenuItem Header="Refresh" Command="{Binding RefreshAssetsCommand}" />

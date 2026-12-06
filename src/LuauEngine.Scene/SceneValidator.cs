@@ -54,6 +54,7 @@ public static class SceneValidator
             LightComponentValidator.Validate(sceneObject);
             ParticleEmitterValidator.Validate(sceneObject);
             ValidateTilemap(sceneObject);
+            ValidateSpriteAnimator(sceneObject);
         }
 
         int networkPlayerCount = 0;
@@ -155,6 +156,36 @@ public static class SceneValidator
             }
         }
     }
+    private static void ValidateSpriteAnimator(SceneObject sceneObject)
+    {
+        SpriteAnimatorComponent? animator = sceneObject.Components
+            .OfType<SpriteAnimatorComponent>()
+            .FirstOrDefault();
+        if (animator is null)
+        {
+            return;
+        }
+
+        if (sceneObject.Components.Any(component => component is SpriteRendererComponent))
+        {
+            throw new SceneSerializationException(
+                $"Scene object '{sceneObject.Name}' cannot have both " +
+                "SpriteRendererComponent and SpriteAnimatorComponent.");
+        }
+
+        if (!double.IsFinite(animator.Speed) || animator.Speed < 0.0)
+        {
+            throw new SceneSerializationException(
+                $"Scene object '{sceneObject.Name}' has a sprite animation speed that is not finite and non-negative.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(animator.InitialClip) && animator.InitialClip != animator.InitialClip.Trim())
+        {
+            throw new SceneSerializationException(
+                $"Scene object '{sceneObject.Name}' has a sprite animation clip name with surrounding whitespace.");
+        }
+    }
+
     private static void ValidateTilemap(SceneObject sceneObject)
     {
         TilemapComponent? tilemap = sceneObject.Components.OfType<TilemapComponent>().FirstOrDefault();

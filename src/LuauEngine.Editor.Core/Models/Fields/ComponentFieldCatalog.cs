@@ -23,6 +23,7 @@ public static partial class ComponentFieldCatalog
             MeshRendererComponent mesh => MeshRendererFields(mesh),
             SpriteRendererComponent sprite => SpriteRendererFields(sprite),
             TilemapComponent tilemap => TilemapFields(tilemap),
+            SpriteAnimatorComponent spriteAnimator => SpriteAnimatorFields(spriteAnimator),
             ScriptComponent script => ScriptFields(script),
             NetworkReplicationComponent replication => NetworkReplicationFields(replication),
             NetworkPlayerComponent => Array.Empty<ComponentField>(),
@@ -200,6 +201,43 @@ public static partial class ComponentFieldCatalog
     }
 
 
+
+    private static List<ComponentField> SpriteAnimatorFields(SpriteAnimatorComponent animator)
+    {
+        return new List<ComponentField>
+        {
+            ComponentField.AssetReference(
+                nameof(SpriteAnimatorComponent.AnimationAssetId),
+                "Animation",
+                AssetType.SpriteAnimation,
+                () => animator.AnimationAssetId,
+                value => animator.AnimationAssetId = value),
+            ComponentField.Text(
+                nameof(SpriteAnimatorComponent.InitialClip),
+                "Initial clip",
+                () => animator.InitialClip,
+                value => animator.InitialClip = value),
+            ComponentField.Boolean(
+                nameof(SpriteAnimatorComponent.AutoPlay),
+                "Auto play",
+                () => animator.AutoPlay,
+                value => animator.AutoPlay = value),
+            ComponentField.Number(
+                nameof(SpriteAnimatorComponent.Speed),
+                "Speed",
+                () => animator.Speed,
+                value => animator.Speed = value,
+                minimum: 0.0),
+            ComponentField.Integer(
+                nameof(SpriteAnimatorComponent.SortingOrder),
+                "Sorting order",
+                () => animator.SortingOrder,
+                value => animator.SortingOrder = (int)value,
+                int.MinValue,
+                int.MaxValue)
+        };
+    }
+
     private static List<ComponentField> TilemapFields(TilemapComponent tilemap)
     {
         return new List<ComponentField>
@@ -248,7 +286,12 @@ public static partial class ComponentFieldCatalog
                 () => tilemap.CollisionLayer,
                 value => tilemap.CollisionLayer = (int)value,
                 0,
-                31)
+                31),
+            ComponentField.LayerMask(
+                nameof(TilemapComponent.CollisionMask),
+                "Collides with",
+                () => tilemap.CollisionMask,
+                value => tilemap.CollisionMask = value)
         };
     }
 

@@ -17,6 +17,7 @@ public enum AssetEntryKind
     Prefab,
     InputMap,
     Tileset,
+    SpriteAnimation,
     File
 }
 

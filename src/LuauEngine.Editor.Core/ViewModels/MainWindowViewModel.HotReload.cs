@@ -24,6 +24,10 @@ public partial class MainWindowViewModel
 
     public bool HasSelectedInputMapEditor => SelectedInputMapEditor is not null;
 
+    public SpriteAnimationAssetEditorViewModel? SelectedSpriteAnimationEditor { get; private set; }
+
+    public bool HasSelectedSpriteAnimationEditor => SelectedSpriteAnimationEditor is not null;
+
     public void HandleExternalAssetsChanged(IReadOnlyList<string> changedRelativePaths)
     {
         if (assetDatabase is null || changedRelativePaths.Count == 0)
@@ -128,6 +132,7 @@ public partial class MainWindowViewModel
     {
         MaterialAssetEditorViewModel? materialEditor = null;
         InputMapAssetEditorViewModel? inputMapEditor = null;
+        SpriteAnimationAssetEditorViewModel? spriteAnimationEditor = null;
         AssetBrowserEntry? entry = SelectedAssetEntry;
         if (entry is not null && assetProjectRoot is not null && File.Exists(entry.FullPath))
         {
@@ -144,13 +149,23 @@ public partial class MainWindowViewModel
             {
                 inputMapEditor = InputMapAssetEditorViewModel.Load(entry.FullPath, entry.RelativePath, onSaved);
             }
+            else if (entry.Kind == AssetEntryKind.SpriteAnimation)
+            {
+                spriteAnimationEditor = SpriteAnimationAssetEditorViewModel.Load(
+                    entry.FullPath,
+                    entry.RelativePath,
+                    onSaved);
+            }
         }
 
         SelectedMaterialEditor = materialEditor;
         SelectedInputMapEditor = inputMapEditor;
+        SelectedSpriteAnimationEditor = spriteAnimationEditor;
         OnPropertyChanged(nameof(SelectedMaterialEditor));
         OnPropertyChanged(nameof(HasSelectedMaterialEditor));
         OnPropertyChanged(nameof(SelectedInputMapEditor));
         OnPropertyChanged(nameof(HasSelectedInputMapEditor));
+        OnPropertyChanged(nameof(SelectedSpriteAnimationEditor));
+        OnPropertyChanged(nameof(HasSelectedSpriteAnimationEditor));
     }
 }

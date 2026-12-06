@@ -54,6 +54,19 @@ public static class AssetFileTemplates
         "  \"margin\": 0\n" +
         "}\n";
 
+    public const string DefaultSpriteAnimationContent =
+        "{\n" +
+        "  \"formatVersion\": 1,\n" +
+        "  \"texture\": null,\n" +
+        "  \"frameWidth\": 16,\n" +
+        "  \"frameHeight\": 16,\n" +
+        "  \"spacing\": 0,\n" +
+        "  \"margin\": 0,\n" +
+        "  \"clips\": [\n" +
+        "    { \"name\": \"idle\", \"frames\": [0], \"framesPerSecond\": 4, \"loop\": true }\n" +
+        "  ]\n" +
+        "}\n";
+
     public const string DefaultPostEffectContent =
         "void shader_main()\n" +
         "{\n" +
