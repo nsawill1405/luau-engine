@@ -156,6 +156,36 @@ public partial class ViewportPanel
         V3 right = V3.Normalize(V3.TransformNormal(V3.UnitX, world));
         V3 up = V3.Normalize(V3.TransformNormal(V3.UnitY, world));
         float rayLength = 2.6f;
+
+        if (light.Kind == LightKind.Spot)
+        {
+            double outerRadians = light.OuterConeAngleDegrees * Math.PI / 180.0;
+            float coneRadius = rayLength * (float)Math.Tan(outerRadians);
+            V3 endCenter = origin + (forward * rayLength);
+            for (int i = 0; i < 8; i += 1)
+            {
+                double angle = i * Math.PI * 0.25;
+                V3 rimOffset = (right * (float)(Math.Cos(angle) * coneRadius))
+                    + (up * (float)(Math.Sin(angle) * coneRadius));
+                DrawWorldSegment(origin, endCenter + rimOffset, LightRayBrush, 1.2);
+            }
+
+            for (int i = 0; i < 8; i += 1)
+            {
+                double startAngle = i * Math.PI * 0.25;
+                double endAngle = (i + 1) * Math.PI * 0.25;
+                V3 start = endCenter
+                    + (right * (float)(Math.Cos(startAngle) * coneRadius))
+                    + (up * (float)(Math.Sin(startAngle) * coneRadius));
+                V3 end = endCenter
+                    + (right * (float)(Math.Cos(endAngle) * coneRadius))
+                    + (up * (float)(Math.Sin(endAngle) * coneRadius));
+                DrawWorldSegment(start, end, LightRayBrush, 1.2);
+            }
+
+            return;
+        }
+
         float ringRadius = 0.45f;
         DrawWorldSegment(origin, origin + (forward * rayLength), LightRayBrush, 1.8);
         for (int i = 0; i < 4; i += 1)

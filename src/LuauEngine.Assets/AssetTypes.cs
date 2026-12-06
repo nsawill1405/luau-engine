@@ -8,10 +8,13 @@ internal static class AssetTypes
         [".scene"] = AssetType.Scene,
         [".png"] = AssetType.Texture,
         [".obj"] = AssetType.Mesh,
+        [".gltf"] = AssetType.Mesh,
+        [".glb"] = AssetType.Mesh,
         [".wav"] = AssetType.Audio,
         [".material"] = AssetType.Material,
         [".shader"] = AssetType.Shader,
-        [".post"] = AssetType.PostEffect
+        [".post"] = AssetType.PostEffect,
+        [".prefab"] = AssetType.Prefab
     };
 
     internal static bool TryFromPath(string path, out AssetType type)

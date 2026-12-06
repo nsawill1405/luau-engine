@@ -203,6 +203,56 @@ public sealed partial class ScriptGameSystem
         Log(ScriptLogLevel.Error, "net.sync field '" + name + "' " + reason + ".", instance);
     }
 
+    // migration: stored values land on the instance BEFORE start() runs, so a script can guard
+    // its reset logic with "if self.initialized == nil then ... end" and skip re-initialization.
+    // every stored entry is written, since no fields are declared until start() runs
+    private void PreloadSyncedState(ScriptInstance instance)
+    {
+        if (networkHooks is null || networkHooks.Mode != NetworkPlayMode.Host ||
+            instance.DestroyCalled || instance.Disabled)
+        {
+            return;
+        }
+
+        GameContext? current = context;
+        if (current is null)
+        {
+            return;
+        }
+
+        ScriptEntityKey? entityKey = EntityKeyOf(current, instance.Entity);
+        if (entityKey is null)
+        {
+            return;
+        }
+
+        IReadOnlyDictionary<string, ScriptStateValue>? stored =
+            networkHooks.ScriptStates.Lookup(new ScriptInstanceStateKey(entityKey, instance.ScriptAssetId));
+        if (stored is null)
+        {
+            return;
+        }
+
+        foreach (KeyValuePair<string, ScriptStateValue> entry in stored)
+        {
+            if (entry.Value.Kind == ScriptStateValueKind.EntityReference)
+            {
+                if (entry.Value.Target is not null)
+                {
+                    Entity? target = ResolveEntityKey(current, entry.Value.Target);
+                    if (target is not null)
+                    {
+                        runtime.SetNumber(instance.Handle, entry.Key, target.Value.Id);
+                    }
+                }
+
+                continue;
+            }
+
+            WriteSyncedValue(instance, entry.Key, entry.Value);
+        }
+    }
+
     // migration: a fresh instance on the new host gets its declared fields back from the stored
     // copy and then hears on_migrated once; entities resolve to their local handles here
     private void RestoreSyncedState(ScriptInstance instance)

@@ -79,6 +79,12 @@
                     </Button.Flyout>
                   </Button>
 
+                  <Button x:Name="ImportButton"
+                          Classes="ghost"
+                          Padding="6,2"
+                          MinHeight="24"
+                          Content="Import"
+                          ToolTip.Tip="Import files into this folder" />
                   <Button Classes="ghost"
                           Padding="6,2"
                           MinHeight="24"
@@ -254,6 +260,9 @@
                   <ContextMenu>
                     <MenuItem Header="Open"
                               Command="{Binding OpenAssetEntryCommand}"
+                              CommandParameter="{Binding SelectedAssetEntry}" />
+                    <MenuItem Header="Instantiate in Scene"
+                              Command="{Binding InstantiatePrefabCommand}"
                               CommandParameter="{Binding SelectedAssetEntry}" />
                     <MenuItem Header="Reveal in Finder" Command="{Binding RevealSelectedAssetCommand}" />
                     <Separator />

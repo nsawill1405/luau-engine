@@ -9,5 +9,6 @@ public enum AssetType
     Audio,
     Material,
     Shader,
-    PostEffect
+    PostEffect,
+    Prefab
 }

@@ -103,8 +103,49 @@ public partial class MainWindowViewModel : IComponentFieldHost
                 continue;
             }
 
-            selectedComponents.Add(new ComponentEditorViewModel(SelectedNode, sceneComponent, this));
+            List<ComponentField>? scriptFields = null;
+            if (sceneComponent.Component is ScriptComponent scriptComponent)
+            {
+                scriptFields = BuildScriptFields(scriptComponent);
+            }
+
+            selectedComponents.Add(new ComponentEditorViewModel(SelectedNode, sceneComponent, this, scriptFields));
         }
+    }
+
+    private List<ComponentField>? BuildScriptFields(ScriptComponent scriptComponent)
+    {
+        string? sourceText = ResolveScriptText(scriptComponent.ScriptAssetId);
+        if (sourceText is null)
+        {
+            return null;
+        }
+
+        IReadOnlyList<ScriptPropertyDefinition> definitions = ScriptPropertyParser.Parse(sourceText);
+        if (definitions.Count == 0)
+        {
+            return null;
+        }
+
+        return ScriptComponentDynamicFields.BuildFields(scriptComponent, definitions);
+    }
+
+    private string? ResolveScriptText(string scriptAssetId)
+    {
+        if (assetDatabase is null || assetProjectRoot is null)
+        {
+            return null;
+        }
+
+        if (!AssetId.TryParse(scriptAssetId, out AssetId assetId) ||
+            !assetDatabase.TryGetRecord(assetId, out AssetRecord record) ||
+            record.Type != AssetType.Script)
+        {
+            return null;
+        }
+
+        string fullPath = Path.GetFullPath(Path.Combine(assetProjectRoot, record.RelativePath));
+        return File.Exists(fullPath) ? File.ReadAllText(fullPath) : null;
     }
 
     IReadOnlyList<AssetItem> IComponentFieldHost.AssetsOfType(AssetType assetType)
@@ -145,6 +186,11 @@ public partial class MainWindowViewModel : IComponentFieldHost
         string coalesceKey = "field:" + objectId + ":" + fieldViewModel.Component.Name + ":" + field.PropertyName;
         history.Record("Edit " + fieldName, beforeJson, SelectedObjectId, coalesceKey);
         RefreshDirtyState();
+        if (fieldViewModel.Component.Component is ScriptComponent &&
+            field.PropertyName == nameof(ScriptComponent.ScriptAssetId))
+        {
+            RebuildComponentEditors();
+        }
     }
 
     void IComponentFieldHost.RejectFieldEdit(ComponentFieldViewModel fieldViewModel, string reason)

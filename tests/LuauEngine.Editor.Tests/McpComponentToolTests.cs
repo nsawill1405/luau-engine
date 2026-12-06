@@ -90,7 +90,7 @@ public sealed class McpComponentToolTests
         McpException duplicate = Assert.Throws<McpException>(
             () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "camera"));
         Assert.Throws<McpException>(
-            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "particle_emitter"));
+            () => SceneComponentTools.AddComponent(workspace.Root, ScenePath, id, "warp_drive"));
 
         Assert.Contains("already has a camera component", duplicate.Message);
         Assert.Equal(2, SceneQueryTools.ReadScene(workspace.Root, ScenePath).Objects[0].Components.Count);

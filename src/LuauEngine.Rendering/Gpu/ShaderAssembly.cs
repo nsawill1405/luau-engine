@@ -22,6 +22,9 @@ internal static class ShaderAssembly
     vec4 LightCounts;
     mat4 LightView;
     mat4 LightProjection;
+    vec4 SpotPositions[4];
+    vec4 SpotDirections[4];
+    vec4 SpotColors[4];
 };
 ";
 
@@ -149,6 +152,24 @@ vec3 luau_lighting(vec3 worldPosition, vec3 normal)
         float window = clamp(1.0 - (distanceSquared / (radius * radius)), 0.0, 1.0);
         float facing = max(dot(normal, normalize(toLight)), 0.0);
         light += PointColors[index].rgb * (falloff * window * facing);
+    }
+
+    int spotCount = int(LightCounts.w);
+    for (int index = 0; index < spotCount; index++)
+    {
+        vec3 toLight = SpotPositions[index].xyz - worldPosition;
+        float distanceSquared = max(dot(toLight, toLight), MinimumDistanceSquared);
+        float radius = SpotPositions[index].w;
+        float falloff = min(1.0 / distanceSquared, 1.0);
+        float window = clamp(1.0 - (distanceSquared / (radius * radius)), 0.0, 1.0);
+        vec3 lightDirection = normalize(toLight);
+        float innerCos = SpotDirections[index].w;
+        float outerCos = SpotColors[index].w;
+        float coneEdge = dot(-lightDirection, SpotDirections[index].xyz) - outerCos;
+        float coneWidth = max(innerCos - outerCos, 0.0001);
+        float cone = clamp(coneEdge / coneWidth, 0.0, 1.0);
+        float facing = max(dot(normal, lightDirection), 0.0);
+        light += SpotColors[index].rgb * (falloff * window * cone * cone * facing);
     }
 
     return light;

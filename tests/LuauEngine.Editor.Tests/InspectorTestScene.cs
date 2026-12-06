@@ -28,6 +28,7 @@ internal static class InspectorTestScene
         AddObject(document, PillName, new CapsuleColliderComponent());
         AddObject(document, Crate2DName, new Rigidbody2DComponent(), new BoxCollider2DComponent());
         AddObject(document, Disc2DName, new CircleCollider2DComponent());
+        AddObject(document, "Fountain", new ParticleEmitterComponent());
         AddObject(document, "Speaker", new AudioSourceComponent());
         AddObject(document, "Ears", new AudioListenerComponent());
         AddObject(document, "HUD", new ScreenGuiComponent());

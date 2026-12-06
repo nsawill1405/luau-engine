@@ -66,11 +66,27 @@ public partial class MainWindowViewModel
             {
                 OnPropertyChanged(nameof(HasSelectedAssetEntry));
                 OnPropertyChanged(nameof(AssetFooterText));
+                UpdateSelectedMaterialEditor();
             }
         }
     }
 
     public bool HasSelectedAssetEntry => SelectedAssetEntry is not null;
+
+    public AssetBrowserEntry? FindAssetBrowserEntry(string relativePath)
+    {
+        string normalized = relativePath.Replace('\\', '/');
+        foreach (AssetBrowserEntry entry in CurrentFolderEntries)
+        {
+            if (string.Equals(entry.RelativePath, normalized, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(entry.RelativePath, relativePath, StringComparison.OrdinalIgnoreCase))
+            {
+                return entry;
+            }
+        }
+
+        return null;
+    }
 
     public bool IsAssetGridView
     {
@@ -180,6 +196,12 @@ public partial class MainWindowViewModel
         if (entry.IsFolder)
         {
             NavigateToFolder(entry.RelativePath);
+            return;
+        }
+
+        if (entry.Kind == AssetEntryKind.Prefab)
+        {
+            InstantiatePrefab(entry);
             return;
         }
 

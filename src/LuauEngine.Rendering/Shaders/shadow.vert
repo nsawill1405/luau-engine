@@ -17,6 +17,9 @@ layout(set = 0, binding = 0) uniform DrawUniforms
     vec4 LightCounts;
     mat4 LightView;
     mat4 LightProjection;
+    vec4 SpotPositions[4];
+    vec4 SpotDirections[4];
+    vec4 SpotColors[4];
 };
 
 layout(location = 0) in vec3 Position;

@@ -18,6 +18,9 @@ layout(set = 0, binding = 0) uniform DrawUniforms
     vec4 LightCounts;
     mat4 LightView;
     mat4 LightProjection;
+    vec4 SpotPositions[4];
+    vec4 SpotDirections[4];
+    vec4 SpotColors[4];
 };
 
 layout(set = 1, binding = 0) uniform texture2D BaseTexture;
@@ -80,6 +83,25 @@ void main()
         float window = clamp(1.0 - (distanceSquared / (radius * radius)), 0.0, 1.0);
         float facing = max(dot(normal, normalize(toLight)), 0.0);
         light += PointColors[index].rgb * (falloff * window * facing);
+    }
+
+    int spotCount = int(LightCounts.w);
+    for (int index = 0; index < spotCount; index++)
+    {
+        vec3 toLight = SpotPositions[index].xyz - fsWorldPosition;
+        float distanceSquared = max(dot(toLight, toLight), MinimumDistanceSquared);
+        float radius = SpotPositions[index].w;
+        // intensity is folded into the color, so the inverse-square term saturates within a meter
+        float falloff = min(1.0 / distanceSquared, 1.0);
+        float window = clamp(1.0 - (distanceSquared / (radius * radius)), 0.0, 1.0);
+        vec3 lightDirection = normalize(toLight);
+        float innerCos = SpotDirections[index].w;
+        float outerCos = SpotColors[index].w;
+        float coneEdge = dot(-lightDirection, SpotDirections[index].xyz) - outerCos;
+        float coneWidth = max(innerCos - outerCos, 0.0001);
+        float cone = clamp(coneEdge / coneWidth, 0.0, 1.0);
+        float facing = max(dot(normal, lightDirection), 0.0);
+        light += SpotColors[index].rgb * (falloff * window * cone * cone * facing);
     }
 
     vec3 litSurface = surface.rgb * light + specular * surface.rgb;

@@ -116,6 +116,50 @@ public sealed partial class ScriptGameSystem
         return true;
     }
 
+    private void RegisterParticleApi()
+    {
+        runtime.Register("particles", "set_enabled", call =>
+        {
+            if (!TryGetEntityArgument(call, "particles.set_enabled", 1, out Entity entity, out int error))
+            {
+                return error;
+            }
+
+            bool enabled = call.GetBoolean(2);
+            GameContext current = RequireContext();
+            if (!current.World.TryGetComponent(entity, out ParticleEmitterComponent? emitter))
+            {
+                return call.Error("particles.set_enabled: entity has no ParticleEmitterComponent.");
+            }
+
+            emitter.Enabled = enabled;
+            return 0;
+        });
+
+        runtime.Register("particles", "set_rate", call =>
+        {
+            if (!TryGetEntityArgument(call, "particles.set_rate", 1, out Entity entity, out int error))
+            {
+                return error;
+            }
+
+            double rate = call.GetNumber(2);
+            if (!double.IsFinite(rate) || rate < 0.0)
+            {
+                return call.Error("particles.set_rate: rate must be a finite number >= 0.");
+            }
+
+            GameContext current = RequireContext();
+            if (!current.World.TryGetComponent(entity, out ParticleEmitterComponent? emitter))
+            {
+                return call.Error("particles.set_rate: entity has no ParticleEmitterComponent.");
+            }
+
+            emitter.EmissionRate = rate;
+            return 0;
+        });
+    }
+
     private void RegisterAudioApi()
     {
         runtime.Register("audio", "play", call =>
@@ -248,6 +292,58 @@ public sealed partial class ScriptGameSystem
             }
 
             return 0;
+        });
+
+        runtime.Register("scene", "spawn", call =>
+        {
+            if (assets is null)
+            {
+                return call.Error("scene.spawn: no asset project is loaded.");
+            }
+
+            string prefabArgument = call.GetString(1);
+            AssetId prefabId;
+            if (AssetId.TryParse(prefabArgument, out AssetId parsed))
+            {
+                prefabId = parsed;
+            }
+            else if (assets.TryGetId(prefabArgument, out AssetId pathId))
+            {
+                prefabId = pathId;
+            }
+            else
+            {
+                return call.Error("scene.spawn: asset '" + prefabArgument + "' was not found.");
+            }
+
+            if (!assets.TryGetRecord(prefabId, out AssetRecord record))
+            {
+                return call.Error("scene.spawn: asset '" + prefabArgument + "' was not found.");
+            }
+
+            if (record.Type != LuauEngine.Assets.AssetType.Prefab)
+            {
+                return call.Error("scene.spawn: asset '" + prefabArgument + "' is not a prefab.");
+            }
+
+            Vector3? position = null;
+            if (call.ArgCount >= 2 && call.GetType(2) != LuauType.Nil)
+            {
+                System.Numerics.Vector3 vector = call.GetVector(2);
+                position = new Vector3(vector.X, vector.Y, vector.Z);
+            }
+
+            Vector3? rotation = null;
+            if (call.ArgCount >= 3 && call.GetType(3) != LuauType.Nil)
+            {
+                System.Numerics.Vector3 vector = call.GetVector(3);
+                rotation = new Vector3(vector.X, vector.Y, vector.Z);
+            }
+
+            PrefabData prefab = assets.Load<PrefabData>(prefabId);
+            GameContext current = RequireContext();
+            Entity root = SceneWorldFactory.InstantiatePrefab(current.World, prefab.Document, position, rotation);
+            return call.Return((double)root.Id);
         });
     }
 

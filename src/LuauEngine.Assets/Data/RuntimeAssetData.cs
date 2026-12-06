@@ -1,3 +1,5 @@
+using LuauEngine.Scene;
+
 namespace LuauEngine.Assets;
 
 public sealed record TextureData(int Width, int Height, byte[] Rgba8);
@@ -21,3 +23,7 @@ public sealed record ShaderData(string VertexSource, string FragmentSource);
 
 // fragment body of one fullscreen post effect, entry point shader_main()
 public sealed record PostEffectData(string FragmentSource);
+
+// a scene subtree saved as a reusable asset; instantiated into documents by the editor
+// and into live worlds by scene.spawn at runtime
+public sealed record PrefabData(SceneDocument Document);

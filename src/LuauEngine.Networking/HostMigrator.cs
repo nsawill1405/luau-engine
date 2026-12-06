@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using LuauEngine.Scene;
 
 namespace LuauEngine.Networking;
@@ -12,6 +11,7 @@ public sealed class HostMigrator : IDisposable
     private readonly NetworkSpawnRegistry _spawnRegistry;
     private readonly SnapshotSettings _snapshotSettings;
     private readonly NetworkSettings _settings;
+    private readonly TimeProvider _timeProvider;
     private MigrationPlan? _plan;
     private NetworkEntityManifest? _manifest;
     private IReadOnlyList<MigrationMember> _successors = Array.Empty<MigrationMember>();
@@ -41,7 +41,8 @@ public sealed class HostMigrator : IDisposable
         EcsWorld world,
         NetworkSpawnRegistry spawnRegistry,
         SnapshotSettings snapshotSettings,
-        IMigrationTransportFactory transportFactory)
+        IMigrationTransportFactory transportFactory,
+        TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(replicationClient);
         ArgumentNullException.ThrowIfNull(world);
@@ -55,6 +56,7 @@ public sealed class HostMigrator : IDisposable
         _spawnRegistry = spawnRegistry;
         _snapshotSettings = snapshotSettings;
         _settings = transportFactory.Settings;
+        _timeProvider = timeProvider ?? TimeProvider.System;
         _replicationClient.IsMigrationEnabled = true;
         _replicationClient.MigrationRequested += HandleMigrationRequested;
     }
@@ -105,7 +107,7 @@ public sealed class HostMigrator : IDisposable
         _manifest = _replicationClient.MigrationManifest;
         _successors = _plan?.Successors ?? Array.Empty<MigrationMember>();
         _candidateIndex = 0;
-        _startedAt = Stopwatch.GetTimestamp();
+        _startedAt = _timeProvider.GetTimestamp();
         _lastAttemptAt = 0;
         Phase = HostMigrationPhase.Migrating;
         MigrationStarted?.Invoke();
@@ -141,7 +143,7 @@ public sealed class HostMigrator : IDisposable
 
             var slotEndMs = (_candidateIndex + 1) * (double)_settings.MigrationCandidateTimeoutMs;
             var slotEnd = TimeSpan.FromMilliseconds(slotEndMs);
-            if (Stopwatch.GetElapsedTime(_startedAt) < slotEnd)
+            if (_timeProvider.GetElapsedTime(_startedAt) < slotEnd)
             {
                 EnsureConnecting(candidate);
                 return;
@@ -165,12 +167,12 @@ public sealed class HostMigrator : IDisposable
         }
 
         var retryDelay = TimeSpan.FromMilliseconds(_settings.ReconnectDelayMs);
-        if (_lastAttemptAt != 0 && Stopwatch.GetElapsedTime(_lastAttemptAt) < retryDelay)
+        if (_lastAttemptAt != 0 && _timeProvider.GetElapsedTime(_lastAttemptAt) < retryDelay)
         {
             return;
         }
 
-        _lastAttemptAt = Stopwatch.GetTimestamp();
+        _lastAttemptAt = _timeProvider.GetTimestamp();
         _transportFactory.ReconnectAsMember(_client, endpoint);
     }
 
@@ -192,7 +194,7 @@ public sealed class HostMigrator : IDisposable
             return;
         }
 
-        var replicationHost = new TransformReplicationHost(host, _spawnRegistry, _snapshotSettings);
+        var replicationHost = new TransformReplicationHost(host, _spawnRegistry, _snapshotSettings, _timeProvider);
 
         // the window covers every earlier slot so the slowest member can still reach us
         var reconnectWindowMs = (_successors.Count + 1) * (double)_settings.MigrationCandidateTimeoutMs;

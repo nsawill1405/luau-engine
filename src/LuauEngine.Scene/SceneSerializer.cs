@@ -103,6 +103,7 @@ public static class SceneSerializer
             CameraComponent camera => WriteComponent("camera", camera),
             PostProcessingComponent postProcessing => WriteComponent("postProcessing", postProcessing),
             LightComponent light => WriteComponent("light", light),
+            ParticleEmitterComponent particleEmitter => WriteComponent("particleEmitter", particleEmitter),
             MeshRendererComponent meshRenderer => WriteComponent("meshRenderer", meshRenderer),
             SpriteRendererComponent spriteRenderer => WriteComponent("spriteRenderer", spriteRenderer),
             ScriptComponent script => WriteComponent("script", script),
@@ -159,6 +160,7 @@ public static class SceneSerializer
             "camera" => ReadComponent<CameraComponent>(componentData),
             "postProcessing" => ReadComponent<PostProcessingComponent>(componentData),
             "light" => ReadComponent<LightComponent>(componentData),
+            "particleEmitter" => ReadComponent<ParticleEmitterComponent>(componentData),
             "meshRenderer" => ReadComponent<MeshRendererComponent>(componentData),
             "spriteRenderer" => ReadComponent<SpriteRendererComponent>(componentData),
             "script" => ReadComponent<ScriptComponent>(componentData),
@@ -204,7 +206,11 @@ public static class SceneSerializer
             ReadCommentHandling = JsonCommentHandling.Disallow,
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
             WriteIndented = true,
-            Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+            Converters =
+            {
+                new JsonStringEnumConverter(JsonNamingPolicy.CamelCase),
+                new ScriptFieldValueJsonConverter()
+            }
         };
     }
 

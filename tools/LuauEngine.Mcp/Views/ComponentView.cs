@@ -21,4 +21,5 @@ namespace LuauEngine.Mcp.Views;
 [JsonDerivedType(typeof(AudioListenerView), "audioListener")]
 [JsonDerivedType(typeof(ScreenGuiView), "screenGui")]
 [JsonDerivedType(typeof(GuiElementView), "guiElement")]
+[JsonDerivedType(typeof(ParticleEmitterView), "particleEmitter")]
 public abstract record ComponentView;

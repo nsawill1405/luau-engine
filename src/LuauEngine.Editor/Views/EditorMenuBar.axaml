@@ -20,6 +20,9 @@
               <MenuItem x:Name="SaveSceneAsItem" Header="Save Scene As" Command="{Binding SaveSceneAsCommand}" />
               <Separator />
               <MenuItem Header="Import Asset" Command="{Binding ImportAssetCommand}" />
+              <MenuItem x:Name="ExportMacOsAppItem"
+                        Header="Export macOS App..."
+                        Click="ExportMacOsApp_Click" />
             </MenuItem>
             <MenuItem Header="Edit">
               <MenuItem x:Name="UndoItem" Header="{Binding UndoMenuText}" HotKey="Ctrl+Z" Command="{Binding UndoCommand}" />

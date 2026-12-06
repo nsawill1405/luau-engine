@@ -18,17 +18,64 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            MainWindow mainWindow = new();
-            AvaloniaSceneFileDialog sceneFileDialog = new(mainWindow);
-            MainWindowViewModel viewModel = new(
-                sceneFileDialog,
-                LuauEngine.Audio.AudioOutput.Default,
-                EditorSteam.StartPlatform);
-            mainWindow.DataContext = viewModel;
-            desktop.MainWindow = mainWindow;
-            viewModel.HandleLaunchArguments(desktop.Args ?? Array.Empty<string>());
+            string[] arguments = desktop.Args ?? Array.Empty<string>();
+            string? standaloneScene = StandaloneScenePath(arguments);
+            if (standaloneScene is not null)
+            {
+                StartStandalonePlayer(desktop, standaloneScene);
+            }
+            else
+            {
+                MainWindow mainWindow = new();
+                AvaloniaSceneFileDialog sceneFileDialog = new(mainWindow);
+                MainWindowViewModel viewModel = new(
+                    sceneFileDialog,
+                    LuauEngine.Audio.AudioOutput.Default,
+                    EditorSteam.StartPlatform);
+                mainWindow.DataContext = viewModel;
+                desktop.MainWindow = mainWindow;
+                viewModel.HandleLaunchArguments(arguments);
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // exported macOS apps pass --standalone <scene>; anything else boots the editor as usual
+    private static string? StandaloneScenePath(IReadOnlyList<string> arguments)
+    {
+        for (int index = 0; index < arguments.Count - 1; index++)
+        {
+            if (string.Equals(arguments[index], "--standalone", StringComparison.OrdinalIgnoreCase))
+            {
+                return arguments[index + 1];
+            }
+        }
+
+        return null;
+    }
+
+    private static void StartStandalonePlayer(
+        IClassicDesktopStyleApplicationLifetime desktop,
+        string scenePath)
+    {
+        StandalonePlayerWindow playerWindow = new();
+        AvaloniaSceneFileDialog sceneFileDialog = new(playerWindow);
+        MainWindowViewModel viewModel = new(
+            sceneFileDialog,
+            LuauEngine.Audio.AudioOutput.Default,
+            EditorSteam.StartPlatform);
+        playerWindow.DataContext = viewModel;
+        playerWindow.Title = Path.GetFileNameWithoutExtension(scenePath);
+        desktop.MainWindow = playerWindow;
+
+        string fullScenePath = Path.GetFullPath(scenePath);
+        if (!File.Exists(fullScenePath))
+        {
+            throw new InvalidOperationException("Standalone scene '" + fullScenePath + "' does not exist.");
+        }
+
+        viewModel.OpenScenePath(fullScenePath);
+        viewModel.TogglePlayCommand.Execute(null);
     }
 }

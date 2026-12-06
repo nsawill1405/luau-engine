@@ -24,6 +24,7 @@ public partial class ViewportPanel : UserControl
     private readonly FrameBitmapWriter bitmapWriter = new();
     private readonly Stopwatch frameLoopStopwatch = new();
     private ViewportRenderSession? session;
+    private int lastRenderCacheGeneration;
     private MainWindowViewModel? viewModel;
     private bool isAttached;
     private bool renderQueued;
@@ -194,6 +195,12 @@ public partial class ViewportPanel : UserControl
         try
         {
             session ??= new ViewportRenderSession(renderSize.Width, renderSize.Height);
+            if (viewModel.RenderCacheGeneration != lastRenderCacheGeneration)
+            {
+                lastRenderCacheGeneration = viewModel.RenderCacheGeneration;
+                session.InvalidateAssetCaches();
+            }
+
             ViewportFrame frame;
             if (viewModel.IsPlaying && viewModel.PlayWorld is not null)
             {

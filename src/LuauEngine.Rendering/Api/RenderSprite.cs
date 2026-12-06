@@ -9,4 +9,8 @@ public sealed record RenderSprite(
     TextureData Texture,
     Matrix4x4 World,
     int SortingOrder,
-    Vector2 SizeWorldUnits);
+    Vector2 SizeWorldUnits)
+{
+    // multiplied into the texture in the sprite shader; particles use it for color and fade
+    public Vector4 Tint { get; init; } = Vector4.One;
+}

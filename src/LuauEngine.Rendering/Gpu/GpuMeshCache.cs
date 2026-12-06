@@ -35,7 +35,17 @@ internal sealed class GpuMeshCache : IDisposable
         return uploaded;
     }
 
+    public void Clear()
+    {
+        DisposeEntries();
+    }
+
     public void Dispose()
+    {
+        DisposeEntries();
+    }
+
+    private void DisposeEntries()
     {
         foreach (GpuMesh mesh in _meshes.Values)
         {

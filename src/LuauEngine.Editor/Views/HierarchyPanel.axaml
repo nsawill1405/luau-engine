@@ -82,6 +82,12 @@
                   SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
                   DragDrop.AllowDrop="True"
                   Margin="4,3">
+          <TreeView.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Save as Prefab"
+                        Command="{Binding SaveSelectedAsPrefabCommand}" />
+            </ContextMenu>
+          </TreeView.ContextMenu>
           <TreeView.Styles>
             <Style Selector="TreeViewItem" x:DataType="models:SceneNode">
               <Setter Property="IsExpanded" Value="True" />

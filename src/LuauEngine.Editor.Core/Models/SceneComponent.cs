@@ -27,6 +27,7 @@ public sealed class SceneComponent
             TransformComponent => new SceneComponent("Transform", "Core", component),
             CameraComponent => new SceneComponent("Camera", "Object", component),
             LightComponent => new SceneComponent("Light", "Object", component),
+            ParticleEmitterComponent => new SceneComponent("Particle Emitter", "VFX", component),
             MeshRendererComponent => new SceneComponent("Mesh", "Object", component),
             SpriteRendererComponent => new SceneComponent("Sprite", "Object", component),
             ScriptComponent => new SceneComponent("Luau Script", "Scripting", component),

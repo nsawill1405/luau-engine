@@ -53,20 +53,28 @@ public static partial class SceneRenderExtractor
         string objectName = context.NameOf(entity);
         object meshKey = BuiltInMeshes.CubeKey;
         MeshData mesh = BuiltInMeshes.Cube;
-        bool meshLoaded = context.Assets.TryLoad(
-            MeshKind,
-            renderer.MeshAssetId,
-            out AssetId meshId,
-            out MeshData loadedMesh,
-            out string meshProblem);
-        if (meshLoaded)
+        if (BuiltInMeshes.TryResolve(renderer.MeshAssetId, out object builtInKey, out MeshData builtInMesh))
         {
-            meshKey = meshId;
-            mesh = loadedMesh;
+            meshKey = builtInKey;
+            mesh = builtInMesh;
         }
         else
         {
-            context.Warn(objectName, meshProblem, "drawing the built-in cube");
+            bool meshLoaded = context.Assets.TryLoad(
+                MeshKind,
+                renderer.MeshAssetId,
+                out AssetId meshId,
+                out MeshData loadedMesh,
+                out string meshProblem);
+            if (meshLoaded)
+            {
+                meshKey = meshId;
+                mesh = loadedMesh;
+            }
+            else
+            {
+                context.Warn(objectName, meshProblem, "drawing the built-in cube");
+            }
         }
 
         MaterialChoice material = ResolveMaterial(context, objectName, renderer.MaterialAssetId);
@@ -212,5 +220,10 @@ public static partial class SceneRenderExtractor
         return isInvertible;
     }
 
-    private sealed record MaterialChoice(Vector4 BaseColor, object? TextureKey, TextureData? Texture, object? ShaderKey, ShaderData? Shader);
+    private sealed record MaterialChoice(
+        Vector4 BaseColor,
+        object? TextureKey,
+        TextureData? Texture,
+        object? ShaderKey,
+        ShaderData? Shader);
 }

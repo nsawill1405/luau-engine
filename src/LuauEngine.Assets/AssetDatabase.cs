@@ -131,13 +131,22 @@ public sealed partial class AssetDatabase
             AssetType.Script => Importers.ScriptImporter.Import(sourcePath),
             AssetType.Scene => SceneSerializer.Deserialize(File.ReadAllText(sourcePath)),
             AssetType.Texture => Importers.TextureImporter.Import(sourcePath),
-            AssetType.Mesh => Importers.ObjMeshImporter.Import(sourcePath),
+            AssetType.Mesh => ImportMesh(sourcePath),
             AssetType.Audio => Importers.WavAudioImporter.Import(sourcePath),
             AssetType.Material => Importers.MaterialImporter.Import(sourcePath),
             AssetType.Shader => Importers.ShaderImporter.Import(sourcePath),
             AssetType.PostEffect => Importers.PostEffectImporter.Import(sourcePath),
+            AssetType.Prefab => new PrefabData(SceneSerializer.Deserialize(File.ReadAllText(sourcePath))),
             _ => throw new AssetImportException("Unsupported asset type " + record.Type + ".")
         };
+    }
+
+    private static object ImportMesh(string sourcePath)
+    {
+        string extension = Path.GetExtension(sourcePath);
+        bool gltf = extension.Equals(".gltf", StringComparison.OrdinalIgnoreCase) ||
+            extension.Equals(".glb", StringComparison.OrdinalIgnoreCase);
+        return gltf ? Importers.GltfMeshImporter.Import(sourcePath) : Importers.ObjMeshImporter.Import(sourcePath);
     }
 
     private static Type RuntimeTypeFor(AssetType type)
@@ -152,6 +161,7 @@ public sealed partial class AssetDatabase
             AssetType.Material => typeof(MaterialData),
             AssetType.Shader => typeof(ShaderData),
             AssetType.PostEffect => typeof(PostEffectData),
+            AssetType.Prefab => typeof(PrefabData),
             _ => throw new AssetImportException("Unsupported asset type " + type + ".")
         };
     }

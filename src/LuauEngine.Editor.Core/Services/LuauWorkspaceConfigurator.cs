@@ -87,6 +87,7 @@ public static class LuauWorkspaceConfigurator
         SetIfMissing(associations, "*.post", "glsl");
         SetIfMissing(associations, "*.material", "json");
         SetIfMissing(associations, "*.scene", "json");
+        SetIfMissing(associations, "*.prefab", "json");
         root["files.associations"] = associations;
 
         WriteIfChanged(settingsPath, root.ToJsonString(IndentedJson) + "\n");

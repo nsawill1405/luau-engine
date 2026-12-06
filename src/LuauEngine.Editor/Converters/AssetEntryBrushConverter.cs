@@ -11,6 +11,7 @@ public sealed class AssetEntryBrushConverter : IValueConverter
     private static readonly SolidColorBrush MaterialBrush = new(Color.Parse("#A78BFA"));
     private static readonly SolidColorBrush ShaderBrush = new(Color.Parse("#38BDF8"));
     private static readonly SolidColorBrush FileBrush = new(Color.Parse("#94A3B8"));
+    private static readonly SolidColorBrush PrefabBrush = new(Color.Parse("#22D3EE"));
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -30,6 +31,7 @@ public sealed class AssetEntryBrushConverter : IValueConverter
             AssetEntryKind.Material => MaterialBrush,
             AssetEntryKind.Shader => ShaderBrush,
             AssetEntryKind.PostEffect => KindPalette.PostBrush,
+            AssetEntryKind.Prefab => PrefabBrush,
             _ => FileBrush
         };
     }

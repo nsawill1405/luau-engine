@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using LuauEngine.Assets;
 using LuauEngine.Editor.Core.Models;
 using LuauEngine.Scene;
 
@@ -86,7 +87,7 @@ public sealed class ComponentFieldViewModel : ObservableObject
         get
         {
             string currentId = Text;
-            return AssetOptions.FirstOrDefault(asset => asset.Id.ToString() == currentId);
+            return AssetOptions.FirstOrDefault(asset => asset.WriteValue == currentId);
         }
         set
         {
@@ -96,7 +97,7 @@ public sealed class ComponentFieldViewModel : ObservableObject
                 return;
             }
 
-            Submit(value.Id.ToString());
+            Submit(value.WriteValue);
         }
     }
 
@@ -198,6 +199,17 @@ public sealed class ComponentFieldViewModel : ObservableObject
             return Array.Empty<AssetItem>();
         }
 
-        return host.AssetsOfType(Field.AssetType.Value);
+        List<AssetItem> options = new();
+        if (Field.AssetType.Value == AssetType.Mesh)
+        {
+            foreach ((string id, string label) in Rendering.BuiltInMeshes.PrimitiveIds)
+            {
+                options.Add(new AssetItem(
+                    AssetId.New(), AssetType.Mesh, label, "Built-in Mesh", id, writeValue: id));
+            }
+        }
+
+        options.AddRange(host.AssetsOfType(Field.AssetType.Value));
+        return options;
     }
 }
