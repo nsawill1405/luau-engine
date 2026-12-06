@@ -18,6 +18,79 @@
 
     <Border Grid.Row="0"
             Grid.RowSpan="3"
+            IsVisible="{Binding IsSettingsOpen}"
+            Background="#B80D0E12">
+      <Border Width="560"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Background="{StaticResource EditorPanelBrush}"
+              BorderBrush="{StaticResource EditorBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="10"
+              Padding="20">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="Editor Settings" FontSize="16" FontWeight="SemiBold" />
+              <TextBlock Classes="muted" Text="Saved automatically to your editor preferences." />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Close" Command="{Binding CloseSettingsCommand}" />
+          </Grid>
+
+          <ScrollViewer MaxHeight="520">
+            <StackPanel Spacing="14">
+              <StackPanel Spacing="7">
+                <TextBlock Text="Viewport Camera" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="7">
+                  <TextBlock Grid.Row="0" Grid.Column="0" Classes="muted" Text="Orbit sensitivity" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding CameraOrbitSensitivity}" />
+                  <TextBlock Grid.Row="1" Grid.Column="0" Classes="muted" Text="Zoom sensitivity" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CameraZoomSensitivity}" />
+                </Grid>
+                <CheckBox Content="Invert camera Y" IsChecked="{Binding InvertCameraY}" />
+              </StackPanel>
+
+              <Border Height="1" Background="{StaticResource EditorBorderSoftBrush}" />
+
+              <StackPanel Spacing="7">
+                <TextBlock Text="Snapping" FontWeight="SemiBold" />
+                <CheckBox Content="Enable snapping" IsChecked="{Binding IsSnapEnabled}" />
+                <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="7">
+                  <TextBlock Grid.Row="0" Grid.Column="0" Classes="muted" Text="Move step" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding MoveSnapStep}" />
+                  <TextBlock Grid.Row="1" Grid.Column="0" Classes="muted" Text="Rotate degrees" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding RotateSnapDegrees}" />
+                  <TextBlock Grid.Row="2" Grid.Column="0" Classes="muted" Text="Scale step" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ScaleSnapStep}" />
+                </Grid>
+              </StackPanel>
+
+              <Border Height="1" Background="{StaticResource EditorBorderSoftBrush}" />
+
+              <StackPanel Spacing="7">
+                <TextBlock Text="Assets and Viewport" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="170,*" ColumnSpacing="10">
+                  <TextBlock Grid.Column="0" Classes="muted" Text="Asset tile size" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Text="{Binding AssetTileSize}" />
+                </Grid>
+                <CheckBox Content="Hot reload changed assets" IsChecked="{Binding HotReloadEnabled}" />
+                <CheckBox Content="Show viewport gizmos and grid" IsChecked="{Binding ShowOverlays}" />
+                <CheckBox Content="Show ScreenGui preview" IsChecked="{Binding ShowScreenGuiPreview}" />
+                <CheckBox Content="Show play diagnostics" IsChecked="{Binding ShowPlayDiagnostics}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Reset Defaults" Command="{Binding ResetSettingsCommand}" />
+            <Button Classes="run" Content="Done" Command="{Binding CloseSettingsCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <Border Grid.Row="0"
+            Grid.RowSpan="3"
             IsVisible="{Binding JoinDialogOpen}"
             Background="#B80D0E12">
       <Border Width="420"

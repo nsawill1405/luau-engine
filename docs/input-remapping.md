@@ -22,7 +22,7 @@ A project can replace the built-in input map with exactly one `.inputmap` asset 
 }
 ```
 
-Actions are digital inputs read with `input.action_down` and `input.action_pressed`. Axes are directional inputs read with `input.axis`; opposite directions cancel and diagonals are normalized. Binding names are keyboard key names such as `Space`, `A`, `LeftShift`, or mouse names `MouseLeft`, `MouseRight`, and `MouseMiddle`.
+Actions are digital inputs read with `input.action_down` and `input.action_pressed`. Axes are directional inputs read with `input.axis`; opposite directions cancel and diagonals are normalized. Binding names are keyboard key names such as `Space`, `A`, `LeftShift`, or mouse names `MouseLeft`, `MouseRight`, `MouseMiddle`, `MouseBack`, and `MouseForward`.
 
 ## Editing bindings
 

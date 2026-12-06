@@ -143,6 +143,10 @@ A prefab is a reusable subtree saved as a `.prefab` JSON file under `assets/`.
 
 ## Play mode
 
+## Editor settings
+
+Choose **File → Settings...** for persisted editor preferences. Settings save automatically and cover camera orbit/zoom sensitivity, inverted camera Y, snapping defaults and move/rotate/scale steps, asset tile size, asset hot reload, viewport overlays, ScreenGui preview, and play diagnostics. **Reset Defaults** restores the built-in values. Preferences live outside the project so they follow the editor rather than a scene.
+
 Click **Play** to run the scene live in a throwaway copy of the world. Scripts, physics, audio, ScreenGui buttons, and keyboard/mouse input run in the viewport. **Pause** freezes simulation, and **Stop** discards the play world and returns to the exact edited scene without mutating the document.
 
 ## Exporting a macOS app

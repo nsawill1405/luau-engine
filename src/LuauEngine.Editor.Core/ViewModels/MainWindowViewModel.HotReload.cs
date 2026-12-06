@@ -95,7 +95,7 @@ public partial class MainWindowViewModel
     {
         StopHotReloader();
         string assetsRoot = Path.Combine(projectRoot, "assets");
-        if (!Directory.Exists(assetsRoot))
+        if (!HotReloadEnabled || !Directory.Exists(assetsRoot))
         {
             return;
         }

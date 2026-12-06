@@ -116,6 +116,8 @@ public partial class MainWindowViewModel
         {
             PlayDiagnosticsText = string.Empty;
         }
+
+        SavePreferences();
     }
 
     public void PlayKeyDown(Key key)
@@ -150,9 +152,9 @@ public partial class MainWindowViewModel
         }
     }
 
-    public void PlayMouseWheel(double delta)
+    public void PlayMouseWheel(double deltaY, double deltaX = 0.0)
     {
-        playSession?.Input.MouseWheel(delta);
+        playSession?.Input.MouseWheel2D(deltaX, deltaY);
     }
 
     // remembered between runs so a session started later still knows the viewport size

@@ -38,6 +38,17 @@ public sealed class AssetEntryGeometryConverter : IValueConverter
     private static readonly Geometry PrefabGeometry = Geometry.Parse(
         "M9,2.5 L15,5.8 L9,9.1 L3,5.8 Z M3,5.8 V12.4 L9,15.7 V9.1 M15,5.8 V12.4 L9,15.7 M3,5.8 L9,9.1 L15,5.8");
 
+    private static readonly Geometry InputMapGeometry = Geometry.Parse(
+        "M4.5,2.5 H13.5 V13.5 H4.5 Z M7,5.5 H11 M7,8 H11 M7,10.5 H10 "
+        + "M2.5,7 L4.5,8.5 L2.5,10 M15.5,7 L13.5,8.5 L15.5,10");
+
+    private static readonly Geometry TilesetGeometry = Geometry.Parse(
+        "M2.5,2.5 H15.5 V15.5 H2.5 Z M6.8,2.5 V15.5 M11.2,2.5 V15.5 M2.5,6.8 H15.5 M2.5,11.2 H15.5");
+
+    private static readonly Geometry SpriteAnimationGeometry = Geometry.Parse(
+        "M2.5,3 H15.5 V15 H2.5 Z M2.5,6 H15.5 M2.5,12 H15.5 M6,3 V6 M12,3 V6 M6,12 V15 M12,12 V15 "
+        + "M7.2,7.2 L11.3,9 L7.2,10.8 Z");
+
     private static readonly Geometry FileGeometry = Geometry.Parse(
         "M4,2.5 H11 L14,5.5 V15.5 H4 Z M10.5,2.5 V6 H14");
 
@@ -60,6 +71,9 @@ public sealed class AssetEntryGeometryConverter : IValueConverter
             AssetEntryKind.Shader => ShaderGeometry,
             AssetEntryKind.PostEffect => PostEffectGeometry,
             AssetEntryKind.Prefab => PrefabGeometry,
+            AssetEntryKind.InputMap => InputMapGeometry,
+            AssetEntryKind.Tileset => TilesetGeometry,
+            AssetEntryKind.SpriteAnimation => SpriteAnimationGeometry,
             _ => FileGeometry
         };
     }

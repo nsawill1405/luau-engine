@@ -57,6 +57,8 @@ Tilemap painting lives in `MainWindowViewModel.TilemapPainting.cs` and `Viewport
 
 Play-mode diagnostics are a viewport overlay owned by `MainWindowViewModel.Play.cs`: the Stats toggle shows measured frame rate, frame and fixed-step counts, entity/emitter/tilemap counts, active and disabled script counts, and network state. The overlay uses data already exposed by `PlaySession`; it does not add wall-clock timing to the deterministic game loop.
 
+Editor preferences persist outside the project in `editor-preferences.json`. They cover camera sensitivity and inversion, snap steps, asset tile size, hot reload, overlay visibility, ScreenGui preview, and diagnostics, and are edited through the in-window Settings overlay.
+
 ## Links
 
 - Edits nodes from the [[Scene Document Model]] through selection, hierarchy actions, and inspector bindings.

@@ -19,6 +19,8 @@ public sealed class InputState
 
     public double WheelDelta { get; private set; }
 
+    public double WheelDeltaX { get; private set; }
+
     // size of the surface mouse positions are measured in, in pixels; zero until the host reports it
     public Vector2 ScreenSize { get; private set; }
 
@@ -88,12 +90,18 @@ public sealed class InputState
 
     public void MouseWheel(double delta)
     {
-        if (!double.IsFinite(delta))
+        MouseWheel2D(0.0, delta);
+    }
+
+    public void MouseWheel2D(double deltaX, double deltaY)
+    {
+        if (!double.IsFinite(deltaX) || !double.IsFinite(deltaY))
         {
-            throw new ArgumentOutOfRangeException(nameof(delta), "Wheel delta must be finite.");
+            throw new ArgumentOutOfRangeException(nameof(deltaX), "Wheel deltas must be finite.");
         }
 
-        WheelDelta += delta;
+        WheelDeltaX += deltaX;
+        WheelDelta += deltaY;
     }
 
     // focus loss: everything held is released, which reports WasReleased like a normal key up
@@ -186,6 +194,7 @@ public sealed class InputState
         _mouseButtons.ClearFrameEdges();
         MouseDelta = Vector2.Zero;
         WheelDelta = 0.0;
+        WheelDeltaX = 0.0;
         _isInFrame = false;
     }
 

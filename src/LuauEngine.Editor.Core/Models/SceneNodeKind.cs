@@ -9,5 +9,15 @@ public enum SceneNodeKind
     Sprite,
     Mesh,
     ScreenGui,
-    GuiElement
+    GuiElement,
+    Tilemap,
+    SpriteAnimator,
+    ParticleEmitter,
+    AudioSource,
+    NetworkPlayer,
+    Script,
+    Rigidbody,
+    Collider,
+    PointLight,
+    SpotLight
 }

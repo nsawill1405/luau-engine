@@ -112,6 +112,7 @@ public partial class MainWindowViewModel
             {
                 OnPropertyChanged(nameof(AssetTileIconBoxHeight));
                 OnPropertyChanged(nameof(AssetTileIconSize));
+                SavePreferences();
             }
         }
     }

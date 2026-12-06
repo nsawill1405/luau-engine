@@ -11,10 +11,11 @@ public partial class ViewportPanel
     private SceneNode? guiDragNode;
     private int guiDragHandle = -1;
     private Point guiDragStartPoint;
-    private Vector2 guiDragStartPosition;
     private Vector2 guiDragStartSize;
     private GuiAnchor guiDragAnchor;
     private float guiDragScale = 1f;
+    private ScreenGuiRect guiDragStartBounds;
+    private ScreenGuiRect guiDragParentBounds;
 
     public Point? GetSelectedGuiHandlePoint(int handleIndex)
     {
@@ -107,10 +108,11 @@ public partial class ViewportPanel
         guiDragNode = node;
         guiDragHandle = handle;
         guiDragStartPoint = startPoint;
-        guiDragStartPosition = resolved.Element.Position;
         guiDragStartSize = resolved.Element.Size;
         guiDragAnchor = resolved.Element.Anchor;
         guiDragScale = Math.Max(resolved.Scale, 0.01f);
+        guiDragStartBounds = resolved.Bounds;
+        guiDragParentBounds = resolved.ParentBounds;
         dragMode = mode;
         UpdateScreenGuiOverlay();
     }
@@ -122,18 +124,22 @@ public partial class ViewportPanel
             return;
         }
 
-        double dxRef = (point.X - guiDragStartPoint.X) / guiDragScale;
-        double dyRef = (point.Y - guiDragStartPoint.Y) / guiDragScale;
-
-        bool rightAnchor = guiDragAnchor is GuiAnchor.TopRight or GuiAnchor.Right or GuiAnchor.BottomRight;
-        bool bottomAnchor = guiDragAnchor is GuiAnchor.BottomLeft or GuiAnchor.Bottom or GuiAnchor.BottomRight;
-        double posSignX = rightAnchor ? -1.0 : 1.0;
-        double posSignY = bottomAnchor ? -1.0 : 1.0;
-
+        double dxScreen = point.X - guiDragStartPoint.X;
+        double dyScreen = point.Y - guiDragStartPoint.Y;
         if (dragMode == ViewportDragMode.GuiMove)
         {
-            double newX = guiDragStartPosition.X + (dxRef * posSignX);
-            double newY = guiDragStartPosition.Y + (dyRef * posSignY);
+            ScreenGuiRect moved = new(
+                guiDragStartBounds.X + (float)dxScreen,
+                guiDragStartBounds.Y + (float)dyScreen,
+                guiDragStartBounds.Width,
+                guiDragStartBounds.Height);
+            Vector2 position = ScreenGuiLayout.ComputeReferencePosition(
+                guiDragAnchor,
+                moved,
+                guiDragParentBounds,
+                guiDragScale);
+            double newX = position.X;
+            double newY = position.Y;
             if (viewModel.IsSnapEnabled)
             {
                 newX = Math.Round(newX / 8.0) * 8.0;
@@ -145,61 +151,86 @@ public partial class ViewportPanel
             return;
         }
 
-        ApplyGuiResize(dxRef, dyRef, rightAnchor, bottomAnchor);
+        ApplyGuiResize(dxScreen, dyScreen);
     }
 
-    private void ApplyGuiResize(double dxRef, double dyRef, bool rightAnchor, bool bottomAnchor)
+    private void ApplyGuiResize(double dxScreen, double dyScreen)
     {
         bool movesLeft = guiDragHandle is 0 or 6 or 7;
         bool movesRight = guiDragHandle is 2 or 3 or 4;
         bool movesTop = guiDragHandle is 0 or 1 or 2;
         bool movesBottom = guiDragHandle is 4 or 5 or 6;
 
-        double newWidth = guiDragStartSize.X;
-        double newHeight = guiDragStartSize.Y;
-        double newX = guiDragStartPosition.X;
-        double newY = guiDragStartPosition.Y;
+        double left = guiDragStartBounds.X;
+        double right = guiDragStartBounds.Right;
+        double top = guiDragStartBounds.Y;
+        double bottom = guiDragStartBounds.Bottom;
 
-        if (movesRight)
+        if (movesLeft)
         {
-            newWidth = Math.Max(8.0, guiDragStartSize.X + dxRef);
-            if (rightAnchor)
-            {
-                newX = guiDragStartPosition.X - (newWidth - guiDragStartSize.X);
-            }
+            left += dxScreen;
         }
-        else if (movesLeft)
+        else if (movesRight)
         {
-            newWidth = Math.Max(8.0, guiDragStartSize.X - dxRef);
-            double deltaW = newWidth - guiDragStartSize.X;
-            if (!rightAnchor)
-            {
-                newX = guiDragStartPosition.X - deltaW;
-            }
+            right += dxScreen;
         }
 
-        if (movesBottom)
+        if (movesTop)
         {
-            newHeight = Math.Max(8.0, guiDragStartSize.Y + dyRef);
-            if (bottomAnchor)
+            top += dyScreen;
+        }
+        else if (movesBottom)
+        {
+            bottom += dyScreen;
+        }
+
+        double minimumWidth = 8.0 * guiDragScale;
+        double minimumHeight = 8.0 * guiDragScale;
+        if (right - left < minimumWidth)
+        {
+            if (movesLeft)
             {
-                newY = guiDragStartPosition.Y - (newHeight - guiDragStartSize.Y);
+                left = right - minimumWidth;
+            }
+            else
+            {
+                right = left + minimumWidth;
             }
         }
-        else if (movesTop)
+
+        if (bottom - top < minimumHeight)
         {
-            newHeight = Math.Max(8.0, guiDragStartSize.Y - dyRef);
-            double deltaH = newHeight - guiDragStartSize.Y;
-            if (!bottomAnchor)
+            if (movesTop)
             {
-                newY = guiDragStartPosition.Y - deltaH;
+                top = bottom - minimumHeight;
+            }
+            else
+            {
+                bottom = top + minimumHeight;
             }
         }
+
+        ScreenGuiRect resized = new(
+            (float)left,
+            (float)top,
+            (float)(right - left),
+            (float)(bottom - top));
+        Vector2 position = ScreenGuiLayout.ComputeReferencePosition(
+            guiDragAnchor,
+            resized,
+            guiDragParentBounds,
+            guiDragScale);
+        double newWidth = resized.Width / guiDragScale;
+        double newHeight = resized.Height / guiDragScale;
+        double newX = position.X;
+        double newY = position.Y;
 
         if (viewModel!.IsSnapEnabled)
         {
             newWidth = Math.Max(8.0, Math.Round(newWidth / 8.0) * 8.0);
             newHeight = Math.Max(8.0, Math.Round(newHeight / 8.0) * 8.0);
+            newX = Math.Round(newX / 8.0) * 8.0;
+            newY = Math.Round(newY / 8.0) * 8.0;
         }
 
         viewModel.UpdateGuiElementLayout(

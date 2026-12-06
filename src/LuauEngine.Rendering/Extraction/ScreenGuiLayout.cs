@@ -106,6 +106,57 @@ public static partial class ScreenGuiLayout
         return new ScreenGuiRect(x, y, elementWidth, elementHeight);
     }
 
+    public static Vector2 ComputeReferencePosition(
+        GuiAnchor anchor,
+        ScreenGuiRect rect,
+        ScreenGuiRect container,
+        float scale)
+    {
+        if (scale <= 0f || !float.IsFinite(scale))
+        {
+            throw new ArgumentOutOfRangeException(nameof(scale), "ScreenGui scale must be finite and positive.");
+        }
+
+        bool rightColumn = anchor is GuiAnchor.TopRight or GuiAnchor.Right or GuiAnchor.BottomRight;
+        bool centerColumn = anchor is GuiAnchor.Top or GuiAnchor.Center or GuiAnchor.Bottom;
+        bool bottomRow = anchor is GuiAnchor.BottomLeft or GuiAnchor.Bottom or GuiAnchor.BottomRight;
+        bool middleRow = anchor is GuiAnchor.Left or GuiAnchor.Center or GuiAnchor.Right;
+
+        double x;
+        if (rightColumn)
+        {
+            x = (container.Right - rect.Right) / scale;
+        }
+        else if (centerColumn)
+        {
+            double rectCenter = rect.X + (rect.Width * 0.5f);
+            double containerCenter = container.X + (container.Width * 0.5f);
+            x = (rectCenter - containerCenter) / scale;
+        }
+        else
+        {
+            x = (rect.X - container.X) / scale;
+        }
+
+        double y;
+        if (bottomRow)
+        {
+            y = (container.Bottom - rect.Bottom) / scale;
+        }
+        else if (middleRow)
+        {
+            double rectMiddle = rect.Y + (rect.Height * 0.5f);
+            double containerMiddle = container.Y + (container.Height * 0.5f);
+            y = (rectMiddle - containerMiddle) / scale;
+        }
+        else
+        {
+            y = (rect.Y - container.Y) / scale;
+        }
+
+        return new Vector2(x, y);
+    }
+
     public static (float X, float Y) AnchorPointInContainer(GuiAnchor anchor, ScreenGuiRect container)
     {
         bool rightColumn = anchor is GuiAnchor.TopRight or GuiAnchor.Right or GuiAnchor.BottomRight;

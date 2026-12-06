@@ -109,10 +109,15 @@ The built-in bindings below are the default when a project has no `.inputmap` as
 - `input.key_released(keyName) -> boolean`
 - `input.mouse_position() -> (number, number)` (viewport pixels, origin top-left)
 - `input.mouse_delta() -> (number, number)` (pixels moved since previous frame)
-- `input.mouse_down(button) -> boolean` (`"left"`, `"right"`, or `"middle"`)
+- `input.mouse_down(button) -> boolean` (`"left"`, `"right"`, `"middle"`, `"back"`, or `"forward"`)
 - `input.mouse_pressed(button) -> boolean`
 - `input.mouse_released(button) -> boolean`
-- `input.wheel() -> number`
+- `input.mouse_normalized_position() -> (number, number)` (`0..1` while inside the viewport)
+- `input.mouse_in_viewport() -> boolean`
+- `input.mouse_ray() -> (origin, direction)` (world-space ray through the mouse using the active scene camera)
+- `input.wheel() -> number` (vertical wheel delta)
+- `input.wheel_x() -> number` (horizontal wheel or trackpad delta)
+- `input.wheel_y() -> number` (vertical wheel delta)
 - `input.screen_size() -> (number, number)`
 
 ### `time`
