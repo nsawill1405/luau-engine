@@ -21,7 +21,7 @@
     <Grid>
       <DockPanel>
         <!-- Roblox Studio Properties Header -->
-        <Border Classes="panelHeader" DockPanel.Dock="Top">
+        <Border x:Name="TitleHeaderBorder" Classes="panelHeader" DockPanel.Dock="Top">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
               <Path Width="14" Height="14" Stroke="#A78BFA" StrokeThickness="1.5" Fill="Transparent" Data="M2,3.5 H12 M2,7 H12 M2,10.5 H12 M4.5,2 V5 M9.5,5.5 V8.5 M6,9 V12" VerticalAlignment="Center" />

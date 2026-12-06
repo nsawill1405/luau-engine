@@ -11,10 +11,52 @@
     <converters:PeerColorConverter x:Key="PeerColorConverter" />
   </UserControl.Resources>
 
+  <UserControl.Styles>
+    <Style Selector="Button.smartAdd">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="MinHeight" Value="18" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="4,0,0,0" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="{StaticResource EditorTextMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.smartRow:pointerover Button.smartAdd">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.smartAdd:pointerover">
+      <Setter Property="Background" Value="{StaticResource EditorAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource EditorAccentBrush}" />
+      <Setter Property="Foreground" Value="#4DA3FF" />
+    </Style>
+    <Style Selector="Button.smartOption">
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.smartOption:pointerover">
+      <Setter Property="Background" Value="{StaticResource EditorRaisedBrush}" />
+    </Style>
+    <Style Selector="ListBox#SmartInsertOptionsList ListBoxItem">
+      <Setter Property="Padding" Value="1" />
+    </Style>
+  </UserControl.Styles>
+
   <Border Classes="panel">
     <DockPanel>
       <!-- Roblox Studio Explorer Header -->
-      <Border Classes="panelHeader" DockPanel.Dock="Top">
+      <Border x:Name="TitleHeaderBorder" Classes="panelHeader" DockPanel.Dock="Top">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
             <Path Width="14" Height="14" Stroke="#4DA3FF" StrokeThickness="1.5" Fill="Transparent" Data="M1.5,3.5 H6 L7.5,5.2 H13.5 V12 H1.5 Z" VerticalAlignment="Center" />
@@ -76,7 +118,7 @@
         </StackPanel>
       </Border>
 
-      <Panel>
+      <Grid>
         <TreeView x:Name="OutlinerTree"
                   ItemsSource="{Binding RootNodes}"
                   SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
@@ -126,7 +168,7 @@
           </TreeView.Styles>
           <TreeView.ItemTemplate>
             <TreeDataTemplate DataType="{x:Type models:SceneNode}" ItemsSource="{Binding Children}">
-              <Grid ColumnDefinitions="Auto,*,Auto">
+              <Grid Classes="smartRow" ColumnDefinitions="Auto,*,Auto,Auto" Background="Transparent">
                 <Path Width="14"
                       Height="14"
                       Stretch="Uniform"
@@ -149,6 +191,17 @@
                              FontSize="10.5"
                              FontWeight="SemiBold" />
                 </Border>
+                <Button x:Name="SmartAddButton"
+                        Grid.Column="3"
+                        Classes="smartAdd"
+                        Click="OnSmartInsertButtonClicked"
+                        ToolTip.Tip="Insert object">
+                  <TextBlock Text="+"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                </Button>
               </Grid>
             </TreeDataTemplate>
           </TreeView.ItemTemplate>
@@ -168,7 +221,79 @@
                   Background="{StaticResource EditorAccentSoftBrush}"
                   IsVisible="False" />
         </Canvas>
-      </Panel>
+
+        <!-- smart insert results overlay the bottom of the tree without covering the quick actions -->
+        <Border x:Name="SmartInsertPopup"
+                IsVisible="{Binding IsSmartInsertOpen}"
+                Background="{StaticResource EditorPanelAltBrush}"
+                BorderBrush="{StaticResource EditorBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="7"
+                Padding="8"
+                Margin="6"
+                VerticalAlignment="Bottom"
+                MaxHeight="210"
+                ClipToBounds="True">
+          <StackPanel Spacing="7">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding SmartInsertTargetName}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center" />
+              <Button Grid.Column="1"
+                      Classes="iconTool"
+                      Width="22"
+                      Height="22"
+                      MinHeight="22"
+                      Command="{Binding CloseSmartInsertCommand}"
+                      ToolTip.Tip="Close insert popup">
+                <TextBlock Text="×" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Button>
+            </Grid>
+
+            <TextBox x:Name="SmartInsertSearchBox"
+                     Text="{Binding SmartInsertFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="Search objects…"
+                     IsUndoEnabled="False"
+                     MinHeight="26" />
+
+            <ListBox x:Name="SmartInsertOptionsList"
+                     ItemsSource="{Binding FilteredSmartInsertOptions}"
+                     MaxHeight="190">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:SmartInsertOption}">
+                  <Button Classes="smartOption"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch"
+                          Click="OnSmartInsertOptionClicked"
+                          ToolTip.Tip="{Binding Description}">
+                    <Grid ColumnDefinitions="22,*,Auto" MinHeight="28">
+                      <Path Width="15"
+                            Height="15"
+                            Stretch="Uniform"
+                            Stroke="{Binding IconKind, Converter={StaticResource SceneNodeKindBrushConverter}}"
+                            StrokeThickness="1.5"
+                            Fill="Transparent"
+                            Data="{Binding IconKind, Converter={StaticResource SceneNodeKindGeometryConverter}}"
+                            VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding Name}"
+                                 FontSize="12"
+                                 VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2"
+                                 Classes="muted"
+                                 Text="{Binding Category}"
+                                 FontSize="10.5"
+                                 Margin="8,0,2,0"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+      </Grid>
     </DockPanel>
   </Border>
 </UserControl>

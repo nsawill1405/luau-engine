@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -11,11 +12,23 @@ namespace LuauEngine.Editor.Views;
 
 public partial class InspectorPanel : UserControl
 {
+    public static readonly StyledProperty<bool> ShowTitleHeaderProperty =
+        AvaloniaProperty.Register<InspectorPanel, bool>(nameof(ShowTitleHeader), defaultValue: true);
+
     private MainWindowViewModel? viewModel;
+
+    public bool ShowTitleHeader
+    {
+        get => GetValue(ShowTitleHeaderProperty);
+        set => SetValue(ShowTitleHeaderProperty, value);
+    }
 
     public InspectorPanel()
     {
         InitializeComponent();
+        TitleHeaderBorder.Bind(
+            Visual.IsVisibleProperty,
+            new Avalonia.Data.Binding(nameof(ShowTitleHeader)) { Source = this });
         AddHandler(KeyDownEvent, OnPanelKeyDown, RoutingStrategies.Bubble);
     }
 

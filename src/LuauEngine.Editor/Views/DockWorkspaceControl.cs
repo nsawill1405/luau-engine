@@ -41,6 +41,8 @@ public partial class DockWorkspaceControl : UserControl
     {
         Focusable = true;
         hierarchyPanel.SetValue(InputElement.IsEnabledProperty, true);
+        hierarchyPanel.ShowTitleHeader = false;
+        inspectorPanel.ShowTitleHeader = false;
         dropPreview = new Border
         {
             Background = PreviewFillBrush,
@@ -99,17 +101,6 @@ public partial class DockWorkspaceControl : UserControl
 
     public IReadOnlyDictionary<DockPanelId, FloatingPanelWindow> FloatingWindows => floatingWindows;
 
-    public void CloseAllFloatingWindows()
-    {
-        foreach (FloatingPanelWindow window in floatingWindows.Values.ToList())
-        {
-            window.SuppressRedock = true;
-            window.Close();
-        }
-
-        floatingWindows.Clear();
-    }
-
     private void Rebuild()
     {
         if (viewModel is null || rebuilding)
@@ -135,66 +126,6 @@ public partial class DockWorkspaceControl : UserControl
         {
             rebuilding = false;
         }
-    }
-
-    private void DetachAllPanels()
-    {
-        foreach (KeyValuePair<Control, ContentControl> pair in panelPlacement)
-        {
-            if (ReferenceEquals(pair.Value.Content, pair.Key))
-            {
-                pair.Value.Content = null;
-            }
-
-            panelRoots.Remove(pair.Key);
-        }
-
-        panelPlacement.Clear();
-    }
-
-    private void Place(Control control, ContentControl host, object root)
-    {
-        panelPlacement[control] = host;
-        bool sameRoot = panelRoots.TryGetValue(control, out object? currentRoot) && ReferenceEquals(currentRoot, root);
-        panelRoots[control] = root;
-
-        if (ReferenceEquals(host.Content, control))
-        {
-            return;
-        }
-
-        // cross-root reparenting mid-pass corrupts layout invalidation, so the insert
-        // waits one dispatcher turn; same-root moves are safe to apply immediately
-        if (sameRoot)
-        {
-            host.Content = control;
-            return;
-        }
-
-        int generation = rebuildGeneration;
-        Avalonia.Threading.Dispatcher.UIThread.Post(
-            () =>
-            {
-                if (generation == rebuildGeneration
-                    && panelPlacement.TryGetValue(control, out ContentControl? currentHost)
-                    && ReferenceEquals(currentHost, host))
-                {
-                    host.Content = control;
-                }
-            },
-            Avalonia.Threading.DispatcherPriority.Background);
-    }
-
-    private Control ControlForPanel(DockPanelId panel)
-    {
-        return panel switch
-        {
-            DockPanelId.Viewport => viewportPanel,
-            DockPanelId.Explorer => hierarchyPanel,
-            DockPanelId.Properties => inspectorPanel,
-            DockPanelId.BottomDock => bottomDock,
-            _ => throw new ArgumentOutOfRangeException(nameof(panel))
-        };
     }
 
     private Control BuildNode(DockLayoutNode node)
@@ -290,75 +221,4 @@ public partial class DockWorkspaceControl : UserControl
         viewModel.UpdateSplitRatio(split, firstSize / total);
     }
 
-    private void PlaceDockedPanels()
-    {
-        if (viewModel is null)
-        {
-            return;
-        }
-
-        foreach (PaneHostEntry entry in paneHosts)
-        {
-            DockPanelId active = entry.Pane.ActivePanel;
-            if (!entry.Pane.Panels.Contains(active))
-            {
-                continue;
-            }
-
-            Control control = ControlForPanel(active);
-            Place(control, entry.Content, this);
-        }
-    }
-
-    private void SyncFloatingWindows()
-    {
-        if (viewModel is null)
-        {
-            return;
-        }
-
-        List<DockPanelId> floating = viewModel.DockLayout.FloatingPanels;
-        foreach (DockPanelId panel in floating)
-        {
-            if (!floatingWindows.ContainsKey(panel))
-            {
-                FloatingPanelWindow window = new(viewModel, panel);
-                window.DockBackRequested += OnFloatDockBack;
-                window.ClosedByUser += OnFloatClosedByUser;
-                floatingWindows[panel] = window;
-                window.Show();
-            }
-        }
-
-        foreach (KeyValuePair<DockPanelId, FloatingPanelWindow> pair in floatingWindows.ToList())
-        {
-            if (floating.Contains(pair.Key))
-            {
-                Control control = ControlForPanel(pair.Key);
-                Place(control, pair.Value.PanelContentHost, pair.Value);
-                continue;
-            }
-
-            pair.Value.SuppressRedock = true;
-            pair.Value.Close();
-            floatingWindows.Remove(pair.Key);
-        }
-    }
-
-    private void OnFloatDockBack(object? sender, DockPanelId panel)
-    {
-        if (floatingWindows.Remove(panel, out FloatingPanelWindow? window))
-        {
-            window.SuppressRedock = true;
-            window.Close();
-        }
-
-        viewModel?.DockFloatingPanel(panel);
-    }
-
-    private void OnFloatClosedByUser(object? sender, DockPanelId panel)
-    {
-        floatingWindows.Remove(panel);
-        viewModel?.DockFloatingPanel(panel);
-    }
 }
