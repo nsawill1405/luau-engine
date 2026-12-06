@@ -25,7 +25,15 @@
                     Command="{Binding ClearConsoleCommand}" />
           </Grid>
 
-          <ListBox ItemsSource="{Binding ConsoleEntries}" Margin="6,0,6,6">
+          <ListBox x:Name="ConsoleList" ItemsSource="{Binding ConsoleEntries}" Margin="6,0,6,6">
+            <ListBox.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Copy Selected Message" Click="OnCopySelectedConsoleMessageClicked" />
+                <MenuItem Header="Copy All Output" Click="OnCopyAllConsoleOutputClicked" />
+                <Separator />
+                <MenuItem Header="Clear Output" Command="{Binding ClearConsoleCommand}" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
               <DataTemplate DataType="{x:Type models:EditorConsoleEntry}">
                 <Grid ColumnDefinitions="56,64,*">
@@ -225,6 +233,19 @@
                           ItemsSource="{Binding AssetFolders}"
                           SelectedItem="{Binding SelectedAssetFolder, Mode=TwoWay}"
                           Padding="4">
+                  <TreeView.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="New Folder" Command="{Binding CreateAssetFolderCommand}" />
+                      <MenuItem Header="New Luau Script" Command="{Binding CreateNewScriptCommand}" />
+                      <MenuItem Header="New Material" Command="{Binding CreateNewMaterialCommand}" />
+                      <MenuItem Header="New Shader" Command="{Binding CreateNewShaderCommand}" />
+                      <MenuItem Header="New Post Effect" Command="{Binding CreateNewPostEffectCommand}" />
+                      <Separator />
+                      <MenuItem Header="Reveal in Finder" Command="{Binding RevealSelectedAssetCommand}" />
+                      <MenuItem Header="Copy Relative Path" Click="OnCopyFolderPathClicked" />
+                      <MenuItem Header="Refresh" Command="{Binding RefreshAssetsCommand}" />
+                    </ContextMenu>
+                  </TreeView.ContextMenu>
                   <TreeView.Styles>
                     <Style Selector="TreeViewItem" x:DataType="models:AssetFolderNode">
                       <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
@@ -264,14 +285,28 @@
                     <MenuItem Header="Instantiate in Scene"
                               Command="{Binding InstantiatePrefabCommand}"
                               CommandParameter="{Binding SelectedAssetEntry}" />
+                    <MenuItem Header="Attach to Selected Object"
+                              Command="{Binding AttachAssetToSelectedCommand}"
+                              CommandParameter="{Binding SelectedAssetEntry}" />
+                    <Separator />
+                    <MenuItem Header="Duplicate"
+                              Command="{Binding DuplicateAssetEntryCommand}"
+                              CommandParameter="{Binding SelectedAssetEntry}" />
+                    <MenuItem Header="Delete"
+                              Command="{Binding DeleteAssetEntryCommand}"
+                              CommandParameter="{Binding SelectedAssetEntry}" />
+                    <MenuItem Header="Copy Asset ID" Click="OnCopyAssetIdClicked" />
+                    <MenuItem Header="Copy Relative Path" Click="OnCopyAssetPathClicked" />
                     <MenuItem Header="Reveal in Finder" Command="{Binding RevealSelectedAssetCommand}" />
                     <Separator />
-                    <MenuItem Header="New Folder" Command="{Binding CreateAssetFolderCommand}" />
-                    <MenuItem Header="New Luau Script" Command="{Binding CreateNewScriptCommand}" />
-                    <MenuItem Header="New Material" Command="{Binding CreateNewMaterialCommand}" />
-                    <MenuItem Header="New Shader" Command="{Binding CreateNewShaderCommand}" />
-                    <MenuItem Header="New Post Effect" Command="{Binding CreateNewPostEffectCommand}" />
-                    <Separator />
+                    <MenuItem Header="Create">
+                      <MenuItem Header="Folder" Command="{Binding CreateAssetFolderCommand}" />
+                      <MenuItem Header="Luau Script" Command="{Binding CreateNewScriptCommand}" />
+                      <MenuItem Header="Material" Command="{Binding CreateNewMaterialCommand}" />
+                      <MenuItem Header="Shader" Command="{Binding CreateNewShaderCommand}" />
+                      <MenuItem Header="Post Effect" Command="{Binding CreateNewPostEffectCommand}" />
+                    </MenuItem>
+                    <MenuItem Header="Import Files..." Click="OnImportClicked" />
                     <MenuItem Header="Refresh" Command="{Binding RefreshAssetsCommand}" />
                   </ContextMenu>
                 </Grid.ContextMenu>

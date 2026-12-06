@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using LuauEngine.Editor.Core.Models;
 using LuauEngine.Editor.Core.ViewModels;
 using LuauEngine.Scene;
@@ -39,6 +40,17 @@ public partial class HierarchyPanel : UserControl
     {
         pressedNode = null;
         PointerPoint point = e.GetCurrentPoint(OutlinerTree);
+        if (point.Properties.IsRightButtonPressed)
+        {
+            SceneNode? rightClickedNode = FindNode(e.Source);
+            if (rightClickedNode is not null && DataContext is MainWindowViewModel rightClickViewModel)
+            {
+                rightClickViewModel.SelectedNode = rightClickedNode;
+            }
+
+            return;
+        }
+
         if (!point.Properties.IsLeftButtonPressed)
         {
             return;
@@ -86,6 +98,57 @@ public partial class HierarchyPanel : UserControl
     private void OnTreePointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         pressedNode = null;
+    }
+
+    private async void OnCopyNodeNameClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel || viewModel.SelectedNode is null)
+        {
+            return;
+        }
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel?.Clipboard is not null)
+        {
+            await topLevel.Clipboard.SetTextAsync(viewModel.SelectedNode.Name);
+        }
+    }
+
+    private async void OnCopyNodeIdClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel || viewModel.SelectedNode?.SceneObject is null)
+        {
+            return;
+        }
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel?.Clipboard is not null)
+        {
+            await topLevel.Clipboard.SetTextAsync(viewModel.SelectedNode.SceneObject.Id.Value.ToString("D"));
+        }
+    }
+
+    private void OnExpandAllClicked(object? sender, RoutedEventArgs e)
+    {
+        SetExpansionRecursive(OutlinerTree, expanded: true);
+    }
+
+    private void OnCollapseAllClicked(object? sender, RoutedEventArgs e)
+    {
+        SetExpansionRecursive(OutlinerTree, expanded: false);
+    }
+
+    private static void SetExpansionRecursive(Control control, bool expanded)
+    {
+        foreach (Control child in control.GetVisualChildren().OfType<Control>())
+        {
+            if (child is TreeViewItem item)
+            {
+                item.IsExpanded = expanded;
+            }
+
+            SetExpansionRecursive(child, expanded);
+        }
     }
 
     private void OnTreeDragOver(object? sender, DragEventArgs e)

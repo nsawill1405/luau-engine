@@ -202,6 +202,7 @@ public partial class MainWindow : Window
         }
 
         steamTimer.Stop();
+        DockWorkspace.CloseAllFloatingWindows();
         viewModel.ShutdownSteam();
     }
 

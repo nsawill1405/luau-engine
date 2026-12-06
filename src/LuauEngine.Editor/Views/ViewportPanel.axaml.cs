@@ -27,6 +27,7 @@ public partial class ViewportPanel : UserControl
     private int lastRenderCacheGeneration;
     private MainWindowViewModel? viewModel;
     private bool isAttached;
+    private bool sessionDisposePending;
     private bool renderQueued;
     private bool rendererFailed;
     private bool frameLoopRunning;
@@ -52,6 +53,9 @@ public partial class ViewportPanel : UserControl
     {
         base.OnAttachedToVisualTree(e);
         isAttached = true;
+
+        // a dock layout rebuild reattaches within the same ui turn, so the pending teardown never runs
+        sessionDisposePending = false;
         UpdateOrientationGizmo();
         StartFrameLoopIfDesktop();
         QueueRender();
@@ -63,11 +67,26 @@ public partial class ViewportPanel : UserControl
         frameLoopRunning = false;
         frameLoopStopwatch.Reset();
         ResetSmoothCameraState();
+
+        // defer the metal teardown to the end of the ui turn: layout rebuilds reattach the panel
+        // synchronously and cancel it, while a real removal (window close) lets it run
+        sessionDisposePending = true;
+        Dispatcher.UIThread.Post(TearDownSessionIfStillDetached, DispatcherPriority.Background);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void TearDownSessionIfStillDetached()
+    {
+        if (!sessionDisposePending)
+        {
+            return;
+        }
+
+        sessionDisposePending = false;
         session?.Dispose();
         session = null;
         RendererFrameImage.Source = null;
         bitmapWriter.Dispose();
-        base.OnDetachedFromVisualTree(e);
     }
 
     protected override void OnDataContextChanged(EventArgs e)

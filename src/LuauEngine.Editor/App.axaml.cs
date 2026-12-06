@@ -31,7 +31,8 @@ public partial class App : Application
                 MainWindowViewModel viewModel = new(
                     sceneFileDialog,
                     LuauEngine.Audio.AudioOutput.Default,
-                    EditorSteam.StartPlatform);
+                    EditorSteam.StartPlatform,
+                    loadSavedLayout: true);
                 mainWindow.DataContext = viewModel;
                 desktop.MainWindow = mainWindow;
                 viewModel.HandleLaunchArguments(arguments);

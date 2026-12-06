@@ -36,6 +36,13 @@
         </Border>
 
         <ScrollViewer x:Name="InspectorScrollViewer">
+          <ScrollViewer.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Add Component..." Command="{Binding ToggleAddComponentPickerCommand}" />
+              <MenuItem Header="Add Luau Script" Command="{Binding AddScriptComponentCommand}" />
+              <MenuItem Header="Reset Transform" Command="{Binding ResetSelectedTransformCommand}" />
+            </ContextMenu>
+          </ScrollViewer.ContextMenu>
           <StackPanel>
             <!-- Object Identity Row (Name box stays TextBox[0] for UI test contract) -->
             <Border Padding="10,9">
@@ -68,6 +75,16 @@
 
             <!-- Transform Section -->
             <Border Classes="studioSectionHeader">
+              <Border.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Reset Transform" Command="{Binding ResetSelectedTransformCommand}" />
+                  <MenuItem Header="Reset Position" Command="{Binding ResetSelectedPositionCommand}" />
+                  <MenuItem Header="Reset Rotation" Command="{Binding ResetSelectedRotationCommand}" />
+                  <MenuItem Header="Reset Scale" Command="{Binding ResetSelectedScaleCommand}" />
+                  <Separator />
+                  <MenuItem Header="Copy Position" Click="OnCopyPositionClicked" />
+                </ContextMenu>
+              </Border.ContextMenu>
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <Path Width="8" Height="8" Stroke="{StaticResource EditorTextMutedBrush}" StrokeThickness="1.5" Data="M1,2.5 L4,5.5 L7,2.5" VerticalAlignment="Center" Margin="0,0,6,0" />
                 <TextBlock Grid.Column="1" Text="Transform" FontWeight="SemiBold" FontSize="11.5" Foreground="{StaticResource EditorTextBrush}" VerticalAlignment="Center" />
@@ -162,6 +179,17 @@
                             <Border Background="{StaticResource EditorPanelAltBrush}"
                                     BorderBrush="{StaticResource EditorBorderSoftBrush}"
                                     BorderThickness="0,0,0,1">
+                              <Border.ContextMenu>
+                                <ContextMenu x:DataType="vm:ComponentEditorViewModel">
+                                  <MenuItem Header="Reset Component"
+                                            Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).ResetComponentCommand}"
+                                            CommandParameter="{Binding Component}" />
+                                  <MenuItem Header="Remove Component"
+                                            IsEnabled="{Binding CanRemove}"
+                                            Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).RemoveComponentCommand}"
+                                            CommandParameter="{Binding Component}" />
+                                </ContextMenu>
+                              </Border.ContextMenu>
                               <Grid ColumnDefinitions="*,Auto,Auto">
                                 <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,5" />
                                 <TextBlock Grid.Column="1"
