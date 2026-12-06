@@ -73,6 +73,16 @@ public readonly record struct InputBinding
         return input.WasPressedSinceLastFixedStep(Key);
     }
 
+    public bool WasReleasedSinceLastFixedStep(InputState input)
+    {
+        if (MouseButton is MouseButton button)
+        {
+            return input.WasReleasedSinceLastFixedStep(button);
+        }
+
+        return input.WasReleasedSinceLastFixedStep(Key);
+    }
+
     public override string ToString()
     {
         if (MouseButton is MouseButton button)

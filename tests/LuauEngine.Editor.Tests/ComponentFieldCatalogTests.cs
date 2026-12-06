@@ -139,9 +139,11 @@ public sealed class ComponentFieldCatalogTests
             .Where(property => type != typeof(TilemapComponent) || property.Name != nameof(TilemapComponent.Tiles))
             .Where(property => type != typeof(SpriteAnimatorComponent) ||
                 property.Name is not nameof(SpriteAnimatorComponent.ActiveClip)
+                    and not nameof(SpriteAnimatorComponent.ActiveState)
                     and not nameof(SpriteAnimatorComponent.ActiveClipTime)
                     and not nameof(SpriteAnimatorComponent.ActiveFrame)
-                    and not nameof(SpriteAnimatorComponent.RuntimePlaying))
+                    and not nameof(SpriteAnimatorComponent.RuntimePlaying)
+                    and not nameof(SpriteAnimatorComponent.FinishedClip))
             .Select(property => property.Name)
             .Order()
             .ToList();

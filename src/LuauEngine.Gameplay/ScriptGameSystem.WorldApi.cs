@@ -1,6 +1,5 @@
 using System.Globalization;
 using LuauEngine.Assets;
-using LuauEngine.Audio;
 using LuauEngine.Runtime;
 using LuauEngine.Scene;
 using LuauEngine.Scripting;
@@ -158,73 +157,6 @@ public sealed partial class ScriptGameSystem
             emitter.EmissionRate = rate;
             return 0;
         });
-    }
-
-    private void RegisterAudioApi()
-    {
-        runtime.Register("audio", "play", call =>
-        {
-            if (!TryRequireAudio(call, "audio.play", out int error))
-            {
-                return error;
-            }
-
-            string clipAssetId = call.GetString(1);
-            Vector3? position = null;
-            if (call.ArgCount >= 2 && call.GetType(2) != LuauType.Nil)
-            {
-                NumericsVector3 point = call.GetVector(2);
-                position = ScriptVector.ToScene(point);
-            }
-
-            AudioClipData clip = resolveClip(clipAssetId);
-            SoundHandle handle = audio!.PlayOneShot(clip, position);
-            return call.Return(handle.IsNone ? 0.0 : (double)handle.Id);
-        });
-
-        runtime.Register("audio", "play_source", call =>
-        {
-            if (!TryRequireAudio(call, "audio.play_source", out int error))
-            {
-                return error;
-            }
-
-            if (!TryGetEntityArgument(call, "audio.play_source", 1, out Entity entity, out error))
-            {
-                return error;
-            }
-
-            audio!.Play(entity);
-            return 0;
-        });
-
-        runtime.Register("audio", "stop_source", call =>
-        {
-            if (!TryRequireAudio(call, "audio.stop_source", out int error))
-            {
-                return error;
-            }
-
-            if (!TryGetEntityArgument(call, "audio.stop_source", 1, out Entity entity, out error))
-            {
-                return error;
-            }
-
-            audio!.Stop(entity);
-            return 0;
-        });
-    }
-
-    private bool TryRequireAudio(LuauCall call, string functionName, out int error)
-    {
-        if (audio is null)
-        {
-            error = call.Error(functionName + ": no audio system is running.");
-            return false;
-        }
-
-        error = 0;
-        return true;
     }
 
     private void RegisterSceneApi()

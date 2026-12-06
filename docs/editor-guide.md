@@ -118,7 +118,7 @@ Pick your preferred editor from the **IDE** dropdown in the Assets toolbar (`Aut
 - **Live hot-reload.** Saving any file under `assets/` in an external editor refreshes the project automatically. Textures, meshes, materials and shaders update in the viewport on the next frame, scripts reload live inside a running play session when the new code compiles (a syntax error keeps the old instance running and logs the problem), and Inspector fields rebuild when a script's `-- @field` declarations change.
 - **Material inspector.** Selecting a `.material` file shows a Material Asset card in the Inspector with base color, roughness, metallic, texture and shader fields. `Apply` validates and writes the file, and the viewport picks the change up immediately.
 - **Input map inspector.** Selecting a `.inputmap` shows editable action and axis rows. Saving validates strict JSON, and a running play session hot-reloads the bindings.
-- **Sprite animation inspector.** Selecting a `.spriteanim` shows atlas settings and editable clip rows. `Sprite Animator` components preview automatic playback directly in the Edit-mode viewport.
+- **Sprite animation inspector.** Selecting a `.spriteanim` shows atlas settings, editable clip rows, and line-based state machine rows. `Sprite Animator` components preview automatic playback directly in the Edit-mode viewport.
 - **Built-in primitive meshes.** The mesh picker in the Inspector offers `Built-in: Cube`, `Sphere`, `Cylinder`, `Capsule` and `Plane` (the `builtin:cube` family of ids). They need no asset files and render with zero warnings.
 
 Whenever a project opens or a script is launched, the editor generates workspace metadata automatically:

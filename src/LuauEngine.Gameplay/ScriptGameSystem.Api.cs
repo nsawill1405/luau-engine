@@ -223,19 +223,76 @@ public sealed partial class ScriptGameSystem
             }
         });
 
+        runtime.Register("input", "action_released", call =>
+        {
+            string actionName = call.GetString(1);
+            GameContext current = RequireContext();
+            try
+            {
+                bool released = phase == ScriptPhase.FixedUpdate
+                    ? current.InputMap.ActionReleasedSinceLastFixedStep(current.Input, actionName)
+                    : current.InputMap.ActionReleased(current.Input, actionName);
+                return call.Return(released);
+            }
+            catch (KeyNotFoundException)
+            {
+                return call.Error("input.action_released: unknown action '" + actionName + "'.");
+            }
+        });
+
         runtime.Register("input", "key_down", call =>
         {
-            string keyName = call.GetString(1);
-            if (!Enum.TryParse(keyName, ignoreCase: true, out Key key) || !Enum.IsDefined(key) || key == Key.Unknown)
+            if (!TryReadKey(call, "input.key_down", out Key key, out int error))
             {
-                return call.Error("input.key_down: argument 1 is not a known key ('" + keyName + "').");
+                return error;
             }
 
             GameContext current = RequireContext();
             return call.Return(current.Input.IsDown(key));
         });
 
+        runtime.Register("input", "key_pressed", call =>
+        {
+            if (!TryReadKey(call, "input.key_pressed", out Key key, out int error))
+            {
+                return error;
+            }
+
+            InputState input = RequireContext().Input;
+            bool pressed = phase == ScriptPhase.FixedUpdate
+                ? input.WasPressedSinceLastFixedStep(key)
+                : input.WasPressed(key);
+            return call.Return(pressed);
+        });
+
+        runtime.Register("input", "key_released", call =>
+        {
+            if (!TryReadKey(call, "input.key_released", out Key key, out int error))
+            {
+                return error;
+            }
+
+            InputState input = RequireContext().Input;
+            bool released = phase == ScriptPhase.FixedUpdate
+                ? input.WasReleasedSinceLastFixedStep(key)
+                : input.WasReleased(key);
+            return call.Return(released);
+        });
+
         RegisterMouseApi();
+    }
+
+    private static bool TryReadKey(LuauCall call, string functionName, out Key key, out int error)
+    {
+        string keyName = call.GetString(1);
+        if (!Enum.TryParse(keyName, ignoreCase: true, out key) || !Enum.IsDefined(key) || key == Key.Unknown)
+        {
+            error = call.Error(functionName + ": argument 1 is not a known key ('" + keyName + "').");
+            return false;
+        }
+
+        error = 0;
+        return true;
     }
 
     private void RegisterTimeApi()

@@ -26,10 +26,13 @@ public sealed partial class ScriptGameSystem
                 return call.Error("animation.play: " + clipError);
             }
 
-            animator!.ActiveClip = clip!.Name;
+            animator!.ActiveState = string.Empty;
+            animator.ActiveClip = clip!.Name;
             animator.ActiveClipTime = 0.0;
             animator.ActiveFrame = clip.Frames[0];
             animator.RuntimePlaying = true;
+            animator.FinishedClip = string.Empty;
+            animator.RuntimeParameters["finished"] = 0.0;
             return 0;
         });
 
@@ -74,7 +77,11 @@ public sealed partial class ScriptGameSystem
 
         runtime.Register("animation", "set_speed", call =>
         {
-            if (!TryGetSpriteAnimator(call, "animation.set_speed", out SpriteAnimatorComponent? animator, out int error))
+            if (!TryGetSpriteAnimator(
+                    call,
+                    "animation.set_speed",
+                    out SpriteAnimatorComponent? animator,
+                    out int error))
             {
                 return error;
             }
@@ -89,9 +96,105 @@ public sealed partial class ScriptGameSystem
             return 0;
         });
 
+        runtime.Register("animation", "set_state", call =>
+        {
+            if (!TryGetSpriteAnimator(
+                    call,
+                    "animation.set_state",
+                    out SpriteAnimatorComponent? animator,
+                    out int error))
+            {
+                return error;
+            }
+
+            string stateName = call.GetString(2);
+            if (!TryLoadAnimation(animator!, out SpriteAnimationData? animation, out string loadError))
+            {
+                return call.Error("animation.set_state: " + loadError);
+            }
+
+            SpriteAnimationStateData? state = animation!.States.FirstOrDefault(
+                candidate => string.Equals(candidate.Name, stateName, StringComparison.Ordinal));
+            if (state is null)
+            {
+                return call.Error("animation.set_state: state '" + stateName + "' does not exist.");
+            }
+
+            SpriteAnimationClipData? clip = animation.Clips.FirstOrDefault(
+                candidate => candidate.Name == state.Clip);
+            if (clip is null)
+            {
+                return call.Error("animation.set_state: state '" + stateName + "' uses a missing clip.");
+            }
+
+            SpriteAnimationSystem.ActivateState(animator!, state, clip);
+            return 0;
+        });
+
+        runtime.Register("animation", "current_state", call =>
+        {
+            if (!TryGetSpriteAnimator(
+                    call,
+                    "animation.current_state",
+                    out SpriteAnimatorComponent? animator,
+                    out int error))
+            {
+                return error;
+            }
+
+            return call.Return(animator!.ActiveState);
+        });
+
+        runtime.Register("animation", "set_parameter", call =>
+        {
+            if (!TryGetSpriteAnimator(
+                    call,
+                    "animation.set_parameter",
+                    out SpriteAnimatorComponent? animator,
+                    out int error))
+            {
+                return error;
+            }
+
+            string name = call.GetString(2);
+            double value = call.GetNumber(3);
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return call.Error("animation.set_parameter: parameter name cannot be empty.");
+            }
+
+            if (!double.IsFinite(value))
+            {
+                return call.Error("animation.set_parameter: value must be finite.");
+            }
+
+            animator!.RuntimeParameters[name] = value;
+            return 0;
+        });
+
+        runtime.Register("animation", "get_parameter", call =>
+        {
+            if (!TryGetSpriteAnimator(
+                    call,
+                    "animation.get_parameter",
+                    out SpriteAnimatorComponent? animator,
+                    out int error))
+            {
+                return error;
+            }
+
+            string name = call.GetString(2);
+            animator!.RuntimeParameters.TryGetValue(name, out double value);
+            return call.Return(value);
+        });
+
         runtime.Register("animation", "current_clip", call =>
         {
-            if (!TryGetSpriteAnimator(call, "animation.current_clip", out SpriteAnimatorComponent? animator, out int error))
+            if (!TryGetSpriteAnimator(
+                    call,
+                    "animation.current_clip",
+                    out SpriteAnimatorComponent? animator,
+                    out int error))
             {
                 return error;
             }
@@ -104,7 +207,11 @@ public sealed partial class ScriptGameSystem
 
         runtime.Register("animation", "current_frame", call =>
         {
-            if (!TryGetSpriteAnimator(call, "animation.current_frame", out SpriteAnimatorComponent? animator, out int error))
+            if (!TryGetSpriteAnimator(
+                    call,
+                    "animation.current_frame",
+                    out SpriteAnimatorComponent? animator,
+                    out int error))
             {
                 return error;
             }
@@ -114,7 +221,11 @@ public sealed partial class ScriptGameSystem
 
         runtime.Register("animation", "is_playing", call =>
         {
-            if (!TryGetSpriteAnimator(call, "animation.is_playing", out SpriteAnimatorComponent? animator, out int error))
+            if (!TryGetSpriteAnimator(
+                    call,
+                    "animation.is_playing",
+                    out SpriteAnimatorComponent? animator,
+                    out int error))
             {
                 return error;
             }
@@ -145,13 +256,12 @@ public sealed partial class ScriptGameSystem
         return true;
     }
 
-    private bool TryFindAnimationClip(
+    private bool TryLoadAnimation(
         SpriteAnimatorComponent animator,
-        string clipName,
-        out SpriteAnimationClipData? clip,
+        out SpriteAnimationData? data,
         out string error)
     {
-        clip = null;
+        data = null;
         if (assets is null)
         {
             error = "no asset project is loaded.";
@@ -164,10 +274,11 @@ public sealed partial class ScriptGameSystem
             return false;
         }
 
-        SpriteAnimationData data;
         try
         {
             data = assets.Load<SpriteAnimationData>(new AssetId(guid));
+            error = string.Empty;
+            return true;
         }
         catch (Exception exception) when (exception is KeyNotFoundException
             or InvalidOperationException
@@ -178,7 +289,21 @@ public sealed partial class ScriptGameSystem
             error = "could not load the sprite animation asset: " + exception.Message;
             return false;
         }
+    }
 
+    private bool TryFindAnimationClip(
+        SpriteAnimatorComponent animator,
+        string clipName,
+        out SpriteAnimationClipData? clip,
+        out string error)
+    {
+        clip = null;
+        if (!TryLoadAnimation(animator, out SpriteAnimationData? loadedData, out error))
+        {
+            return false;
+        }
+
+        SpriteAnimationData data = loadedData!;
         clip = data.Clips.FirstOrDefault(
             candidate => string.Equals(candidate.Name, clipName, StringComparison.Ordinal));
         if (clip is null)

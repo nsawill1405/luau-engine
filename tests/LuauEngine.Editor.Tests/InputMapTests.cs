@@ -34,6 +34,19 @@ public sealed class InputMapTests
     }
 
     [Fact]
+    public void ActionReleaseEdgesSurviveUntilTheNextFixedStep()
+    {
+        InputState input = new();
+        input.KeyDown(Key.Space);
+        input.KeyUp(Key.Space);
+
+        Assert.True(InputMap.Default.ActionReleased(input, "jump"));
+        Assert.True(InputMap.Default.ActionReleasedSinceLastFixedStep(input, "jump"));
+        input.EndFixedStep();
+        Assert.False(InputMap.Default.ActionReleasedSinceLastFixedStep(input, "jump"));
+    }
+
+    [Fact]
     public void AxisReadsBothWasdAndArrows()
     {
         InputState input = new();

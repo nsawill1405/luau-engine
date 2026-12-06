@@ -107,6 +107,21 @@ public sealed class InputMap
         return false;
     }
 
+    public bool ActionReleasedSinceLastFixedStep(InputState input, string actionName)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        InputAction action = RequireAction(actionName);
+        foreach (InputBinding binding in action.Bindings)
+        {
+            if (binding.WasReleasedSinceLastFixedStep(input))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // opposite directions cancel out, and diagonals are scaled back so the result never exceeds length 1
     public Vector2 Axis(InputState input, string axisName)
     {

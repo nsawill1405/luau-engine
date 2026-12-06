@@ -45,6 +45,20 @@ public sealed partial class ScriptGameSystem
             return call.Return(pressed);
         });
 
+        runtime.Register("input", "mouse_released", call =>
+        {
+            if (!TryGetMouseButton(call, "input.mouse_released", out MouseButton button, out int error))
+            {
+                return error;
+            }
+
+            InputState input = RequireContext().Input;
+            bool released = phase == ScriptPhase.FixedUpdate
+                ? input.WasReleasedSinceLastFixedStep(button)
+                : input.WasReleased(button);
+            return call.Return(released);
+        });
+
         runtime.Register("input", "wheel", call => call.Return(RequireContext().Input.WheelDelta));
 
         runtime.Register("input", "screen_size", call =>

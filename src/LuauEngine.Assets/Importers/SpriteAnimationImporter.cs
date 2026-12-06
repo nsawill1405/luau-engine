@@ -15,6 +15,12 @@ internal static class SpriteAnimationImporter
         "clips"
     };
 
+    private static readonly string[] OptionalFields =
+    {
+        "states",
+        "transitions"
+    };
+
     private static readonly string[] RequiredClipFields =
     {
         "name",
@@ -50,7 +56,7 @@ internal static class SpriteAnimationImporter
                 throw Error(path, "must contain a JSON object.");
             }
 
-            RequireObjectFields(root, RequiredFields, path, "sprite animation");
+            RequireObjectFields(root, RequiredFields, OptionalFields, path, "sprite animation");
             int version = ReadInt(root, "formatVersion", path);
             if (version != 1)
             {
@@ -73,8 +79,136 @@ internal static class SpriteAnimationImporter
             }
 
             IReadOnlyList<SpriteAnimationClipData> clips = ReadClips(root.GetProperty("clips"), path);
-            return new SpriteAnimationData(texture, frameWidth, frameHeight, spacing, margin, clips);
+            IReadOnlyList<SpriteAnimationStateData> states = ReadStates(root, clips, path);
+            IReadOnlyList<SpriteAnimationTransitionData> transitions = ReadTransitions(root, states, path);
+            return new SpriteAnimationData(
+                texture,
+                frameWidth,
+                frameHeight,
+                spacing,
+                margin,
+                clips,
+                states,
+                transitions);
         }
+    }
+
+    private static IReadOnlyList<SpriteAnimationStateData> ReadStates(
+        JsonElement root,
+        IReadOnlyList<SpriteAnimationClipData> clips,
+        string path)
+    {
+        if (!root.TryGetProperty("states", out JsonElement element))
+        {
+            return Array.Empty<SpriteAnimationStateData>();
+        }
+
+        if (element.ValueKind != JsonValueKind.Array)
+        {
+            throw Error(path, "states must be an array.");
+        }
+
+        List<SpriteAnimationStateData> states = new();
+        HashSet<string> names = new(StringComparer.Ordinal);
+        foreach (JsonElement stateElement in element.EnumerateArray())
+        {
+            if (stateElement.ValueKind != JsonValueKind.Object)
+            {
+                throw Error(path, "each state must be an object.");
+            }
+
+            RequireObjectFields(stateElement, new[] { "name", "clip", "speed" }, [], path, "state");
+            string name = stateElement.GetProperty("name").GetString() ?? string.Empty;
+            string clip = stateElement.GetProperty("clip").GetString() ?? string.Empty;
+            double speed = ReadDouble(stateElement, "speed", path);
+            if (string.IsNullOrWhiteSpace(name) || !names.Add(name))
+            {
+                throw Error(path, "state names must be non-empty and unique.");
+            }
+
+            if (!clips.Any(candidate => candidate.Name == clip))
+            {
+                throw Error(path, "state '" + name + "' uses missing clip '" + clip + "'.");
+            }
+
+            if (!double.IsFinite(speed) || speed <= 0.0)
+            {
+                throw Error(path, "state '" + name + "' speed must be finite and positive.");
+            }
+
+            states.Add(new SpriteAnimationStateData(name, clip, speed));
+        }
+
+        return states;
+    }
+
+    private static IReadOnlyList<SpriteAnimationTransitionData> ReadTransitions(
+        JsonElement root,
+        IReadOnlyList<SpriteAnimationStateData> states,
+        string path)
+    {
+        if (!root.TryGetProperty("transitions", out JsonElement element))
+        {
+            return Array.Empty<SpriteAnimationTransitionData>();
+        }
+
+        if (element.ValueKind != JsonValueKind.Array)
+        {
+            throw Error(path, "transitions must be an array.");
+        }
+
+        List<SpriteAnimationTransitionData> transitions = new();
+        foreach (JsonElement transitionElement in element.EnumerateArray())
+        {
+            if (transitionElement.ValueKind != JsonValueKind.Object)
+            {
+                throw Error(path, "each transition must be an object.");
+            }
+
+            string[] fields = { "from", "to", "parameter", "condition", "value" };
+            RequireObjectFields(transitionElement, fields, [], path, "transition");
+            string from = transitionElement.GetProperty("from").GetString() ?? string.Empty;
+            string to = transitionElement.GetProperty("to").GetString() ?? string.Empty;
+            string parameter = transitionElement.GetProperty("parameter").GetString() ?? string.Empty;
+            string conditionText = transitionElement.GetProperty("condition").GetString() ?? string.Empty;
+            double value = ReadDouble(transitionElement, "value", path);
+            if (string.IsNullOrWhiteSpace(parameter))
+            {
+                throw Error(path, "transition parameters cannot be empty.");
+            }
+
+            if (from != "*" && !states.Any(state => state.Name == from))
+            {
+                throw Error(path, "transition uses missing state '" + from + "'.");
+            }
+
+            if (!states.Any(state => state.Name == to))
+            {
+                throw Error(path, "transition uses missing state '" + to + "'.");
+            }
+
+            SpriteAnimationTransitionCondition condition = conditionText switch
+            {
+                "greater" => SpriteAnimationTransitionCondition.Greater,
+                "less" => SpriteAnimationTransitionCondition.Less,
+                "equal" => SpriteAnimationTransitionCondition.Equal,
+                "notEqual" => SpriteAnimationTransitionCondition.NotEqual,
+                _ => throw Error(path, "transition condition must be greater, less, equal, or notEqual.")
+            };
+            if (!double.IsFinite(value))
+            {
+                throw Error(path, "transition values must be finite.");
+            }
+
+            transitions.Add(new SpriteAnimationTransitionData(from, to, parameter, condition, value));
+        }
+
+        if (transitions.Count > 0 && states.Count == 0)
+        {
+            throw Error(path, "transitions need at least one state.");
+        }
+
+        return transitions;
     }
 
     private static IReadOnlyList<SpriteAnimationClipData> ReadClips(JsonElement element, string path)
@@ -93,7 +227,7 @@ internal static class SpriteAnimationImporter
                 throw Error(path, "each clip must be an object.");
             }
 
-            RequireObjectFields(clipElement, RequiredClipFields, path, "clip");
+            RequireObjectFields(clipElement, RequiredClipFields, [], path, "clip");
             string name = clipElement.GetProperty("name").GetString() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -163,12 +297,13 @@ internal static class SpriteAnimationImporter
     private static void RequireObjectFields(
         JsonElement objectElement,
         string[] requiredFields,
+        string[] optionalFields,
         string path,
         string owner)
     {
         foreach (JsonProperty property in objectElement.EnumerateObject())
         {
-            if (!requiredFields.Contains(property.Name))
+            if (!requiredFields.Contains(property.Name) && !optionalFields.Contains(property.Name))
             {
                 throw Error(path, "has unknown field '" + property.Name + "'.");
             }

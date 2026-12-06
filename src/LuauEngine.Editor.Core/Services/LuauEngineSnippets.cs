@@ -93,6 +93,16 @@ public static class LuauEngineSnippets
               "animation.play(self.entity, \"${1:run}\")"
             ]
           },
+          "Luau Engine Animation State": {
+            "scope": "luau,lua",
+            "prefix": "le-animstate",
+            "description": "Drive a sprite animation state machine from movement speed",
+            "body": [
+              "local move = input.axis(\"${1:move}\")",
+              "animation.set_parameter(self.entity, \"speed\", vector.magnitude(move))",
+              "$0"
+            ]
+          },
           "Luau Engine Net Sync": {
             "scope": "luau,lua",
             "prefix": "le-sync",

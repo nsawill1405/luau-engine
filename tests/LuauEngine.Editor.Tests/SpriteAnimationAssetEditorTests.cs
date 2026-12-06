@@ -40,6 +40,8 @@ public sealed class SpriteAnimationAssetEditorTests
         editor.FrameWidthText = "32";
         editor.Clips[0].FramesText = "1, 0";
         editor.Clips[0].FramesPerSecondText = "8";
+        editor.StatesText = "idle | idle | 1\nrun | run | 1.5";
+        editor.TransitionsText = "idle | run | speed | greater | 0.5";
 
         editor.SaveCommand.Execute(null);
         SpriteAnimationData saved = SpriteAnimationSerializer.Deserialize(File.ReadAllText(path));
@@ -48,6 +50,12 @@ public sealed class SpriteAnimationAssetEditorTests
         Assert.Equal(32, saved.FrameWidth);
         Assert.Equal(new[] { 1, 0 }, saved.Clips[0].Frames);
         Assert.Equal(8.0, saved.Clips[0].FramesPerSecond);
+        Assert.Equal(2, saved.States.Count);
+        Assert.Equal("run", saved.States[1].Name);
+        Assert.Equal(1.5, saved.States[1].Speed);
+        SpriteAnimationTransitionData transition = Assert.Single(saved.Transitions);
+        Assert.Equal("idle", transition.From);
+        Assert.Equal(SpriteAnimationTransitionCondition.Greater, transition.Condition);
 
         editor.Clips[0].FramesText = "not-a-frame";
         editor.SaveCommand.Execute(null);
