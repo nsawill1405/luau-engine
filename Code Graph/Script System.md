@@ -66,6 +66,8 @@ Animation callbacks are fixed-step events. `SpriteAnimationSystem` marks `Finish
 
 One-shot sound handles exposed to Luau are opaque script ids, not raw `SoundHandle` ids. `ScriptGameSystem` maps each script handle to the generationed runtime handle so scripts can stop or retune exactly the sound they started without touching a recycled voice.
 
+Mouse scripting includes viewport-normalized position, bounds checks, horizontal wheel deltas, back/forward buttons, and `input.mouse_ray`, which builds a world ray through the active scene camera using the same extraction logic as rendering.
+
 ## Links
 
 - Builds on the sandboxed runtime in [[Luau Scripting]].

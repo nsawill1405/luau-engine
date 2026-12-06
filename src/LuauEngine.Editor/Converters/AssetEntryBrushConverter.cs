@@ -32,6 +32,9 @@ public sealed class AssetEntryBrushConverter : IValueConverter
             AssetEntryKind.Shader => ShaderBrush,
             AssetEntryKind.PostEffect => KindPalette.PostBrush,
             AssetEntryKind.Prefab => PrefabBrush,
+            AssetEntryKind.InputMap => KindPalette.ScriptBrush,
+            AssetEntryKind.Tileset => KindPalette.TilemapBrush,
+            AssetEntryKind.SpriteAnimation => KindPalette.AnimationBrush,
             _ => FileBrush
         };
     }

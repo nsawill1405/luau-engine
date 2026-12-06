@@ -118,15 +118,18 @@ public sealed class InputStateTests
         input.MouseMove(new Vector2(15f, 9f));
         input.MouseWheel(1.0);
         input.MouseWheel(0.5);
+        input.MouseWheel2D(0.25, 0.0);
 
         input.BeginFrame();
         Assert.Equal(new Vector2(15f, 9f), input.MousePosition);
         Assert.Equal(new Vector2(5f, -1f), input.MouseDelta);
         Assert.Equal(1.5, input.WheelDelta);
+        Assert.Equal(0.25, input.WheelDeltaX);
         input.EndFrame();
 
         Assert.Equal(Vector2.Zero, input.MouseDelta);
         Assert.Equal(0.0, input.WheelDelta);
+        Assert.Equal(0.0, input.WheelDeltaX);
         Assert.Equal(new Vector2(15f, 9f), input.MousePosition);
     }
 

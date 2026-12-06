@@ -158,7 +158,7 @@ public partial class MainWindowViewModel
             {
                 double scaled = snapshot.StartLocalScale.X * clampedFactor;
                 transform.ScaleX = IsSnapEnabled
-                    ? Math.Max(Snap(scaled, SnapScaleStep), SnapScaleStep)
+                    ? Math.Max(Snap(scaled, ScaleSnapStep), ScaleSnapStep)
                     : Math.Max(scaled, 0.05);
             }
 
@@ -166,7 +166,7 @@ public partial class MainWindowViewModel
             {
                 double scaled = snapshot.StartLocalScale.Y * clampedFactor;
                 transform.ScaleY = IsSnapEnabled
-                    ? Math.Max(Snap(scaled, SnapScaleStep), SnapScaleStep)
+                    ? Math.Max(Snap(scaled, ScaleSnapStep), ScaleSnapStep)
                     : Math.Max(scaled, 0.05);
             }
 
@@ -174,7 +174,7 @@ public partial class MainWindowViewModel
             {
                 double scaled = snapshot.StartLocalScale.Z * clampedFactor;
                 transform.ScaleZ = IsSnapEnabled
-                    ? Math.Max(Snap(scaled, SnapScaleStep), SnapScaleStep)
+                    ? Math.Max(Snap(scaled, ScaleSnapStep), ScaleSnapStep)
                     : Math.Max(scaled, 0.05);
             }
         }

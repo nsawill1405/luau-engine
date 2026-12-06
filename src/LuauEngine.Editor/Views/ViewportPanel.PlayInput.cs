@@ -56,7 +56,9 @@ public partial class ViewportPanel
         PointerPointProperties properties = point.Properties;
         bool anyButtonDown = properties.IsLeftButtonPressed
             || properties.IsRightButtonPressed
-            || properties.IsMiddleButtonPressed;
+            || properties.IsMiddleButtonPressed
+            || properties.IsXButton1Pressed
+            || properties.IsXButton2Pressed;
         if (!anyButtonDown)
         {
             e.Pointer.Capture(null);
@@ -73,7 +75,7 @@ public partial class ViewportPanel
             return false;
         }
 
-        viewModel!.PlayMouseWheel(e.Delta.Y);
+        viewModel!.PlayMouseWheel(e.Delta.Y, e.Delta.X);
         e.Handled = true;
         return true;
     }

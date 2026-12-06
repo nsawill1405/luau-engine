@@ -1,3 +1,4 @@
+using LuauEngine.Rendering;
 using LuauEngine.Runtime;
 using LuauEngine.Scripting;
 using NumericsVector2 = System.Numerics.Vector2;
@@ -59,7 +60,58 @@ public sealed partial class ScriptGameSystem
             return call.Return(released);
         });
 
+        runtime.Register("input", "mouse_normalized_position", call =>
+        {
+            InputState input = RequireContext().Input;
+            if (input.ScreenSize.X <= 0f || input.ScreenSize.Y <= 0f)
+            {
+                return ReturnPair(call, NumericsVector2.Zero);
+            }
+
+            return ReturnPair(
+                call,
+                new NumericsVector2(
+                    input.MousePosition.X / input.ScreenSize.X,
+                    input.MousePosition.Y / input.ScreenSize.Y));
+        });
+
+        runtime.Register("input", "mouse_in_viewport", call =>
+        {
+            InputState input = RequireContext().Input;
+            bool inside = input.ScreenSize.X > 0f &&
+                input.ScreenSize.Y > 0f &&
+                input.MousePosition.X >= 0f &&
+                input.MousePosition.Y >= 0f &&
+                input.MousePosition.X <= input.ScreenSize.X &&
+                input.MousePosition.Y <= input.ScreenSize.Y;
+            return call.Return(inside);
+        });
+
+        runtime.Register("input", "mouse_ray", call =>
+        {
+            InputState input = RequireContext().Input;
+            if (input.ScreenSize.X <= 0f || input.ScreenSize.Y <= 0f)
+            {
+                return call.Error("input.mouse_ray: the viewport size is not known yet.");
+            }
+
+            float aspectRatio = input.ScreenSize.X / input.ScreenSize.Y;
+            RenderCamera camera = SceneRenderExtractor.ExtractWorldCamera(RequireContext().World, aspectRatio);
+            (System.Numerics.Vector3 origin, System.Numerics.Vector3 direction) = camera.ScreenPointToRay(
+                input.MousePosition.X,
+                input.MousePosition.Y,
+                input.ScreenSize.X,
+                input.ScreenSize.Y);
+            call.PushVector(origin);
+            call.PushVector(direction);
+            return 2;
+        });
+
         runtime.Register("input", "wheel", call => call.Return(RequireContext().Input.WheelDelta));
+
+        runtime.Register("input", "wheel_y", call => call.Return(RequireContext().Input.WheelDelta));
+
+        runtime.Register("input", "wheel_x", call => call.Return(RequireContext().Input.WheelDeltaX));
 
         runtime.Register("input", "screen_size", call =>
         {
@@ -90,11 +142,17 @@ public sealed partial class ScriptGameSystem
             case "middle":
                 button = MouseButton.Middle;
                 break;
+            case "back":
+                button = MouseButton.Back;
+                break;
+            case "forward":
+                button = MouseButton.Forward;
+                break;
             default:
                 button = default;
                 error = call.Error(
                     functionName + ": argument 1 is not a known mouse button ('" + buttonName +
-                    "'); use left, right or middle.");
+                    "'); use left, right, middle, back or forward.");
                 return false;
         }
 

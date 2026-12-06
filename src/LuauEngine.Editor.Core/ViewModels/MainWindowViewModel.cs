@@ -84,7 +84,9 @@ public partial class MainWindowViewModel : ObservableObject
         Func<SteamPlatform>? steamPlatformFactory = null,
         IExternalEditorLauncher? externalEditorLauncher = null,
         bool loadSavedLayout = false,
-        string? dockLayoutPath = null)
+        string? dockLayoutPath = null,
+        bool loadEditorPreferences = false,
+        string? editorPreferencesPath = null)
     {
         ArgumentNullException.ThrowIfNull(sceneFileDialog);
 
@@ -92,6 +94,7 @@ public partial class MainWindowViewModel : ObservableObject
         this.playAudioOutput = playAudioOutput;
         this.steamPlatformFactory = steamPlatformFactory;
         this.externalEditorLauncher = externalEditorLauncher ?? new MacOsExternalEditorLauncher();
+        InitialiseEditorPreferences(loadEditorPreferences, editorPreferencesPath);
         InitializeDockLayout(loadSavedLayout, dockLayoutPath);
         console = new EditorConsole();
         RootNodes = new ObservableCollection<SceneNode>();

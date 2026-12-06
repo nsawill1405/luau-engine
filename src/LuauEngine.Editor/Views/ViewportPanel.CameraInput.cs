@@ -203,8 +203,10 @@ public partial class ViewportPanel
         EditorCamera camera = viewModel.EditorCamera;
         if (dragMode == ViewportDragMode.Orbit)
         {
-            double deltaYaw = delta.X * OrbitDegreesPerPixel;
-            double deltaPitch = delta.Y * OrbitDegreesPerPixel;
+            double sensitivity = Math.Clamp(viewModel.CameraOrbitSensitivity, 0.1, 5.0);
+            double deltaYaw = delta.X * OrbitDegreesPerPixel * sensitivity;
+            double pitchSign = viewModel.InvertCameraY ? -1.0 : 1.0;
+            double deltaPitch = delta.Y * OrbitDegreesPerPixel * sensitivity * pitchSign;
             QueueCameraLook(camera, deltaYaw, deltaPitch);
         }
         else
@@ -299,7 +301,8 @@ public partial class ViewportPanel
         }
 
         Point wheelPoint = e.GetPosition(this);
-        QueueCameraZoom(viewModel.EditorCamera, e.Delta.Y, wheelPoint);
+        double zoomSensitivity = Math.Clamp(viewModel.CameraZoomSensitivity, 0.1, 5.0);
+        QueueCameraZoom(viewModel.EditorCamera, e.Delta.Y * zoomSensitivity, wheelPoint);
         e.Handled = true;
     }
 

@@ -119,6 +119,18 @@ public sealed class InputMapTests
     }
 
     [Fact]
+    public void MouseBackAndForwardBindingsRoundTrip()
+    {
+        InputBinding back = InputMapSerializer.ParseBinding("MouseBack");
+        InputBinding forward = InputMapSerializer.ParseBinding("MouseForward");
+
+        Assert.Equal(MouseButton.Back, back.MouseButton);
+        Assert.Equal(MouseButton.Forward, forward.MouseButton);
+        Assert.Equal("MouseBack", back.ToString());
+        Assert.Equal("MouseForward", forward.ToString());
+    }
+
+    [Fact]
     public void InputMapJsonRejectsUnknownFieldsAndBindings()
     {
         string unknownField = InputMapSerializer.DefaultJson().Replace(

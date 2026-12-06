@@ -32,7 +32,8 @@ public partial class App : Application
                     sceneFileDialog,
                     LuauEngine.Audio.AudioOutput.Default,
                     EditorSteam.StartPlatform,
-                    loadSavedLayout: true);
+                    loadSavedLayout: true,
+                    loadEditorPreferences: true);
                 mainWindow.DataContext = viewModel;
                 desktop.MainWindow = mainWindow;
                 viewModel.HandleLaunchArguments(arguments);

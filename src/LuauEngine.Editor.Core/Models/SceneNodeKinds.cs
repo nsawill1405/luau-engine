@@ -13,19 +13,14 @@ public static class SceneNodeKinds
             return SceneNodeKind.Camera;
         }
 
-        if (sceneObject.GetComponent<LightComponent>() is not null)
+        if (sceneObject.GetComponent<LightComponent>() is LightComponent light)
         {
-            return SceneNodeKind.DirectionalLight;
-        }
-
-        if (sceneObject.GetComponent<MeshRendererComponent>() is not null)
-        {
-            return SceneNodeKind.Mesh;
-        }
-
-        if (sceneObject.GetComponent<SpriteRendererComponent>() is not null)
-        {
-            return SceneNodeKind.Sprite;
+            return light.Kind switch
+            {
+                LightKind.Point => SceneNodeKind.PointLight,
+                LightKind.Spot => SceneNodeKind.SpotLight,
+                _ => SceneNodeKind.DirectionalLight
+            };
         }
 
         if (sceneObject.GetComponent<ScreenGuiComponent>() is not null)
@@ -36,6 +31,58 @@ public static class SceneNodeKinds
         if (sceneObject.GetComponent<GuiElementComponent>() is not null)
         {
             return SceneNodeKind.GuiElement;
+        }
+
+        if (sceneObject.GetComponent<TilemapComponent>() is not null)
+        {
+            return SceneNodeKind.Tilemap;
+        }
+
+        if (sceneObject.GetComponent<SpriteAnimatorComponent>() is not null)
+        {
+            return SceneNodeKind.SpriteAnimator;
+        }
+
+        if (sceneObject.GetComponent<SpriteRendererComponent>() is not null)
+        {
+            return SceneNodeKind.Sprite;
+        }
+
+        if (sceneObject.GetComponent<MeshRendererComponent>() is not null)
+        {
+            return SceneNodeKind.Mesh;
+        }
+
+        if (sceneObject.GetComponent<ParticleEmitterComponent>() is not null)
+        {
+            return SceneNodeKind.ParticleEmitter;
+        }
+
+        if (sceneObject.GetComponent<AudioSourceComponent>() is not null)
+        {
+            return SceneNodeKind.AudioSource;
+        }
+
+        if (sceneObject.GetComponent<NetworkPlayerComponent>() is not null)
+        {
+            return SceneNodeKind.NetworkPlayer;
+        }
+
+        if (sceneObject.GetComponent<ScriptComponent>() is not null)
+        {
+            return SceneNodeKind.Script;
+        }
+
+        if (sceneObject.GetComponent<RigidbodyComponent>() is not null ||
+            sceneObject.GetComponent<Rigidbody2DComponent>() is not null)
+        {
+            return SceneNodeKind.Rigidbody;
+        }
+
+        if (sceneObject.GetComponent<ColliderComponent>() is not null ||
+            sceneObject.GetComponent<Collider2DComponent>() is not null)
+        {
+            return SceneNodeKind.Collider;
         }
 
         return SceneNodeKind.Empty;
@@ -65,6 +112,16 @@ public static class SceneNodeKinds
             SceneNodeKind.Mesh => "Mesh",
             SceneNodeKind.ScreenGui => "ScreenGui",
             SceneNodeKind.GuiElement => "Frame",
+            SceneNodeKind.Tilemap => "Tilemap",
+            SceneNodeKind.SpriteAnimator => "Sprite Animator",
+            SceneNodeKind.ParticleEmitter => "Particles",
+            SceneNodeKind.AudioSource => "Audio Source",
+            SceneNodeKind.NetworkPlayer => "Network Player",
+            SceneNodeKind.Script => "Script",
+            SceneNodeKind.Rigidbody => "Rigidbody",
+            SceneNodeKind.Collider => "Collider",
+            SceneNodeKind.PointLight => "Point Light",
+            SceneNodeKind.SpotLight => "Spot Light",
             _ => "Empty Entity"
         };
     }
@@ -81,6 +138,16 @@ public static class SceneNodeKinds
             SceneNodeKind.Mesh => "Mesh",
             SceneNodeKind.ScreenGui => "ScreenGui",
             SceneNodeKind.GuiElement => "UI Element",
+            SceneNodeKind.Tilemap => "Tilemap",
+            SceneNodeKind.SpriteAnimator => "Sprite Animator",
+            SceneNodeKind.ParticleEmitter => "Particles",
+            SceneNodeKind.AudioSource => "Audio Source",
+            SceneNodeKind.NetworkPlayer => "Network Player",
+            SceneNodeKind.Script => "Script",
+            SceneNodeKind.Rigidbody => "Rigidbody",
+            SceneNodeKind.Collider => "Collider",
+            SceneNodeKind.PointLight => "Point Light",
+            SceneNodeKind.SpotLight => "Spot Light",
             _ => "Unknown"
         };
     }

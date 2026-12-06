@@ -74,6 +74,29 @@ public sealed class ScreenGuiTests
     }
 
     [Fact]
+    public void ComputeReferencePositionInvertsComputeRectForEveryAnchor()
+    {
+        ScreenGuiRect container = new(37f, 51f, 640f, 360f);
+        ScreenGuiRect rect = new(122f, 94f, 180f, 72f);
+        const float scale = 1.75f;
+
+        foreach (GuiAnchor anchor in Enum.GetValues<GuiAnchor>())
+        {
+            Vector2 position = ScreenGuiLayout.ComputeReferencePosition(anchor, rect, container, scale);
+            Vector2 size = new(rect.Width / scale, rect.Height / scale);
+            ScreenGuiRoundTrip(rect, ScreenGuiLayout.ComputeRect(anchor, position, size, container, scale));
+        }
+    }
+
+    private static void ScreenGuiRoundTrip(ScreenGuiRect expected, ScreenGuiRect actual)
+    {
+        Assert.Equal(expected.X, actual.X, 3);
+        Assert.Equal(expected.Y, actual.Y, 3);
+        Assert.Equal(expected.Width, actual.Width, 3);
+        Assert.Equal(expected.Height, actual.Height, 3);
+    }
+
+    [Fact]
     public void ScreenGuiOverlayRendersFrameProgressBarAndTextOnGpu()
     {
         SceneDocument document = new();

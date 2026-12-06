@@ -81,6 +81,29 @@ public sealed class EditorWindowUiTests
 
 
     [AvaloniaFact]
+    public void SettingsOverlayOpensAndShowsPersistedSections()
+    {
+        MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();
+        MainWindow window = HeadlessEditorWindow.Show(viewModel, WindowWidth, WindowHeight);
+
+        viewModel.OpenSettingsCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        List<string> texts = window.GetVisualDescendants()
+            .OfType<TextBlock>()
+            .Select(textBlock => textBlock.Text)
+            .Where(text => text is not null)
+            .Cast<string>()
+            .ToList();
+        Assert.True(viewModel.IsSettingsOpen);
+        Assert.Contains("Editor Settings", texts);
+        Assert.Contains("Viewport Camera", texts);
+        Assert.Contains("Snapping", texts);
+        Assert.Contains("Assets and Viewport", texts);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void AssetsTabShowsEmptyStateOutsideProject()
     {
         MainWindowViewModel viewModel = HeadlessEditorWindow.CreateViewModel();

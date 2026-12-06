@@ -18,6 +18,20 @@ public static partial class SceneRenderExtractor
 
     public static readonly Vector4 DefaultClearColor = new(21f / 255f, 23f / 255f, 27f / 255f, 1f);
 
+    public static RenderCamera ExtractWorldCamera(EcsWorld world, float aspectRatio)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        if (!float.IsFinite(aspectRatio) || aspectRatio <= 0f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(aspectRatio), "Aspect ratio must be finite and positive.");
+        }
+
+        List<Entity> entities = new(world.Entities);
+        entities.Sort((first, second) => first.Id.CompareTo(second.Id));
+        Dictionary<Entity, WorldPose> poses = EntityWorldPoses.Compute(world, entities);
+        return ExtractCamera(world, entities, poses, aspectRatio);
+    }
+
     // documents go through the same world path as a running game, so both render identically
     public static RenderFrameRequest Extract(
         SceneDocument document,
@@ -137,14 +151,23 @@ public static partial class SceneRenderExtractor
 
     private static RenderCamera ExtractCamera(ExtractionContext context, float aspectRatio)
     {
-        foreach (Entity entity in context.Entities)
+        return ExtractCamera(context.World, context.Entities, context.Poses, aspectRatio);
+    }
+
+    private static RenderCamera ExtractCamera(
+        EcsWorld world,
+        IReadOnlyList<Entity> entities,
+        IReadOnlyDictionary<Entity, WorldPose> poses,
+        float aspectRatio)
+    {
+        foreach (Entity entity in entities)
         {
-            if (!context.World.TryGetComponent(entity, out CameraComponent? camera))
+            if (!world.TryGetComponent(entity, out CameraComponent? camera))
             {
                 continue;
             }
 
-            WorldPose pose = context.Poses[entity];
+            WorldPose pose = poses[entity];
             Quaternion rotation = Quaternion.Normalize(pose.Rotation);
             if (camera.Projection == CameraProjection.Orthographic)
             {

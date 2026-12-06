@@ -73,6 +73,46 @@ public sealed record RenderCamera(Matrix4x4 View, Matrix4x4 Projection, Vector3 
         return Perspective(position, rotation, fieldOfViewDegrees, aspectRatio, nearClip, farClip);
     }
 
+    public (Vector3 Origin, Vector3 Direction) ScreenPointToRay(
+        double x,
+        double y,
+        double viewportWidth,
+        double viewportHeight)
+    {
+        Vector3 fallback = ForwardOfRotation();
+        if (viewportWidth <= 0.0 || viewportHeight <= 0.0)
+        {
+            return (Position, fallback);
+        }
+
+        Matrix4x4 viewProjection = View * Projection;
+        if (!Matrix4x4.Invert(viewProjection, out Matrix4x4 inverse))
+        {
+            return (Position, fallback);
+        }
+
+        float ndcX = (float)((x / viewportWidth * 2.0) - 1.0);
+        float ndcY = (float)(1.0 - (y / viewportHeight * 2.0));
+        Vector4 nearPoint = Vector4.Transform(new Vector4(ndcX, ndcY, 0.0f, 1.0f), inverse);
+        Vector4 farPoint = Vector4.Transform(new Vector4(ndcX, ndcY, 1.0f, 1.0f), inverse);
+        Vector3 near = new(nearPoint.X / nearPoint.W, nearPoint.Y / nearPoint.W, nearPoint.Z / nearPoint.W);
+        Vector3 far = new(farPoint.X / farPoint.W, farPoint.Y / farPoint.W, farPoint.Z / farPoint.W);
+        Vector3 direction = far - near;
+        if (direction.LengthSquared() <= float.Epsilon)
+        {
+            return (near, fallback);
+        }
+
+        return (near, Vector3.Normalize(direction));
+    }
+
+    private Vector3 ForwardOfRotation()
+    {
+        Matrix4x4 inverseView = Matrix4x4.Transpose(View);
+        Vector3 forward = new(inverseView.M31, inverseView.M32, inverseView.M33);
+        return forward.LengthSquared() <= float.Epsilon ? Vector3.UnitZ : Vector3.Normalize(forward);
+    }
+
     public static Vector3 ForwardOf(Quaternion rotation)
     {
         return Vector3.Transform(Vector3.UnitZ, rotation);

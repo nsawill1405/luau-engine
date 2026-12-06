@@ -20,6 +20,8 @@
               <MenuItem x:Name="SaveSceneAsItem" Header="Save Scene As" Command="{Binding SaveSceneAsCommand}" />
               <Separator />
               <MenuItem Header="Import Asset" Command="{Binding ImportAssetCommand}" />
+              <Separator />
+              <MenuItem x:Name="SettingsItem" Header="Settings..." Command="{Binding OpenSettingsCommand}" />
               <MenuItem x:Name="ExportMacOsAppItem"
                         Header="Export macOS App..."
                         Click="ExportMacOsApp_Click" />

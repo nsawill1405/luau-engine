@@ -53,7 +53,12 @@ public sealed class AvaloniaInputMapperTests
         Assert.Equal(new PointerButtonChange(EngineMouseButton.Left, true), leftDown);
         Assert.Equal(new PointerButtonChange(EngineMouseButton.Right, false), rightUp);
         Assert.Equal(new PointerButtonChange(EngineMouseButton.Middle, true), middleDown);
+        Assert.Equal(
+            new PointerButtonChange(EngineMouseButton.Back, true),
+            AvaloniaInputMapper.MapPointerUpdate(PointerUpdateKind.XButton1Pressed));
+        Assert.Equal(
+            new PointerButtonChange(EngineMouseButton.Forward, false),
+            AvaloniaInputMapper.MapPointerUpdate(PointerUpdateKind.XButton2Released));
         Assert.Null(AvaloniaInputMapper.MapPointerUpdate(PointerUpdateKind.Other));
-        Assert.Null(AvaloniaInputMapper.MapPointerUpdate(PointerUpdateKind.XButton1Pressed));
     }
 }

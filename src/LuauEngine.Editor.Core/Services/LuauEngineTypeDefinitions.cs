@@ -170,7 +170,12 @@ public static class LuauEngineTypeDefinitions
             mouse_down: (button: MouseButton) -> boolean,
             mouse_pressed: (button: MouseButton) -> boolean,
             mouse_released: (button: MouseButton) -> boolean,
+            mouse_normalized_position: () -> (number, number),
+            mouse_in_viewport: () -> boolean,
+            mouse_ray: () -> (vector, vector),
             wheel: () -> number,
+            wheel_x: () -> number,
+            wheel_y: () -> number,
             screen_size: () -> (number, number),
         }
 

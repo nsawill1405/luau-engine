@@ -16,7 +16,6 @@ public partial class MainWindowViewModel
     private void ToggleScreenGuiPreview()
     {
         ShowScreenGuiPreview = !ShowScreenGuiPreview;
-        AdvanceViewVersion();
     }
 
     [RelayCommand(CanExecute = nameof(CanEditScene))]

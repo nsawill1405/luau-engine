@@ -17,7 +17,6 @@ public partial class MainWindowViewModel
     // snapping steps in world units and degrees; the toolbar boxes edit them at runtime
     public const double DefaultSnapMoveStep = 0.5;
     public const double DefaultSnapRotateDegrees = 15.0;
-    public const double SnapScaleStep = 0.1;
 
     // extra objects gathered with ctrl+click; they follow the primary selection for drags and deletion
     public ObservableCollection<SceneNode> AdditionalSelection { get; } = new();
@@ -50,7 +49,6 @@ public partial class MainWindowViewModel
     private void ToggleOverlays()
     {
         ShowOverlays = !ShowOverlays;
-        AdvanceViewVersion();
     }
 
     // picks the nearest object whose bounding sphere the viewport ray passes through
@@ -243,9 +241,9 @@ public partial class MainWindowViewModel
         double newZ = transform.ScaleZ * factor;
         if (IsSnapEnabled)
         {
-            newX = Math.Max(Snap(newX, SnapScaleStep), SnapScaleStep);
-            newY = Math.Max(Snap(newY, SnapScaleStep), SnapScaleStep);
-            newZ = Math.Max(Snap(newZ, SnapScaleStep), SnapScaleStep);
+            newX = Math.Max(Snap(newX, ScaleSnapStep), ScaleSnapStep);
+            newY = Math.Max(Snap(newY, ScaleSnapStep), ScaleSnapStep);
+            newZ = Math.Max(Snap(newZ, ScaleSnapStep), ScaleSnapStep);
         }
 
         isApplyingViewportDrag = true;
@@ -314,17 +312,17 @@ public partial class MainWindowViewModel
         if (axis == 0)
         {
             double value = transform.ScaleX * factor;
-            transform.ScaleX = IsSnapEnabled ? Math.Max(Snap(value, SnapScaleStep), SnapScaleStep) : value;
+            transform.ScaleX = IsSnapEnabled ? Math.Max(Snap(value, ScaleSnapStep), ScaleSnapStep) : value;
         }
         else if (axis == 1)
         {
             double value = transform.ScaleY * factor;
-            transform.ScaleY = IsSnapEnabled ? Math.Max(Snap(value, SnapScaleStep), SnapScaleStep) : value;
+            transform.ScaleY = IsSnapEnabled ? Math.Max(Snap(value, ScaleSnapStep), ScaleSnapStep) : value;
         }
         else
         {
             double value = transform.ScaleZ * factor;
-            transform.ScaleZ = IsSnapEnabled ? Math.Max(Snap(value, SnapScaleStep), SnapScaleStep) : value;
+            transform.ScaleZ = IsSnapEnabled ? Math.Max(Snap(value, ScaleSnapStep), ScaleSnapStep) : value;
         }
 
         isApplyingViewportDrag = false;

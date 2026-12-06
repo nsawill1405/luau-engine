@@ -1,7 +1,8 @@
-using System.Numerics;
 using LuauEngine.Gameplay;
 using LuauEngine.Runtime;
+using LuauEngine.Scene;
 using Xunit;
+using Vector2 = System.Numerics.Vector2;
 
 namespace LuauEngine.Editor.Tests;
 
@@ -21,6 +22,10 @@ public sealed class ScriptGameSystemMouseApiTests
                 log.info("position " .. x .. "," .. y)
                 log.info("delta " .. dx .. "," .. dy)
                 log.info("wheel " .. input.wheel())
+                log.info("wheel x " .. input.wheel_x())
+                local nx, ny = input.mouse_normalized_position()
+                log.info("normalized ok " .. tostring(math.abs(nx - 0.1375) < 0.001 and math.abs(ny - 0.075) < 0.001))
+                log.info("inside " .. tostring(input.mouse_in_viewport()))
                 log.info("screen " .. width .. "," .. height)
             end
 
@@ -32,7 +37,7 @@ public sealed class ScriptGameSystemMouseApiTests
         harness.Loop.Start();
         harness.Input.MouseMove(new Vector2(100f, 50f));
         harness.Input.MouseMove(new Vector2(110f, 45f));
-        harness.Input.MouseWheel(2.0);
+        harness.Input.MouseWheel2D(1.0, 2.0);
         harness.TickFrames(1);
         harness.TickFrames(1);
         harness.Loop.Stop();
@@ -40,6 +45,9 @@ public sealed class ScriptGameSystemMouseApiTests
         Assert.Equal(2, harness.CountLogs("position 110,45"));
         Assert.Equal(1, harness.CountLogs("delta 10,-5"));
         Assert.Equal(1, harness.CountLogs("wheel 2"));
+        Assert.Equal(1, harness.CountLogs("wheel x 1"));
+        Assert.Equal(2, harness.CountLogs("normalized ok true"));
+        Assert.Equal(2, harness.CountLogs("inside true"));
         Assert.Equal(1, harness.CountLogs("delta 0,0"));
         Assert.Equal(1, harness.CountLogs("wheel 0"));
         Assert.Equal(2, harness.CountLogs("screen 800,600"));
@@ -116,9 +124,43 @@ public sealed class ScriptGameSystemMouseApiTests
         Assert.Equal(1, harness.CountLogs("fixed latch"));
     }
 
+    [Fact]
+    public void MouseRayUsesTheActiveCameraAndBackForwardButtonsWork()
+    {
+        using ScriptTestHarness harness = new();
+        string scriptId = harness.AddScript("mouse_ray.luau", """
+            local Script = {}
+
+            function Script:start()
+                local origin, direction = input.mouse_ray()
+                log.info("ray forward " .. tostring(math.abs(direction.z - 1) < 0.001))
+                log.info("ray near " .. tostring(origin.z > 0.05 and origin.z < 0.15))
+                log.info("back down " .. tostring(input.mouse_down("back")))
+                log.info("forward down " .. tostring(input.mouse_down("forward")))
+            end
+
+            return Script
+            """);
+        harness.AddEntity("Reader", scriptId);
+        Entity camera = harness.AddEntity("Camera");
+        harness.World.AddComponent(camera, new CameraComponent());
+        harness.Input.SetScreenSize(new Vector2(800f, 600f));
+        harness.Input.MouseMove(new Vector2(400f, 300f));
+        harness.Input.MouseButtonDown(MouseButton.Back);
+        harness.Input.MouseButtonDown(MouseButton.Forward);
+
+        harness.Loop.Start();
+        harness.TickFrames(1);
+        harness.Loop.Stop();
+
+        Assert.Equal(1, harness.CountLogs("ray forward true"));
+        Assert.Equal(1, harness.CountLogs("ray near true"));
+        Assert.Equal(1, harness.CountLogs("back down true"));
+        Assert.Equal(1, harness.CountLogs("forward down true"));
+    }
+
     [Theory]
     [InlineData("mouse_down", "Left")]
-    [InlineData("mouse_down", "back")]
     [InlineData("mouse_pressed", "LEFT")]
     [InlineData("mouse_pressed", "")]
     public void UnknownMouseButtonNameIsAnError(string functionName, string buttonName)
@@ -139,7 +181,7 @@ public sealed class ScriptGameSystemMouseApiTests
         ScriptLogEntry error = Assert.Single(harness.Logs, entry => entry.Level == ScriptLogLevel.Error);
         Assert.Contains("input." + functionName, error.Message);
         Assert.Contains("'" + buttonName + "'", error.Message);
-        Assert.Contains("left, right or middle", error.Message);
+        Assert.Contains("left, right, middle, back or forward", error.Message);
     }
 
     [Fact]

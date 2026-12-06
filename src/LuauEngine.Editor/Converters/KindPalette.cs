@@ -18,6 +18,10 @@ public static class KindPalette
     public static readonly SolidColorBrush PostBrush = new(Color.Parse("#FB923C"));
     public static readonly SolidColorBrush ScreenGuiBrush = new(Color.Parse("#38BDF8"));
     public static readonly SolidColorBrush GuiElementBrush = new(Color.Parse("#A78BFA"));
+    public static readonly SolidColorBrush TilemapBrush = new(Color.Parse("#22C55E"));
+    public static readonly SolidColorBrush AnimationBrush = new(Color.Parse("#F97316"));
+    public static readonly SolidColorBrush ParticleBrush = new(Color.Parse("#FACC15"));
+    public static readonly SolidColorBrush ColliderBrush = new(Color.Parse("#94A3B8"));
     public static readonly SolidColorBrush CoreBrush = new(Color.Parse("#6F7789"));
 
     public static SolidColorBrush ForKind(SceneNodeKind kind)
@@ -31,6 +35,16 @@ public static class KindPalette
             SceneNodeKind.Sprite => SpriteBrush,
             SceneNodeKind.ScreenGui => ScreenGuiBrush,
             SceneNodeKind.GuiElement => GuiElementBrush,
+            SceneNodeKind.Tilemap => TilemapBrush,
+            SceneNodeKind.SpriteAnimator => AnimationBrush,
+            SceneNodeKind.ParticleEmitter => ParticleBrush,
+            SceneNodeKind.AudioSource => AudioBrush,
+            SceneNodeKind.NetworkPlayer => NetworkBrush,
+            SceneNodeKind.Script => ScriptBrush,
+            SceneNodeKind.Rigidbody => PhysicsBrush,
+            SceneNodeKind.Collider => ColliderBrush,
+            SceneNodeKind.PointLight => LightBrush,
+            SceneNodeKind.SpotLight => LightBrush,
             _ => EmptyBrush
         };
     }

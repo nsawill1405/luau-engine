@@ -4,5 +4,7 @@ public enum MouseButton
 {
     Left,
     Right,
-    Middle
+    Middle,
+    Back,
+    Forward
 }

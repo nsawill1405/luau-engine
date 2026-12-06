@@ -112,6 +112,14 @@ public static class AvaloniaInputMapper
                 return new PointerButtonChange(MouseButton.Middle, IsDown: true);
             case PointerUpdateKind.MiddleButtonReleased:
                 return new PointerButtonChange(MouseButton.Middle, IsDown: false);
+            case PointerUpdateKind.XButton1Pressed:
+                return new PointerButtonChange(MouseButton.Back, IsDown: true);
+            case PointerUpdateKind.XButton1Released:
+                return new PointerButtonChange(MouseButton.Back, IsDown: false);
+            case PointerUpdateKind.XButton2Pressed:
+                return new PointerButtonChange(MouseButton.Forward, IsDown: true);
+            case PointerUpdateKind.XButton2Released:
+                return new PointerButtonChange(MouseButton.Forward, IsDown: false);
             default:
                 return null;
         }
