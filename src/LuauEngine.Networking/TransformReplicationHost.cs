@@ -4,6 +4,7 @@ namespace LuauEngine.Networking;
 
 public sealed partial class TransformReplicationHost
 {
+    private readonly TimeProvider _timeProvider;
     private readonly INetworkHostTransport _host;
     private readonly HostInputProcessor _inputProcessor = new();
     private readonly NetworkSpawnRegistry _spawnRegistry;
@@ -25,11 +26,13 @@ public sealed partial class TransformReplicationHost
     public TransformReplicationHost(
         INetworkHostTransport host,
         NetworkSpawnRegistry spawnRegistry,
-        SnapshotSettings settings)
+        SnapshotSettings settings,
+        TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(spawnRegistry);
         ArgumentNullException.ThrowIfNull(settings);
+        _timeProvider = timeProvider ?? TimeProvider.System;
         _host = host;
         _spawnRegistry = spawnRegistry;
         _snapshotBroadcaster = new SnapshotBroadcaster(host, settings);

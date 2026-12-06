@@ -32,15 +32,16 @@ Object order is significant. Siblings keep the order in which they appear in the
 
 ## Component types
 
-Version `1` supports 20 serialized component types:
+Version `1` supports 21 serialized component types:
 
 - `transform`: position, `rotationDegrees`, and scale.
 - `camera`: `fieldOfViewDegrees`, `nearClip`, `farClip`, `projection` (`perspective` or `orthographic`), and `orthographicSize` (half the view height in world units).
 - `postProcessing`: `bloomThreshold`, `bloomIntensity`, `vignetteStrength`, `brightness`, `contrast`, `saturation`, and optional `postEffectAssetId`.
-- `light`: `kind` (`directional` or `point`), `color` (`#RRGGBB`), and `intensity`.
+- `light`: `kind` (`directional`, `point` or `spot`), `color` (`#RRGGBB`), and `intensity`. Spot lights also carry `innerConeAngleDegrees` and `outerConeAngleDegrees` (both in `0..90`, inner `<=` outer, defaults `20` and `35`); the keys are only written for spot lights or non-default values, and older scenes load with the defaults.
 - `meshRenderer`: `meshAssetId` and `materialAssetId`.
 - `spriteRenderer`: `spriteAssetId` and `sortingOrder`.
-- `script`: `scriptAssetId` and `runOn` (`authority` or `everyone`).
+- `script`: `scriptAssetId` and `runOn` (`authority` or `everyone`). Optional `properties` holds per-object overrides for `-- @field` declarations as `"name": { "type": "number" | "boolean" | "string" | "vector3", "value": ... }` entries (vectors serialize as `[x, y, z]`); the key is omitted when empty.
+- `particleEmitter`: `enabled`, `emissionRate` (per second, `>= 0`), `lifetime` (seconds, `> 0`), `speed`, `spreadDegrees` (`0..180`), `startSize`, `endSize`, `startColor` / `endColor` (`#RRGGBB`), `gravity` and `maxParticles` (`1..512`). Particles render as soft billboards evaluated deterministically from the frame clock.
 - `networkReplication`: `replicateTransform`, `assignToJoiningPeer`, `authority` (`host` or `owner`), and `maxOwnerSpeed`.
 - `networkPlayer`: marks one scene object as the per-peer player spawn template (requires `networkReplication`).
 - `rigidbody`: 3D `bodyType` (`static`, `dynamic`, `kinematic`), `mass`, `useGravity`, `linearDamping`, `angularDamping`, `freezeRotation`.
@@ -68,3 +69,9 @@ Every component carries its own `version`. Unknown component types, unsupported 
 - 3D and 2D physics components cannot be mixed on the same object; `rigidbody` requires a 3D collider and `rigidbody2d` requires a 2D collider; at most one collider per object.
 - At most one `audioListener` and one `networkPlayer` can exist per scene; `networkPlayer` requires `networkReplication`.
 - `camera`, `audioSource`, `networkReplication`, `screenGui`, and `guiElement` validate numeric bounds and `#RRGGBB` hex colors.
+
+## Assets referenced from scenes
+
+- **Meshes**: `meshAssetId` accepts a project mesh asset GUID or a built-in primitive id: `builtin:cube`, `builtin:sphere`, `builtin:cylinder`, `builtin:capsule`, `builtin:plane`. Mesh assets import from `.obj`, `.gltf` and `.glb` (glTF 2.0 binary containers and JSON with base64 or external `.bin` buffers; primitives merge into one mesh).
+- **Prefabs**: `.prefab` files use the same JSON shape as scenes and store one reusable subtree. They instantiate through the editor or `scene.spawn` with fresh object IDs on every instantiation.
+- **Scripts**: `scriptAssetId` references a `.luau` asset. Its `-- @field` comment declarations define which `properties` entries the inspector edits.

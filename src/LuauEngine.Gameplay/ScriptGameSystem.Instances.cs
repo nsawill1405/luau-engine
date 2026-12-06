@@ -116,6 +116,7 @@ public sealed partial class ScriptGameSystem
 
         instances[entity] = instance;
         ApplyScriptFields(runtime, instance, script, source.Text);
+        PreloadSyncedState(instance);
         CallLifecycle(instance, "start", null);
         RestoreSyncedState(instance);
     }

@@ -132,7 +132,7 @@ public sealed class AssetDatabaseTests
             "{ \"formatVersion\": 1, \"id\": \"" + Guid.Empty + "\", \"importer\": \"script\" }",
             "invalid id");
         AssertMetaFailure(
-            "{ \"formatVersion\": 1, \"id\": \"" + Guid.NewGuid() + "\", \"importer\": \"prefab\" }",
+            "{ \"formatVersion\": 1, \"id\": \"" + Guid.NewGuid() + "\", \"importer\": \"hologram\" }",
             "unknown importer");
         AssertMetaFailure("{ \"formatVersion\": 1, \"importer\": \"script\" }", "missing 'id'");
     }

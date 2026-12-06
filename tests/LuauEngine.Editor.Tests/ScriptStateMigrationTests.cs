@@ -103,6 +103,67 @@ public sealed class ScriptStateMigrationTests
         client.Dispose();
     }
 
+    [Fact]
+    public void SyncedFieldsAreVisibleInsideStartAfterMigration()
+    {
+        const string guardScript = """
+            local Script = {}
+
+            function Script:start()
+                net.sync(self, "initialized")
+                if self.initialized == nil then
+                    self.initialized = true
+                    log.info("first init")
+                else
+                    log.info("guarded restart")
+                end
+            end
+
+            return Script
+            """;
+
+        using TempAssetProject project = new();
+        project.WriteAsset("scripts/guard.luau", guardScript);
+        AssetDatabase assets = new(project.RootPath);
+        assets.Refresh();
+        Assert.True(assets.TryGetId("assets/scripts/guard.luau", out AssetId scriptId));
+
+        SceneDocument document = BuildScene(scriptId.ToString());
+        JoinCode joinCode = JoinCode.Generate();
+        List<ScriptLogEntry> hostLogs = new();
+        List<ScriptLogEntry> clientLogs = new();
+
+        PlaySession host = StartSession(document, assets, hostLogs,
+            NetworkPlayOptions.Host(0, joinCode, null).WithSettings(FastSettings));
+        int hostPort = host.HostPort!.Value;
+        int migrationPort = TestPorts.ReserveUdpPort();
+        PlaySession client = StartSession(document, assets, clientLogs,
+            NetworkPlayOptions.Client("127.0.0.1", hostPort, joinCode, null, migrationPort)
+                .WithSettings(FastSettings));
+
+        // the original host initializes once and replicates the synced flag to the client
+        PumpBoth(host, client,
+            () => hostLogs.Count(entry => entry.Message == "first init") == 1,
+            frames: 600);
+        for (int frame = 0; frame < 30; frame++)
+        {
+            host.Tick(FrameSeconds);
+            client.Tick(FrameSeconds);
+            Thread.Sleep(2);
+        }
+
+        Assert.True(host.TryLeaveWithMigration());
+        host.Dispose();
+        PumpClient(client, () => client.NetworkMode == NetworkPlayMode.Host, frames: 6000);
+        PumpClient(client, 30);
+
+        // the restarted instance saw self.initialized before start() ran, so the guard held
+        Assert.Contains(clientLogs, entry => entry.Message == "guarded restart");
+        Assert.DoesNotContain(clientLogs, entry => entry.Message == "first init");
+
+        client.Dispose();
+    }
+
     private static double CountOn(PlaySession session)
     {
         if (session.Scripts is null)

@@ -92,6 +92,14 @@ The **Assets** tab in the bottom dock provides a two-pane Unity-style file brows
 
 Pick your preferred editor from the **IDE** dropdown in the Assets toolbar (`Auto`, `Cursor`, `VS Code`, `Devin`, `Windsurf`, `Zed`, `Rider`, `Sublime Text`, `Xcode`, or `System Default`). Double-click any `.luau`, `.shader`, `.post`, or `.material` file (or press `Enter` or click `Open`) to open the project workspace and file in your IDE. Double-clicking a `.scene` file opens it in the editor.
 
+### Importing, dragging, and hot-reload
+
+- **Import.** Click `Import` in the Assets toolbar (or drop files from Finder onto the Assets panel) to copy `.obj`, `.gltf`, `.glb`, `.png`, `.wav`, `.luau`, `.material`, `.shader`, `.post` and `.prefab` files into the current folder. Name collisions resolve as `name_1.ext` and so on.
+- **Drag onto Explorer nodes.** Dragging an asset onto an Explorer object applies it: a script attaches or retargets a `Luau Script` component, a mesh or material retargets or adds a `Mesh` renderer (material drops default to a cube mesh), a texture retargets or adds a `Sprite`, an audio clip retargets or adds an `Audio Source`, and a `.prefab` instantiates as a child of the drop target. Every drop is one undoable edit.
+- **Live hot-reload.** Saving any file under `assets/` in an external editor refreshes the project automatically. Textures, meshes, materials and shaders update in the viewport on the next frame, scripts reload live inside a running play session when the new code compiles (a syntax error keeps the old instance running and logs the problem), and Inspector fields rebuild when a script's `-- @field` declarations change.
+- **Material inspector.** Selecting a `.material` file shows a Material Asset card in the Inspector with base color, roughness, metallic, texture and shader fields. `Apply` validates and writes the file, and the viewport picks the change up immediately.
+- **Built-in primitive meshes.** The mesh picker in the Inspector offers `Built-in: Cube`, `Sphere`, `Cylinder`, `Capsule` and `Plane` (the `builtin:cube` family of ids). They need no asset files and render with zero warnings.
+
 Whenever a project opens or a script is launched, the editor generates workspace metadata automatically:
 
 - `.luau-engine/luau-engine.d.luau`. Full Luau type declarations for all 12 runtime namespaces plus dynamic string-literal autocomplete for every `Key`, default input action/axis, entity name in the open scene, and project audio clip GUID.
@@ -100,9 +108,20 @@ Whenever a project opens or a script is launched, the editor generates workspace
 - `.vscode/settings.json` and `.vscode/extensions.json`. Wires `JohnnyMorganz.luau-lsp` in standard mode (`luau-lsp.types.roblox = false`) and associates `*.luau` with Luau, `*.shader`/`*.post` with GLSL, and `*.material`/`*.scene` with JSON.
 - `.vscode/luau-engine.code-snippets`. Snippets `le-script`, `le-fixed`, `le-trigger`, `le-contact`, `le-raycast`, `le-hud`, `le-button`, `le-sync`, `le-shader`, and `le-post`.
 
+## Prefabs
+
+A prefab is a reusable subtree saved as a `.prefab` JSON file under `assets/`.
+
+- **Save.** Select an object and choose `Save as Prefab` from its Explorer context menu. The whole subtree is written to `assets/prefabs/` with fresh ids assigned on each instantiation.
+- **Instantiate.** Double-click a `.prefab` in the Assets browser, use its `Instantiate in Scene` context menu item, or drag it onto an Explorer node to instance it as a child there. Scripts can also spawn prefabs at runtime with `scene.spawn`; see [Scripting API](scripting-api.md).
+
 ## Play mode
 
 Click **Play** to run the scene live in a throwaway copy of the world. Scripts, physics, audio, ScreenGui buttons, and keyboard/mouse input run in the viewport. **Pause** freezes simulation, and **Stop** discards the play world and returns to the exact edited scene without mutating the document.
+
+## Exporting a macOS app
+
+`File` then `Export macOS App...` packs the open project into a double-clickable `<Name>.app` in a folder you choose. The bundle carries the engine runtime, a copy of `assets/`, and a small launcher that boots straight into play mode with no editor chrome. The app name defaults to the project folder name. Exporting requires the scene to live inside the project's `assets/` tree, which is the normal layout.
 
 ## Keyboard shortcuts
 

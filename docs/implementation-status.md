@@ -35,7 +35,14 @@ Target platform: macOS only for now. CI runs on `macos-latest`. Leave existing c
 - Networked play (protocol 7): the editor's Host and Join start encrypted play sessions with a status chip. A `NetworkPlayerComponent` template spawns one player per peer. Input commands carry buttons, script shared state replicates, and `ScriptComponent.RunOn` picks scripts that also run on clients. Play sessions survive host migration in place.
 - Owner authority (protocol 8): `NetworkReplicationComponent.Authority = Owner` lets the owning client simulate an entity locally. The host checks every update against `MaxOwnerSpeed`, clamps and corrects over-fast ones, and keeps the entity kinematic so triggers still fire there.
 - Steam co-op (protocol 9): `src/LuauEngine.Networking.Steam` provides lobby host and client transports behind `INetworkHostTransport` and `INetworkClientTransport`, on app 480 by default. The editor's Network menu hosts, invites and joins Steam lobbies. Introducer and Steam sessions can migrate, and encrypted sessions keep the member token inside `ClientFinished`.
-- Script state migration (protocol 10): `net.sync` and `net.sync_entity` fields replicate to clients and are restored on a new host, which then calls `on_migrated()`.
+- Script state migration (protocol 10): `net.sync` and `net.sync_entity` fields replicate to clients and are restored on a new host, which then calls `on_migrated()`. Stored values land on the instance before `start()` runs, so scripts can guard one-time setup with them.
+- Prefabs and runtime spawning: `.prefab` assets store reusable subtrees. The Explorer context menu saves a selection as a prefab, double-click or drag instantiates it, and `scene.spawn` instances prefabs from scripts at runtime.
+- Serialized script properties: `-- @field` comment declarations in a script become validated, undoable Inspector fields that serialize into the scene and land on instances before `start()`.
+- Asset workflow: file import through the toolbar or Finder drops, asset drag-and-drop onto Explorer nodes, a material asset inspector, built-in primitive meshes (`builtin:cube` and friends), and live hot-reload of textures, meshes, materials, shaders and scripts, including inside a running play session.
+- glTF mesh import: `.gltf` and `.glb` meshes import through the asset database alongside OBJ.
+- Spot lights and particles: `LightKind.Spot` with inner and outer cone angles renders through the Metal pipeline (up to 4 per frame), and `ParticleEmitterComponent` emits deterministic soft billboard particles evaluated analytically from the frame clock, controlled from scripts with `particles.set_enabled` and `particles.set_rate`.
+- macOS app export: `File` then `Export macOS App...` packs a project into a double-clickable `.app` with the runtime, assets, and a launcher that boots straight into play mode.
+- Migration timing is injectable: `HostMigrator` and `TransformReplicationHost` take a `TimeProvider`, and the timing tests wind a manual clock instead of sleeping.
 - Inspector: collider layers and masks have pickers, and objects can be reordered among siblings by dragging or with Move Up and Move Down.
 - Samples: Coin Run (`samples/coin-run`, 3D, with two-player co-op) and Sky Hop (`samples/sky-hop`, 2D), each with a headless playtest.
 - World convention: left-handed, Y up, +Z forward, +X right. Euler rotation applies Z, then X, then Y.
@@ -69,7 +76,7 @@ dotnet test LuauEngine.sln --configuration Release --no-build
 python3 ~/repos/agent-vault/tools/style_lint.py <changed-cs-files>
 ```
 
-Current test count: 873 passing tests.
+Current test count: 963 passing tests.
 
 Never verify UI by clicking, typing, or opening visible windows on William's machine; he works in the background. Use the headless UI tests (`[AvaloniaFact]` in the test project), the MCP `render_editor` tool, or `EditorSnapshotRenderer`.
 
@@ -93,8 +100,7 @@ The roadmap is done. Open edges:
 
 - The Steam transport has only run against the in-process fake Steam in tests. Real two-machine Steam sessions on app 480 still need a hands-on check with a friend.
 - Direct LiteNetLib sessions behind strict NATs have no relay. Steam sessions don't need one.
-- Synced script fields are restored after `start()`, so a script can't guard logic inside `start()` with them; use shared state for that.
-- Migration timing tests use wall-clock timers and can still fail when the machine is heavily loaded.
+- Migration slot and reconnect-window timing tests are deterministic now. The end-to-end migration tests still use real loopback timers and can slow down under heavy load.
 
 ## Important invariants
 

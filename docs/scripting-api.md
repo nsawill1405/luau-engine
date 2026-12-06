@@ -49,6 +49,19 @@ Every instance automatically receives `self.entity` (its numeric `EntityId`) and
 - Each callback call has a 50 ms thread-CPU budget.
 - Runtime errors disable only the failing script instance and log the file path, entity name, and frame number to the editor Output panel.
 
+## Serialized script properties
+
+Comment lines at the top of a script declare inspector-editable properties:
+
+```luau
+-- @field speed: number = 7
+-- @field canJump: boolean = true
+-- @field tag: string = "player"
+-- @field spawnOffset: vector3 = 0, 1, 0
+```
+
+Supported types are `number`, `boolean` (alias `bool`), `string` and `vector3` (alias `vector`; defaults accept `x, y, z` or `vector.create(x, y, z)`). Each declaration appears as an editable field on the script component in the Inspector, and the edited values serialize into the scene file. At runtime every instance reads its own values as `self.speed`, `self.tag` and so on: defaults apply first, then per-object overrides from the scene, all before `start()` runs. Editing the script hot-reloads the declarations live.
+
 ## World coordinate conventions
 
 - Left-handed coordinate system: `+X` right, `+Y` up, `+Z` forward.
@@ -128,6 +141,7 @@ Every instance automatically receives `self.entity` (its numeric `EntityId`) and
 - `scene.name(entity) -> string?`
 - `scene.exists(entity) -> boolean`
 - `scene.destroy(entity)` (queues entity and its children for removal at end of `update()`)
+- `scene.spawn(prefabAssetId, position?, rotation?) -> EntityId?` (instantiates a `.prefab` asset by GUID string or project path, optionally placing its root at `position` with `rotation` Euler degrees; returns the new root entity, or `nil` when the asset is missing or not a prefab)
 
 ### `state`
 
@@ -139,6 +153,15 @@ Shared key-value store replicated automatically from host to clients in multipla
 ### `render`
 
 - `render.set_color(entity, hexColor)` (tints an entity using a `#RRGGBB` string)
+
+### `particles`
+
+Controls `ParticleEmitterComponent` emission on entities:
+
+- `particles.set_enabled(entity, enabled)` (turns the emitter on or off)
+- `particles.set_rate(entity, rate)` (particles per second, finite and `>= 0`)
+
+Both error cleanly when the entity has no particle emitter.
 
 ### `ui`
 
@@ -171,6 +194,20 @@ ScreenGui component controls (valid in any script phase; see [ScreenGui and UI](
 - `net.action_pressed(entity, actionName) -> boolean`
 - `net.sync(self, ...fieldNames)` (call in `start()` to replicate scalar fields across host migration)
 - `net.sync_entity(self, ...fieldNames)` (call in `start()` to replicate entity-handle fields across migration)
+
+Synced values are written back onto the instance before `start()` runs on the new host, so a script can guard one-time setup:
+
+```luau
+function Script:start()
+	net.sync(self, "initialized")
+	if self.initialized == nil then
+		self.initialized = true
+		-- first-run setup only; skipped after a migration
+	end
+end
+```
+
+After `start()`, any fields the script reset are restored once more and `on_migrated()` runs.
 
 ### `log`
 

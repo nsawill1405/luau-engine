@@ -55,7 +55,7 @@ public sealed partial class TransformReplicationHost
         var nextFreeNetworkId = HighestNetworkId(world) + 1;
         _nextNetworkId = Math.Max(plan.NextNetworkId, nextFreeNetworkId);
         ReserveOwnedEntities(world, plan, migrationState.HostMemberToken);
-        _resumedAt = Stopwatch.GetTimestamp();
+        _resumedAt = _timeProvider.GetTimestamp();
         _reconnectWindow = migrationState.ReconnectWindow;
         AssignNetworkIds(world);
         NetworkOwnership.AssignAvailableEntities(world, _host.PeerIds, ReservedNetworkIds);
@@ -83,7 +83,7 @@ public sealed partial class TransformReplicationHost
             return;
         }
 
-        if (Stopwatch.GetElapsedTime(_resumedAt) < _reconnectWindow)
+        if (_timeProvider.GetElapsedTime(_resumedAt) < _reconnectWindow)
         {
             return;
         }
