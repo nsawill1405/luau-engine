@@ -16,7 +16,13 @@
 
 The goal is a practical engine, not a Roblox clone. It should feel quick and approachable like Roblox, while keeping the explicit scenes, prefabs, components, lifecycle methods, and ownership rules that make Unity projects easier to reason about.
 
-![Luau Engine editor shell](docs/media/editor-shell.png)
+![Luau Engine editor editing Coin Run](docs/media/editor-shell.png)
+
+*The editor running the Coin Run sample: viewport, Explorer, Properties, and Assets in one workspace.*
+
+![Coin Run playing inside the editor viewport](docs/media/coin-run-play-mode.png)
+
+*Play mode running the same scene in the editor viewport, with scripts, physics, rendering, and input active.*
 
 ## Status
 
