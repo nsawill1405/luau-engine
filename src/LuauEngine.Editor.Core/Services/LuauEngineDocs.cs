@@ -52,6 +52,9 @@ public static class LuauEngineDocs
         ("physics2d.overlap_box", "Returns an array of entity IDs overlapping the 2D box."),
         ("physics2d.overlap_circle", "Returns an array of entity IDs overlapping the 2D circle."),
 
+        ("particles", "Control ParticleEmitterComponent emission on entities."),
+        ("particles.set_enabled", "Turns the particle emitter on `entity` on or off."),
+        ("particles.set_rate", "Sets how many particles per second the emitter on `entity` spawns."),
         ("audio", "Play one-shot clips or control AudioSource components on entities."),
         ("audio.play", "Plays an audio asset by GUID string, optionally at a 3D world `position`. Returns a handle."),
         ("audio.play_source", "Starts playing the `AudioSourceComponent` attached to `entity`."),

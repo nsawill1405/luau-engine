@@ -51,6 +51,8 @@ public static class SceneValidator
             Physics2DComponentValidator.Validate(sceneObject);
             CameraComponentValidator.Validate(sceneObject);
             GuiComponentValidator.Validate(sceneObject);
+            LightComponentValidator.Validate(sceneObject);
+            ParticleEmitterValidator.Validate(sceneObject);
         }
 
         int networkPlayerCount = 0;

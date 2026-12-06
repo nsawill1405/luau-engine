@@ -105,6 +105,13 @@ public static class ComponentCatalog
             typeof(AudioSourceComponent),
             () => new AudioSourceComponent()),
         new(
+            "particle_emitter",
+            "Particle Emitter",
+            "VFX",
+            "Emits glowing billboard particles",
+            typeof(ParticleEmitterComponent),
+            () => new ParticleEmitterComponent()),
+        new(
             "audio_listener",
             "Audio Listener",
             "Audio",

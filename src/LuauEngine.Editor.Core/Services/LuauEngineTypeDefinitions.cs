@@ -189,6 +189,11 @@ public static class LuauEngineTypeDefinitions
             overlap_circle: (center: vector, radius: number, layerMask: number?) -> { EntityId },
         }
 
+        declare particles: {
+            set_enabled: (entity: EntityId, enabled: boolean) -> (),
+            set_rate: (entity: EntityId, rate: number) -> (),
+        }
+
         declare audio: {
             play: (clipAssetId: AudioClipAssetId, position: vector?) -> number,
             play_source: (entity: EntityId) -> (),

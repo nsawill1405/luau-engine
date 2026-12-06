@@ -33,7 +33,14 @@ public static partial class SceneRenderExtractor
             }
 
             WorldPose pose = context.Poses[entity];
-            lights.Add(new RenderLightCandidate(objectName, light.Kind, pose, color, (float)light.Intensity));
+            lights.Add(new RenderLightCandidate(
+                objectName,
+                light.Kind,
+                pose,
+                color,
+                (float)light.Intensity,
+                (float)light.InnerConeAngleDegrees,
+                (float)light.OuterConeAngleDegrees));
         }
 
         return lights;
@@ -43,6 +50,7 @@ public static partial class SceneRenderExtractor
     {
         DirectionalLight? sun = null;
         List<PointLight> points = new();
+        List<SpotLight> spots = new();
         foreach (RenderLightCandidate light in CollectLights(context))
         {
             if (light.Kind == LightKind.Directional)
@@ -55,6 +63,32 @@ public static partial class SceneRenderExtractor
 
                 Vector3 direction = RenderCamera.ForwardOf(light.Pose.Rotation);
                 sun = new DirectionalLight(Vector3.Normalize(direction), light.Color, light.Intensity);
+                continue;
+            }
+
+            if (light.Kind == LightKind.Spot)
+            {
+                if (spots.Count == RenderLights.MaxSpotLights)
+                {
+                    context.Warn(
+                        light.ObjectName,
+                        "is past the " + RenderLights.MaxSpotLights + " spot light limit",
+                        "it is skipped");
+                    continue;
+                }
+
+                Vector3 spotDirection = RenderCamera.ForwardOf(light.Pose.Rotation);
+                float spotRadius = PointLightRadius(light.Intensity);
+                float innerCos = MathF.Cos(light.InnerConeAngleDegrees * MathF.PI / 180f);
+                float outerCos = MathF.Cos(light.OuterConeAngleDegrees * MathF.PI / 180f);
+                spots.Add(new SpotLight(
+                    light.Pose.Position,
+                    Vector3.Normalize(spotDirection),
+                    light.Color,
+                    light.Intensity,
+                    spotRadius,
+                    innerCos,
+                    outerCos));
                 continue;
             }
 
@@ -72,7 +106,7 @@ public static partial class SceneRenderExtractor
         }
 
         Vector3 ambient = new(AmbientLevel, AmbientLevel, AmbientLevel);
-        return new RenderLights(ambient, sun, points);
+        return new RenderLights(ambient, sun, points, spots);
     }
 
     public static float PointLightRadius(float intensity)
@@ -86,5 +120,7 @@ public static partial class SceneRenderExtractor
         LightKind Kind,
         WorldPose Pose,
         Vector3 Color,
-        float Intensity);
+        float Intensity,
+        float InnerConeAngleDegrees,
+        float OuterConeAngleDegrees);
 }

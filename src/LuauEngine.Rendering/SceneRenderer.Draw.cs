@@ -6,8 +6,6 @@ namespace LuauEngine.Rendering;
 
 public sealed partial class SceneRenderer
 {
-    private static readonly Vector4 SpriteTint = Vector4.One;
-
     // items take the first draw slots, sprites follow in their sorted order, the grid takes the last slot
     private static List<DrawUniforms> BuildDrawUniforms(
         DrawUniforms frame,
@@ -24,7 +22,7 @@ public sealed partial class SceneRenderer
         {
             Matrix4x4 size = Matrix4x4.CreateScale(sprite.SizeWorldUnits.X, sprite.SizeWorldUnits.Y, 1f);
             Matrix4x4 world = size * sprite.World;
-            draws.Add(DrawUniformsBuilder.ForObject(frame, world, SpriteTint));
+            draws.Add(DrawUniformsBuilder.ForObject(frame, world, sprite.Tint));
         }
 
         draws.Add(DrawUniformsBuilder.ForObject(frame, Matrix4x4.Identity, Vector4.One));
@@ -140,7 +138,10 @@ public sealed partial class SceneRenderer
 
         for (int drawIndex = firstDrawIndex; drawIndex < firstDrawIndex + drawCount; drawIndex++)
         {
-            RecordOneDraw(draws, drawIndex, uniformSlotBase >= 0 ? uniformSlotBase + (drawIndex - firstDrawIndex) : drawIndex, bindTexture);
+            int slot = uniformSlotBase >= 0
+                ? uniformSlotBase + (drawIndex - firstDrawIndex)
+                : drawIndex;
+            RecordOneDraw(draws, drawIndex, slot, bindTexture);
         }
     }
 

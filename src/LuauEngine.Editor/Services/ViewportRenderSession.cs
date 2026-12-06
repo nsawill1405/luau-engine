@@ -10,6 +10,9 @@ public sealed class ViewportRenderSession : IDisposable
 {
     private readonly SceneRenderer renderer;
 
+    // particles animate off this clock in edit and play mode alike
+    private readonly Stopwatch particleClock = Stopwatch.StartNew();
+
     public ViewportRenderSession(int width, int height)
     {
         renderer = new SceneRenderer(width, height);
@@ -42,7 +45,8 @@ public sealed class ViewportRenderSession : IDisposable
             width,
             height,
             drawGrid,
-            drawScreenGui);
+            drawScreenGui,
+            particleClock.Elapsed.TotalSeconds);
         RenderedFrame frame = renderer.Render(request);
         stopwatch.Stop();
         return new ViewportFrame(frame, stopwatch.Elapsed.TotalMilliseconds, request.Warnings);
@@ -67,7 +71,8 @@ public sealed class ViewportRenderSession : IDisposable
             overrideCamera,
             width,
             height,
-            drawGrid);
+            drawGrid,
+            elapsedSeconds: particleClock.Elapsed.TotalSeconds);
         if (hud is not null)
         {
             RenderOverlay scriptHud = LuauEngine.Gameplay.HudLayout.Resolve(hud, width, height);

@@ -45,6 +45,18 @@ internal static class DrawUniformsBuilder
             uniforms.PointColors[index] = new Vector4(point.Color, point.Intensity);
         }
 
+        int spotCount = Math.Min(lights.Spots.Count, RenderLights.MaxSpotLights);
+        uniforms.LightCounts.W = spotCount;
+        for (int index = 0; index < spotCount; index++)
+        {
+            SpotLight spot = lights.Spots[index];
+            Vector3 direction = Vector3.Normalize(spot.Direction);
+            Vector3 color = spot.Color * spot.Intensity;
+            uniforms.SpotPositions[index] = new Vector4(spot.Position, spot.Radius);
+            uniforms.SpotDirections[index] = new Vector4(direction, spot.InnerCos);
+            uniforms.SpotColors[index] = new Vector4(color, spot.OuterCos);
+        }
+
         return uniforms;
     }
 

@@ -145,6 +145,179 @@ public sealed class VisualPipelineTests
         Assert.Equal(AssetType.Mesh, record.Type);
     }
 
+    [Fact]
+    public void SpotConeAnglesSerializeOnlyForSpotLights()
+    {
+        LuauEngine.Scene.SceneDocument scene = new();
+        scene.CreateObject("Spot").AddComponent(new LuauEngine.Scene.LightComponent
+        {
+            Kind = LuauEngine.Scene.LightKind.Spot,
+            InnerConeAngleDegrees = 15.0,
+            OuterConeAngleDegrees = 42.0
+        });
+        scene.CreateObject("Sun").AddComponent(new LuauEngine.Scene.LightComponent
+        {
+            Kind = LuauEngine.Scene.LightKind.Directional
+        });
+
+        string json = LuauEngine.Scene.SceneSerializer.Serialize(scene);
+
+        Assert.Contains("\"innerConeAngleDegrees\": 15", json);
+        Assert.Contains("\"outerConeAngleDegrees\": 42", json);
+        Assert.Equal(1, json.Split("innerConeAngleDegrees").Length - 1);
+
+        LuauEngine.Scene.SceneDocument loaded = LuauEngine.Scene.SceneSerializer.Deserialize(json);
+        LuauEngine.Scene.LightComponent spot = loaded.Objects[0].GetComponent<LuauEngine.Scene.LightComponent>()!;
+        Assert.Equal(15.0, spot.InnerConeAngleDegrees);
+        Assert.Equal(42.0, spot.OuterConeAngleDegrees);
+        LuauEngine.Scene.LightComponent sun = loaded.Objects[1].GetComponent<LuauEngine.Scene.LightComponent>()!;
+        Assert.Equal(20.0, sun.InnerConeAngleDegrees);
+        Assert.Equal(35.0, sun.OuterConeAngleDegrees);
+    }
+
+    [Fact]
+    public void SpotConeAnglesDefaultWhenOmitted()
+    {
+        string json = """
+            {
+              "formatVersion": 1,
+              "objects": [
+                {
+                  "id": "10340518-6f35-4580-9ccd-986b75942a97",
+                  "parentId": null,
+                  "name": "Spot",
+                  "components": [
+                    {
+                      "type": "light",
+                      "version": 1,
+                      "data": { "kind": "spot", "color": "#FFFFFF", "intensity": 1 }
+                    }
+                  ]
+                }
+              ]
+            }
+            """;
+
+        LuauEngine.Scene.LightComponent light = LuauEngine.Scene.SceneSerializer.Deserialize(json)
+            .Objects[0].GetComponent<LuauEngine.Scene.LightComponent>()!;
+
+        Assert.Equal(LuauEngine.Scene.LightKind.Spot, light.Kind);
+        Assert.Equal(20.0, light.InnerConeAngleDegrees);
+        Assert.Equal(35.0, light.OuterConeAngleDegrees);
+    }
+
+    [Theory]
+    [InlineData(45.0, 30.0)]
+    [InlineData(90.0, 90.0)]
+    [InlineData(0.0, 30.0)]
+    [InlineData(-5.0, 30.0)]
+    [InlineData(double.NaN, 30.0)]
+    public void RejectsInvalidSpotConeAngles(double innerDegrees, double outerDegrees)
+    {
+        LuauEngine.Scene.SceneDocument scene = new();
+        scene.CreateObject("Spot").AddComponent(new LuauEngine.Scene.LightComponent
+        {
+            Kind = LuauEngine.Scene.LightKind.Spot,
+            InnerConeAngleDegrees = innerDegrees,
+            OuterConeAngleDegrees = outerDegrees
+        });
+
+        Assert.Throws<LuauEngine.Scene.SceneSerializationException>(
+            () => LuauEngine.Scene.SceneValidator.Validate(scene));
+    }
+
+    [Fact]
+    public void AcceptsValidSpotConeAngles()
+    {
+        LuauEngine.Scene.SceneDocument scene = new();
+        scene.CreateObject("Spot").AddComponent(new LuauEngine.Scene.LightComponent
+        {
+            Kind = LuauEngine.Scene.LightKind.Spot,
+            InnerConeAngleDegrees = 20.0,
+            OuterConeAngleDegrees = 20.0
+        });
+
+        LuauEngine.Scene.SceneValidator.Validate(scene);
+    }
+
+    [Fact]
+    public void SpotLightExtractsWithDirectionAndConeCosines()
+    {
+        LuauEngine.Scene.SceneDocument document = new();
+        LuauEngine.Scene.SceneObject spot = RenderTestScene.AddObject(
+            document, "Spot", new LuauEngine.Scene.Vector3(0, 3, 0));
+        spot.AddComponent(new LuauEngine.Scene.LightComponent
+        {
+            Kind = LuauEngine.Scene.LightKind.Spot,
+            Color = "#FF0000",
+            Intensity = 4.0,
+            InnerConeAngleDegrees = 30.0,
+            OuterConeAngleDegrees = 60.0
+        });
+        RenderTestScene.TransformOf(spot).RotationDegrees = new LuauEngine.Scene.Vector3(90, 0, 0);
+
+        LuauEngine.Rendering.RenderFrameRequest request = LuauEngine.Rendering.SceneRenderExtractor.Extract(
+            document, null, null, 64, 64, false);
+
+        LuauEngine.Rendering.SpotLight extracted = Assert.Single(request.Lights.Spots);
+        Assert.Equal(new System.Numerics.Vector3(0, 3, 0), extracted.Position);
+        Assert.True(System.Numerics.Vector3.Distance(extracted.Direction, -System.Numerics.Vector3.UnitY) < 0.001f,
+            "rotated 90 about X the cone points straight down, got " + extracted.Direction);
+        Assert.Equal(1f, extracted.Color.X);
+        Assert.Equal(4f, extracted.Intensity);
+        Assert.Equal(MathF.Cos(30f * MathF.PI / 180f), extracted.InnerCos, 4);
+        Assert.Equal(MathF.Cos(60f * MathF.PI / 180f), extracted.OuterCos, 4);
+    }
+
+    [Fact]
+    public void SpotLightLightsPixelsInsideTheConeOnGpu()
+    {
+        const int width = 320;
+        const int height = 180;
+        LuauEngine.Scene.SceneDocument document = new();
+        LuauEngine.Scene.SceneObject floor = RenderTestScene.AddObject(
+            document, "Floor", LuauEngine.Scene.Vector3.Zero);
+        floor.AddComponent(new LuauEngine.Scene.MeshRendererComponent { MeshAssetId = "builtin:plane" });
+        RenderTestScene.TransformOf(floor).Scale = new LuauEngine.Scene.Vector3(30, 1, 30);
+        LuauEngine.Scene.SceneObject spot = RenderTestScene.AddObject(
+            document, "Spot", new LuauEngine.Scene.Vector3(0, 3, 0));
+        spot.AddComponent(new LuauEngine.Scene.LightComponent
+        {
+            Kind = LuauEngine.Scene.LightKind.Spot,
+            Color = "#FFFFFF",
+            Intensity = 6.0,
+            InnerConeAngleDegrees = 15.0,
+            OuterConeAngleDegrees = 35.0
+        });
+        RenderTestScene.TransformOf(spot).RotationDegrees = new LuauEngine.Scene.Vector3(90, 0, 0);
+
+        LuauEngine.Rendering.RenderFrameRequest extracted = LuauEngine.Rendering.SceneRenderExtractor.Extract(
+            document, null, null, width, height, false);
+        Assert.Single(extracted.Lights.Spots);
+
+        System.Numerics.Quaternion lookDown = System.Numerics.Quaternion.CreateFromAxisAngle(
+            System.Numerics.Vector3.UnitX, 90f * MathF.PI / 180f);
+        LuauEngine.Rendering.RenderCamera camera = LuauEngine.Rendering.RenderCamera.Perspective(
+            new System.Numerics.Vector3(0, 7, 0),
+            lookDown,
+            50f,
+            width / (float)height,
+            0.1f,
+            100f);
+        LuauEngine.Rendering.RenderFrameRequest request = extracted with { Camera = camera };
+        using LuauEngine.Rendering.SceneRenderer renderer = new(width, height);
+
+        LuauEngine.Rendering.RenderedFrame frame = renderer.Render(request);
+
+        int center = ((height / 2) * width + (width / 2)) * 4;
+        int corner = (10 * width + 10) * 4;
+        int centerBrightness = frame.RgbaPixels[center] + frame.RgbaPixels[center + 1] + frame.RgbaPixels[center + 2];
+        int cornerBrightness = frame.RgbaPixels[corner] + frame.RgbaPixels[corner + 1] + frame.RgbaPixels[corner + 2];
+        Assert.True(centerBrightness > 300, "cone center is lit, got " + centerBrightness);
+        Assert.True(centerBrightness > cornerBrightness * 2,
+            "center " + centerBrightness + " far outshines corner " + cornerBrightness);
+    }
+
     private static MeshData InvokeImporter(string path)
     {
         var method = typeof(AssetDatabase).Assembly

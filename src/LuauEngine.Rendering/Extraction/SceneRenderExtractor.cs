@@ -1,5 +1,6 @@
 using LuauEngine.Assets;
 using LuauEngine.Scene;
+using Matrix4x4 = System.Numerics.Matrix4x4;
 using Quaternion = System.Numerics.Quaternion;
 using Vector3 = System.Numerics.Vector3;
 using Vector4 = System.Numerics.Vector4;
@@ -25,11 +26,12 @@ public static partial class SceneRenderExtractor
         int width,
         int height,
         bool drawGrid,
-        bool drawScreenGui = true)
+        bool drawScreenGui = true,
+        double elapsedSeconds = 0.0)
     {
         ArgumentNullException.ThrowIfNull(document);
         EcsWorld world = SceneWorldFactory.CreateUnvalidatedWorld(document);
-        return Extract(world, assets, overrideCamera, width, height, drawGrid, drawScreenGui);
+        return Extract(world, assets, overrideCamera, width, height, drawGrid, drawScreenGui, elapsedSeconds);
     }
 
     public static RenderFrameRequest Extract(
@@ -39,7 +41,8 @@ public static partial class SceneRenderExtractor
         int width,
         int height,
         bool drawGrid,
-        bool drawScreenGui = true)
+        bool drawScreenGui = true,
+        double elapsedSeconds = 0.0)
     {
         ArgumentNullException.ThrowIfNull(world);
         if (width <= 0)
@@ -62,6 +65,8 @@ public static partial class SceneRenderExtractor
         RenderCamera camera = overrideCamera ?? ExtractCamera(context, aspectRatio);
         List<RenderItem> items = ExtractItems(context);
         List<RenderSprite> sprites = ExtractSprites(context);
+        Quaternion billboardRotation = CameraBillboardRotation(camera);
+        sprites.AddRange(ParticleExtractor.ExtractParticles(context, billboardRotation, elapsedSeconds));
         RenderLights lights = ExtractLights(context);
         RenderPost? post = ExtractPost(context);
         RenderOverlay overlay = drawScreenGui
@@ -72,6 +77,19 @@ public static partial class SceneRenderExtractor
             Post = post,
             Overlay = overlay
         };
+    }
+
+    // sprites face the camera when their rotation matches it; the view matrix is the
+    // inverse of the camera's world rotation, so transposing its rotation part undoes it
+    private static Quaternion CameraBillboardRotation(RenderCamera camera)
+    {
+        Matrix4x4 view = camera.View;
+        Matrix4x4 rotation = new(
+            view.M11, view.M21, view.M31, 0f,
+            view.M12, view.M22, view.M32, 0f,
+            view.M13, view.M23, view.M33, 0f,
+            0f, 0f, 0f, 1f);
+        return Quaternion.CreateFromRotationMatrix(rotation);
     }
 
     // post effects live on the camera entity; a broken custom effect warns and drops out of the chain

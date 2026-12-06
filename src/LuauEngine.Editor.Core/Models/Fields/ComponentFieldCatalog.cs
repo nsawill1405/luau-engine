@@ -19,6 +19,7 @@ public static partial class ComponentFieldCatalog
             TransformComponent => Array.Empty<ComponentField>(),
             CameraComponent camera => CameraFields(camera),
             LightComponent light => LightFields(light),
+            ParticleEmitterComponent particleEmitter => ParticleEmitterFields(particleEmitter),
             MeshRendererComponent mesh => MeshRendererFields(mesh),
             SpriteRendererComponent sprite => SpriteRendererFields(sprite),
             ScriptComponent script => ScriptFields(script),
@@ -91,7 +92,21 @@ public static partial class ComponentFieldCatalog
                 "Intensity",
                 () => light.Intensity,
                 value => light.Intensity = value,
-                minimum: 0.0)
+                minimum: 0.0),
+            ComponentField.Number(
+                nameof(LightComponent.InnerConeAngleDegrees),
+                "Inner Cone (deg)",
+                () => light.InnerConeAngleDegrees,
+                value => light.InnerConeAngleDegrees = value,
+                minimum: 0.0,
+                maximum: 90.0),
+            ComponentField.Number(
+                nameof(LightComponent.OuterConeAngleDegrees),
+                "Outer Cone (deg)",
+                () => light.OuterConeAngleDegrees,
+                value => light.OuterConeAngleDegrees = value,
+                minimum: 0.0,
+                maximum: 90.0)
         };
     }
 

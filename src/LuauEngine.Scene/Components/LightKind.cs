@@ -3,5 +3,6 @@ namespace LuauEngine.Scene;
 public enum LightKind
 {
     Directional,
-    Point
+    Point,
+    Spot
 }
