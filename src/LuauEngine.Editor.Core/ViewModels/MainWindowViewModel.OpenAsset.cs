@@ -15,6 +15,7 @@ public partial class MainWindowViewModel
         ".shader",
         ".post",
         ".material",
+        ".inputmap",
         ".json",
         ".txt",
         ".md",

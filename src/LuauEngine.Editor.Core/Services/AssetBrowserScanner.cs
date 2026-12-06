@@ -219,6 +219,7 @@ internal static class AssetBrowserScanner
                 AssetType.Shader => AssetEntryKind.Shader,
                 AssetType.PostEffect => AssetEntryKind.PostEffect,
                 AssetType.Prefab => AssetEntryKind.Prefab,
+                AssetType.InputMap => AssetEntryKind.InputMap,
                 _ => AssetEntryKind.File
             };
         }
@@ -234,6 +235,7 @@ internal static class AssetBrowserScanner
             ".material" => AssetEntryKind.Material,
             ".shader" => AssetEntryKind.Shader,
             ".post" => AssetEntryKind.PostEffect,
+            ".inputmap" => AssetEntryKind.InputMap,
             _ => AssetEntryKind.File
         };
     }
@@ -252,6 +254,7 @@ internal static class AssetBrowserScanner
             AssetEntryKind.Shader => "Shader",
             AssetEntryKind.PostEffect => "Post Effect",
             AssetEntryKind.Prefab => "Prefab",
+            AssetEntryKind.InputMap => "Input Map",
             _ => "File"
         };
     }

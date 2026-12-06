@@ -137,6 +137,7 @@ public sealed partial class AssetDatabase
             AssetType.Shader => Importers.ShaderImporter.Import(sourcePath),
             AssetType.PostEffect => Importers.PostEffectImporter.Import(sourcePath),
             AssetType.Prefab => new PrefabData(SceneSerializer.Deserialize(File.ReadAllText(sourcePath))),
+            AssetType.InputMap => Importers.InputMapImporter.Import(sourcePath),
             _ => throw new AssetImportException("Unsupported asset type " + record.Type + ".")
         };
     }
@@ -162,6 +163,7 @@ public sealed partial class AssetDatabase
             AssetType.Shader => typeof(ShaderData),
             AssetType.PostEffect => typeof(PostEffectData),
             AssetType.Prefab => typeof(PrefabData),
+            AssetType.InputMap => typeof(LuauEngine.Runtime.InputMap),
             _ => throw new AssetImportException("Unsupported asset type " + type + ".")
         };
     }

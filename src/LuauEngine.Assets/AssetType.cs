@@ -10,5 +10,6 @@ public enum AssetType
     Material,
     Shader,
     PostEffect,
-    Prefab
+    Prefab,
+    InputMap
 }

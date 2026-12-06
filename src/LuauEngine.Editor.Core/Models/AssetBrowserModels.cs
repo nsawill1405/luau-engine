@@ -15,6 +15,7 @@ public enum AssetEntryKind
     Shader,
     PostEffect,
     Prefab,
+    InputMap,
     File
 }
 

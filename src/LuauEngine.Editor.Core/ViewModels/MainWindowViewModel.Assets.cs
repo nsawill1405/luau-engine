@@ -144,6 +144,7 @@ public partial class MainWindowViewModel
             AssetType.Shader => "Shader",
             AssetType.PostEffect => "Post Effect",
             AssetType.Prefab => "Prefab",
+            AssetType.InputMap => "Input Map",
             _ => type.ToString()
         };
     }

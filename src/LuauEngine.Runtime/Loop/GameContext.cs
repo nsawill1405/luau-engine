@@ -20,7 +20,13 @@ public sealed class GameContext
 
     public InputState Input { get; }
 
-    public InputMap InputMap { get; }
+    public InputMap InputMap { get; private set; }
+
+    internal void SetInputMap(InputMap inputMap)
+    {
+        ArgumentNullException.ThrowIfNull(inputMap);
+        InputMap = inputMap;
+    }
 
     public GameTime Time { get; internal set; }
 }

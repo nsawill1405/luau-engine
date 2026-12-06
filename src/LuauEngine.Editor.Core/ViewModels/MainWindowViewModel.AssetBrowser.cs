@@ -268,6 +268,12 @@ public partial class MainWindowViewModel
         CreateAssetFile("new_post_effect", ".post", AssetFileTemplates.DefaultPostEffectContent, openAfterCreate: true);
     }
 
+    [RelayCommand]
+    private void CreateNewInputMap()
+    {
+        CreateAssetFile("input", ".inputmap", AssetFileTemplates.DefaultInputMapContent, openAfterCreate: false);
+    }
+
     private void CreateAssetFile(string baseName, string extension, string content, bool openAfterCreate)
     {
         string? directory = CurrentAssetFolderFullPath();

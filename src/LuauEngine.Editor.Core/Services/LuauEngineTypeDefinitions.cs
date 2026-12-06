@@ -14,11 +14,24 @@ public static class LuauEngineTypeDefinitions
         string keyUnion = BuildStringLiteralUnion(
             Enum.GetNames<Key>().Where(name => name != nameof(Key.Unknown)),
             includeStringFallback: true);
+        InputMap inputMap = InputMap.Default;
+        if (assets is not null)
+        {
+            try
+            {
+                inputMap = Gameplay.InputMapResolver.Resolve(assets);
+            }
+            catch (InvalidOperationException)
+            {
+                inputMap = InputMap.Default;
+            }
+        }
+
         string actionUnion = BuildStringLiteralUnion(
-            InputMap.Default.ActionNames.OrderBy(name => name, StringComparer.Ordinal),
+            inputMap.ActionNames.OrderBy(name => name, StringComparer.Ordinal),
             includeStringFallback: true);
         string axisUnion = BuildStringLiteralUnion(
-            InputMap.Default.AxisNames.OrderBy(name => name, StringComparer.Ordinal),
+            inputMap.AxisNames.OrderBy(name => name, StringComparer.Ordinal),
             includeStringFallback: true);
 
         IEnumerable<string> entityNames = document is null

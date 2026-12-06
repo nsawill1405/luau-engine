@@ -8,6 +8,8 @@ public sealed class InputMap
 {
     private readonly Dictionary<string, InputAction> _actions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, InputAxis> _axes = new(StringComparer.Ordinal);
+    private readonly List<InputAction> _actionList = new();
+    private readonly List<InputAxis> _axisList = new();
 
     public InputMap(IEnumerable<InputAction> actions, IEnumerable<InputAxis> axes)
     {
@@ -19,6 +21,8 @@ public sealed class InputMap
             {
                 throw new ArgumentException("Input action '" + action.Name + "' is defined twice.", nameof(actions));
             }
+
+            _actionList.Add(action);
         }
 
         foreach (InputAxis axis in axes)
@@ -27,6 +31,8 @@ public sealed class InputMap
             {
                 throw new ArgumentException("Input axis '" + axis.Name + "' is defined twice.", nameof(axes));
             }
+
+            _axisList.Add(axis);
         }
     }
 
@@ -35,6 +41,10 @@ public sealed class InputMap
     public IReadOnlyCollection<string> ActionNames => _actions.Keys;
 
     public IReadOnlyCollection<string> AxisNames => _axes.Keys;
+
+    public IReadOnlyList<InputAction> Actions => _actionList;
+
+    public IReadOnlyList<InputAxis> Axes => _axisList;
 
     public bool ActionDown(InputState input, string actionName)
     {

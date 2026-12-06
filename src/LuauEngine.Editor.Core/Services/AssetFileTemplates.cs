@@ -35,6 +35,15 @@ public static class AssetFileTemplates
         "    OutColor = vec4(1.0, 1.0, 1.0, 1.0);\n" +
         "}\n";
 
+
+    public static string DefaultInputMapContent
+    {
+        get
+        {
+            return LuauEngine.Runtime.InputMapSerializer.DefaultJson();
+        }
+    }
+
     public const string DefaultPostEffectContent =
         "void shader_main()\n" +
         "{\n" +
