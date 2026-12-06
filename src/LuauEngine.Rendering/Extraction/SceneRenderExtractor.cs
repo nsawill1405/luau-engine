@@ -65,6 +65,8 @@ public static partial class SceneRenderExtractor
         RenderCamera camera = overrideCamera ?? ExtractCamera(context, aspectRatio);
         List<RenderItem> items = ExtractItems(context);
         List<RenderSprite> sprites = ExtractSprites(context);
+        sprites.AddRange(ExtractSpriteAnimations(context, elapsedSeconds));
+        sprites.AddRange(ExtractTilemaps(context));
         Quaternion billboardRotation = CameraBillboardRotation(camera);
         sprites.AddRange(ParticleExtractor.ExtractParticles(context, billboardRotation, elapsedSeconds));
         RenderLights lights = ExtractLights(context);

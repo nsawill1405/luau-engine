@@ -57,6 +57,22 @@ public static class SceneViewBuilder
                 emitter.MaxParticles),
             MeshRendererComponent mesh => new MeshRendererView(mesh.MeshAssetId, mesh.MaterialAssetId),
             SpriteRendererComponent sprite => new SpriteRendererView(sprite.SpriteAssetId, sprite.SortingOrder),
+            TilemapComponent tilemap => new TilemapView(
+                tilemap.TilesetAssetId,
+                tilemap.Width,
+                tilemap.Height,
+                tilemap.CellSize,
+                tilemap.SortingOrder,
+                tilemap.CollisionEnabled,
+                tilemap.CollisionLayer,
+                tilemap.CollisionMask,
+                tilemap.Tiles.ToArray()),
+            SpriteAnimatorComponent animator => new SpriteAnimatorView(
+                animator.AnimationAssetId,
+                animator.InitialClip,
+                animator.AutoPlay,
+                animator.Speed,
+                animator.SortingOrder),
             ScriptComponent script => new ScriptView(script.ScriptAssetId),
             NetworkReplicationComponent replication => new NetworkReplicationView(
                 replication.ReplicateTransform,

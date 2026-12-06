@@ -263,9 +263,31 @@ public partial class MainWindowViewModel
     }
 
     [RelayCommand]
+    private void CreateNewSpriteAnimation()
+    {
+        CreateAssetFile(
+            "new_sprite_animation",
+            ".spriteanim",
+            AssetFileTemplates.DefaultSpriteAnimationContent,
+            openAfterCreate: true);
+    }
+
+    [RelayCommand]
+    private void CreateNewTileset()
+    {
+        CreateAssetFile("new_tileset", ".tileset", AssetFileTemplates.DefaultTilesetContent, openAfterCreate: true);
+    }
+
+    [RelayCommand]
     private void CreateNewPostEffect()
     {
         CreateAssetFile("new_post_effect", ".post", AssetFileTemplates.DefaultPostEffectContent, openAfterCreate: true);
+    }
+
+    [RelayCommand]
+    private void CreateNewInputMap()
+    {
+        CreateAssetFile("input", ".inputmap", AssetFileTemplates.DefaultInputMapContent, openAfterCreate: false);
     }
 
     private void CreateAssetFile(string baseName, string extension, string content, bool openAfterCreate)

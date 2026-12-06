@@ -175,4 +175,21 @@ public sealed class AssetDatabaseTests
         AssetRefreshError error = Assert.Single(result.Errors);
         Assert.Contains(expectedMessage, error.Message);
     }
+
+    [Fact]
+    public void InputMapAssetsImportAsRuntimeInputMaps()
+    {
+        using TempAssetProject project = new();
+        project.WriteAsset("input.inputmap", LuauEngine.Runtime.InputMapSerializer.DefaultJson());
+        AssetDatabase database = new(project.RootPath);
+        database.Refresh();
+
+        AssetRecord record = Assert.Single(database.Assets);
+        LuauEngine.Runtime.InputMap map = database.Load<LuauEngine.Runtime.InputMap>(record.Id);
+
+        Assert.Equal(AssetType.InputMap, record.Type);
+        Assert.Contains("jump", map.ActionNames);
+        Assert.Contains("move", map.AxisNames);
+    }
+
 }

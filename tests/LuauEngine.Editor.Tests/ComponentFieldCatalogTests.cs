@@ -8,7 +8,7 @@ namespace LuauEngine.Editor.Tests;
 
 public sealed class ComponentFieldCatalogTests
 {
-    private const int DescribableComponentCount = 21;
+    private const int DescribableComponentCount = 23;
 
     [Fact]
     public void CatalogListsEveryPublicSettablePropertyOfEveryDescribableComponent()
@@ -136,6 +136,12 @@ public sealed class ComponentFieldCatalogTests
         PropertyInfo[] properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
         return properties
             .Where(property => property.SetMethod is not null && property.SetMethod.IsPublic)
+            .Where(property => type != typeof(TilemapComponent) || property.Name != nameof(TilemapComponent.Tiles))
+            .Where(property => type != typeof(SpriteAnimatorComponent) ||
+                property.Name is not nameof(SpriteAnimatorComponent.ActiveClip)
+                    and not nameof(SpriteAnimatorComponent.ActiveClipTime)
+                    and not nameof(SpriteAnimatorComponent.ActiveFrame)
+                    and not nameof(SpriteAnimatorComponent.RuntimePlaying))
             .Select(property => property.Name)
             .Order()
             .ToList();

@@ -38,6 +38,7 @@ internal sealed class ScriptTestHarness : IDisposable
         System = new ScriptGameSystem(
             Assets, Physics, Audio, Logs.Add, callBudget, physics2D,
             runOnFilter: runOnFilter, networkHooks: networkHooks);
+        systems.Add(new SpriteAnimationSystem(Assets));
         systems.Add(System);
         if (Physics is not null)
         {
@@ -46,6 +47,7 @@ internal sealed class ScriptTestHarness : IDisposable
 
         if (Physics2D is not null)
         {
+            systems.Add(new TilemapCollisionSystem());
             systems.Add(new PhysicsGameSystem2D(Physics2D));
         }
 

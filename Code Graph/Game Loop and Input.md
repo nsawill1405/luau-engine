@@ -37,6 +37,9 @@ tags:
 
 `GameLoop.RemoveSystem` and `GameLoop.InsertSystem` swap systems between ticks: removal runs the system's `Stop` right away, insertion runs its `Start`, and both reject unknown or duplicate systems. Host migration uses them to turn a client session into a host session in place, keeping the system order rules (input before scripts, replication after physics).
 
+
+`SpriteAnimationSystem` runs before scripts in play sessions. It initializes `SpriteAnimatorComponent` runtime state from the initial clip and advances active clips on the fixed timestep. Looping clips wrap clip time; non-looping clips stop on the final frame. Scripts switch or pause clips through the `animation` namespace in [[Script System]].
+
 ## Links
 
 - Steps [[Physics]] and [[Audio]] against the [[Scene ECS Model]].

@@ -42,6 +42,39 @@ public sealed class EditorPlayModeTests
         Assert.False(viewModel.IsDirty);
     }
 
+
+    [Fact]
+    public void ProjectInputMapRemapsPlayModeInput()
+    {
+        using StarterProjectCopy project = new();
+        string json = LuauEngine.Runtime.InputMapSerializer.DefaultJson().Replace(
+            "[\"D\", \"Right\"]",
+            "[\"H\", \"Right\"]");
+        File.WriteAllText(Path.Combine(project.RootPath, "assets", "input.inputmap"), json);
+
+        MainWindowViewModel viewModel = OpenStarterScene(project);
+        viewModel.TogglePlayCommand.Execute(null);
+        double startX = PlayerPosition(viewModel.PlayWorld!).X;
+        viewModel.PlayKeyDown(Runtime.Key.D);
+        for (int frame = 0; frame < 20; frame++)
+        {
+            viewModel.AdvancePlay(FrameSeconds);
+        }
+
+        double xAfterD = PlayerPosition(viewModel.PlayWorld!).X;
+        viewModel.PlayKeyUp(Runtime.Key.D);
+        viewModel.PlayKeyDown(Runtime.Key.H);
+        for (int frame = 0; frame < 20; frame++)
+        {
+            viewModel.AdvancePlay(FrameSeconds);
+        }
+
+        double xAfterH = PlayerPosition(viewModel.PlayWorld!).X;
+        Assert.Equal(startX, xAfterD);
+        Assert.True(xAfterH > xAfterD, "expected H to move right after remapping, x " + xAfterH);
+        viewModel.TogglePlayCommand.Execute(null);
+    }
+
     [Fact]
     public void PauseFreezesTheWorldAndResumeContinues()
     {

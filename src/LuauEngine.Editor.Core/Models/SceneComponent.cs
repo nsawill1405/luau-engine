@@ -30,6 +30,8 @@ public sealed class SceneComponent
             ParticleEmitterComponent => new SceneComponent("Particle Emitter", "VFX", component),
             MeshRendererComponent => new SceneComponent("Mesh", "Object", component),
             SpriteRendererComponent => new SceneComponent("Sprite", "Object", component),
+            TilemapComponent => new SceneComponent("Tilemap", "Object", component),
+            SpriteAnimatorComponent => new SceneComponent("Sprite Animator", "Object", component),
             ScriptComponent => new SceneComponent("Luau Script", "Scripting", component),
             NetworkReplicationComponent => new SceneComponent("Network Replication", "Network", component),
             NetworkPlayerComponent => new SceneComponent("Network Player", "Network", component),

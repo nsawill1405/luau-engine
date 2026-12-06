@@ -16,7 +16,13 @@
 
 The goal is a practical engine, not a Roblox clone. It should feel quick and approachable like Roblox, while keeping the explicit scenes, prefabs, components, lifecycle methods, and ownership rules that make Unity projects easier to reason about.
 
-![Luau Engine editor shell](docs/media/editor-shell.png)
+![Luau Engine editor editing Coin Run](docs/media/editor-shell.png)
+
+*The editor running the Coin Run sample: viewport, Explorer, Properties, and Assets in one workspace.*
+
+![Coin Run playing inside the editor viewport](docs/media/coin-run-play-mode.png)
+
+*Play mode running the same scene in the editor viewport, with scripts, physics, rendering, and input active.*
 
 ## Status
 
@@ -32,7 +38,7 @@ Start at [docs/README.md](docs/README.md):
 - [Luau scripting API](docs/scripting-api.md) (lifecycle callbacks and all 12 runtime namespaces)
 - [ScreenGui and UI](docs/screengui.md) (visual UI design in the viewport and Luau button/HUD controls)
 - [Shaders and post-processing](docs/shaders-and-postfx.md) (`.material`, `.shader`, and `.post` authoring)
-- [Scene format](docs/scene-format.md) (JSON schema, all 20 components, validation rules)
+- [Scene format](docs/scene-format.md) (JSON schema, all 23 components, validation rules)
 - [Co-op networking](docs/networking.md) (direct encrypted sessions, NAT introducer, Steam lobbies)
 - [Engine design](DESIGN.md) and [architecture stack validation](docs/validation/architecture-stack.md)
 
@@ -73,7 +79,7 @@ dotnet run --project tools/LuauEngine.RenderScene -c Release -- \
 
 ## Scripting
 
-Scenes carry behaviour in Luau scripts. Add a `script` component pointing at a `.luau` asset, and the script system runs lifecycle methods on one instance per entity: `start`, `update(dt)`, `fixed_update(dt)`, `destroy`, and physics callbacks such as `on_contact_began(other)`. Scripts use engine namespaces like `transform`, `input`, `time`, `physics`, `audio`, `scene`, `state`, `render` and `log`:
+Scenes carry behaviour in Luau scripts. Add a `script` component pointing at a `.luau` asset, and the script system runs lifecycle methods on one instance per entity: `start`, `update(dt)`, `fixed_update(dt)`, `destroy`, and physics callbacks such as `on_contact_began(other)`. Scripts use engine namespaces like `transform`, `input`, `time`, `physics`, `audio`, `scene`, `state`, `render`, `tilemap`, `animation` and `log`:
 
 ```lua
 local Player = { speed = 6 }

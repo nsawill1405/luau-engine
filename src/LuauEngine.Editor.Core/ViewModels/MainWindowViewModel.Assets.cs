@@ -144,6 +144,9 @@ public partial class MainWindowViewModel
             AssetType.Shader => "Shader",
             AssetType.PostEffect => "Post Effect",
             AssetType.Prefab => "Prefab",
+            AssetType.InputMap => "Input Map",
+            AssetType.Tileset => "Tileset",
+            AssetType.SpriteAnimation => "Sprite Animation",
             _ => type.ToString()
         };
     }

@@ -50,6 +50,12 @@ public sealed class GameLoop
 
     public IReadOnlyList<IGameSystem> Systems => _systems;
 
+    // input maps stay immutable; swapping the instance between ticks keeps live rebinding deterministic
+    public void SetInputMap(InputMap inputMap)
+    {
+        Context.SetInputMap(inputMap);
+    }
+
     public bool IsRunning => _state == GameLoopState.Running;
 
     public bool IsEnabled(IGameSystem system)

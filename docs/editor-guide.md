@@ -104,7 +104,7 @@ Use the trash icon on any non-Transform component card to remove it.
 The **Assets** tab in the bottom dock provides a two-pane Unity-style file browser backed directly by the project's `assets/` folder:
 
 - Left pane: expandable folder tree (including empty folders).
-- Right pane: icon grid or list view with breadcrumbs, Up button, recursive search, `+ Create` menu (`Folder`, `Luau Script`, `Material`, `Shader`, `Post Effect`), icon size slider, and right-click context menu (`Open`, `Reveal in Finder`, `New ...`).
+- Right pane: icon grid or list view with breadcrumbs, Up button, recursive search, `+ Create` menu (`Folder`, `Luau Script`, `Material`, `Shader`, `Post Effect`, `Input Map`, `Tileset`, `Sprite Animation`), icon size slider, and right-click context menu (`Open`, `Reveal in Finder`, `New ...`).
 
 ### Opening scripts and getting Luau IntelliSense
 
@@ -116,15 +116,22 @@ Pick your preferred editor from the **IDE** dropdown in the Assets toolbar (`Aut
 - **Drag onto Explorer nodes.** Dragging an asset onto an Explorer object applies it: a script attaches or retargets a `Luau Script` component, a mesh or material retargets or adds a `Mesh` renderer (material drops default to a cube mesh), a texture retargets or adds a `Sprite`, an audio clip retargets or adds an `Audio Source`, and a `.prefab` instantiates as a child of the drop target. Every drop is one undoable edit.
 - **Live hot-reload.** Saving any file under `assets/` in an external editor refreshes the project automatically. Textures, meshes, materials and shaders update in the viewport on the next frame, scripts reload live inside a running play session when the new code compiles (a syntax error keeps the old instance running and logs the problem), and Inspector fields rebuild when a script's `-- @field` declarations change.
 - **Material inspector.** Selecting a `.material` file shows a Material Asset card in the Inspector with base color, roughness, metallic, texture and shader fields. `Apply` validates and writes the file, and the viewport picks the change up immediately.
+- **Input map inspector.** Selecting a `.inputmap` shows editable action and axis rows. Saving validates strict JSON, and a running play session hot-reloads the bindings.
+- **Sprite animation inspector.** Selecting a `.spriteanim` shows atlas settings and editable clip rows. `Sprite Animator` components preview automatic playback directly in the Edit-mode viewport.
 - **Built-in primitive meshes.** The mesh picker in the Inspector offers `Built-in: Cube`, `Sphere`, `Cylinder`, `Capsule` and `Plane` (the `builtin:cube` family of ids). They need no asset files and render with zero warnings.
 
 Whenever a project opens or a script is launched, the editor generates workspace metadata automatically:
 
-- `.luau-engine/luau-engine.d.luau`. Full Luau type declarations for all 12 runtime namespaces plus dynamic string-literal autocomplete for every `Key`, default input action/axis, entity name in the open scene, and project audio clip GUID.
+- `.luau-engine/luau-engine.d.luau`. Full Luau type declarations for all 12 runtime namespaces plus dynamic string-literal autocomplete for every `Key`, project input action/axis, entity name in the open scene, and project audio clip GUID.
 - `.luau-engine/luau-engine.docs.json`. Hover documentation for every engine API function.
 - `.luaurc`. Configured for `nonstrict` checking.
 - `.vscode/settings.json` and `.vscode/extensions.json`. Wires `JohnnyMorganz.luau-lsp` in standard mode (`luau-lsp.types.roblox = false`) and associates `*.luau` with Luau, `*.shader`/`*.post` with GLSL, and `*.material`/`*.scene` with JSON.
-- `.vscode/luau-engine.code-snippets`. Snippets `le-script`, `le-fixed`, `le-trigger`, `le-contact`, `le-raycast`, `le-hud`, `le-button`, `le-sync`, `le-shader`, and `le-post`.
+- `.vscode/luau-engine.code-snippets`. Snippets `le-script`, `le-fixed`, `le-trigger`, `le-contact`, `le-raycast`, `le-hud`, `le-button`, `le-anim`, `le-sync`, `le-shader`, and `le-post`.
+
+
+## Tilemap painting
+
+Add a `Tilemap` component and select that object. In Select mode the bottom-center viewport palette chooses the active tile id with `+` and `−` or switches to **Erase**. Left-click or drag across the grid to paint cells; a full stroke is one undo entry. Painting works on the tilemap plane but does not block Move, Rotate, or Scale gizmos. See [Tilemaps and grid levels](tilemaps.md).
 
 ## Prefabs
 

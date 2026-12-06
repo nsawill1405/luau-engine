@@ -82,6 +82,7 @@ public partial class MainWindowViewModel : IComponentFieldHost
         RebuildComponentEditors();
         RemoveComponentCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsGuiElementSelected));
+        OnPropertyChanged(nameof(IsTilemapSelected));
         SetSelectedGuiAnchorCommand.NotifyCanExecuteChanged();
         NotifyComponentCommands();
         NotifyHierarchyCommands();

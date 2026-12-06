@@ -14,11 +14,24 @@ public static class LuauEngineTypeDefinitions
         string keyUnion = BuildStringLiteralUnion(
             Enum.GetNames<Key>().Where(name => name != nameof(Key.Unknown)),
             includeStringFallback: true);
+        InputMap inputMap = InputMap.Default;
+        if (assets is not null)
+        {
+            try
+            {
+                inputMap = Gameplay.InputMapResolver.Resolve(assets);
+            }
+            catch (InvalidOperationException)
+            {
+                inputMap = InputMap.Default;
+            }
+        }
+
         string actionUnion = BuildStringLiteralUnion(
-            InputMap.Default.ActionNames.OrderBy(name => name, StringComparer.Ordinal),
+            inputMap.ActionNames.OrderBy(name => name, StringComparer.Ordinal),
             includeStringFallback: true);
         string axisUnion = BuildStringLiteralUnion(
-            InputMap.Default.AxisNames.OrderBy(name => name, StringComparer.Ordinal),
+            inputMap.AxisNames.OrderBy(name => name, StringComparer.Ordinal),
             includeStringFallback: true);
 
         IEnumerable<string> entityNames = document is null
@@ -154,6 +167,24 @@ public static class LuauEngineTypeDefinitions
             mouse_pressed: (button: MouseButton) -> boolean,
             wheel: () -> number,
             screen_size: () -> (number, number),
+        }
+
+        declare animation: {
+            play: (entity: EntityId, clipName: string) -> (),
+            pause: (entity: EntityId) -> (),
+            resume: (entity: EntityId) -> (),
+            stop: (entity: EntityId) -> (),
+            set_speed: (entity: EntityId, speed: number) -> (),
+            current_clip: (entity: EntityId) -> string,
+            current_frame: (entity: EntityId) -> number,
+            is_playing: (entity: EntityId) -> boolean,
+        }
+
+        declare tilemap: {
+            get_tile: (entity: EntityId, x: number, y: number) -> number,
+            set_tile: (entity: EntityId, x: number, y: number, tileId: number) -> (),
+            width: (entity: EntityId) -> number,
+            height: (entity: EntityId) -> number,
         }
 
         declare time: {

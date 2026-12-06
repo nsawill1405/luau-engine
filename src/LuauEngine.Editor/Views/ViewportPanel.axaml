@@ -94,6 +94,46 @@
                 Background="Transparent"
                 ToolTip.Tip="Click an axis to align camera, or drag to orbit" />
 
+
+        <!-- Tilemap paint palette shown only while a tilemap object is selected -->
+        <Border HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,10"
+                IsVisible="{Binding IsTilemapSelected}"
+                Background="#CC191A1F"
+                BorderBrush="#2EFFFFFF"
+                BorderThickness="1"
+                CornerRadius="7"
+                Padding="5,3">
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <TextBlock Text="Tilemap" FontSize="11" Foreground="{StaticResource EditorTextMutedBrush}" VerticalAlignment="Center" />
+            <Button Content="−"
+                    Classes="ghost"
+                    Command="{Binding DecrementTilemapTileCommand}"
+                    Padding="7,1"
+                    MinHeight="20"
+                    CornerRadius="4"
+                    ToolTip.Tip="Previous tile id" />
+            <TextBlock Text="{Binding TilemapPaintTileId, StringFormat='Tile {0}'}" FontSize="11" MinWidth="46" TextAlignment="Center" VerticalAlignment="Center" />
+            <Button Content="+"
+                    Classes="ghost"
+                    Command="{Binding IncrementTilemapTileCommand}"
+                    Padding="7,1"
+                    MinHeight="20"
+                    CornerRadius="4"
+                    ToolTip.Tip="Next tile id" />
+            <Border Width="1" Height="12" Background="#28FFFFFF" VerticalAlignment="Center" />
+            <Button Content="Erase"
+                    Classes="ghost"
+                    Classes.toolActive="{Binding TilemapEraseMode}"
+                    Command="{Binding ToggleTilemapEraseModeCommand}"
+                    Padding="7,1"
+                    MinHeight="20"
+                    CornerRadius="4"
+                    ToolTip.Tip="Erase cells instead of painting" />
+          </StackPanel>
+        </Border>
+
         <!-- Bottom-left mode & render warning pill -->
         <Border HorizontalAlignment="Left"
                 VerticalAlignment="Bottom"

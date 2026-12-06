@@ -283,6 +283,159 @@
                 </Border>
                 </Grid>
 
+                <!-- input map asset editor for the selected .inputmap in the assets dock -->
+                <Grid IsVisible="{Binding HasSelectedInputMapEditor}">
+                <Border x:Name="InputMapAssetEditorCard"
+                        Background="{StaticResource EditorInputBrush}"
+                        BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="8"
+                        Margin="0,6,0,0"
+                        DataContext="{Binding SelectedInputMapEditor}">
+                  <StackPanel Spacing="7">
+                    <TextBlock Text="{Binding AssetName, StringFormat='Input Map: {0}'}" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{Binding RelativePath}" FontSize="10" Foreground="{StaticResource EditorTextSecondaryBrush}" />
+                    <TextBlock Text="Bindings are comma-separated key names (Space, A, LeftShift) or mouse buttons (MouseLeft, MouseRight, MouseMiddle)."
+                               FontSize="10"
+                               Foreground="{StaticResource EditorTextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                      <TextBlock Text="Actions" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Content="+ Action" Padding="7,2" MinHeight="22" FontSize="10.5" Command="{Binding AddActionCommand}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Actions}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:InputActionRowViewModel}">
+                          <Grid ColumnDefinitions="82,*,Auto" Margin="0,0,0,5">
+                            <TextBox Text="{Binding Name, Mode=TwoWay}" MinHeight="26" FontSize="11" />
+                            <TextBox Grid.Column="1" Text="{Binding BindingsText, Mode=TwoWay}" MinHeight="26" FontSize="11" Margin="5,0" />
+                            <Button Grid.Column="2" Content="×" Width="24" MinHeight="24" Padding="0" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove action" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,3,0,0">
+                      <TextBlock Text="Axes" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Content="+ Axis" Padding="7,2" MinHeight="22" FontSize="10.5" Command="{Binding AddAxisCommand}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Axes}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:InputAxisRowViewModel}">
+                          <Border BorderBrush="{StaticResource EditorBorderSoftBrush}" BorderThickness="1" CornerRadius="4" Padding="5" Margin="0,0,0,5">
+                            <StackPanel Spacing="4">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Text="{Binding Name, Mode=TwoWay}" MinHeight="26" FontSize="11" />
+                                <Button Grid.Column="1" Content="×" Width="24" MinHeight="24" Padding="0" Margin="5,0,0,0" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove axis" />
+                              </Grid>
+                              <Grid ColumnDefinitions="42,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                                <TextBlock Text="-X" VerticalAlignment="Center" FontSize="10" />
+                                <TextBox Grid.Column="1" Text="{Binding NegativeXText, Mode=TwoWay}" MinHeight="24" FontSize="10.5" />
+                                <TextBlock Grid.Row="1" Text="+X" VerticalAlignment="Center" FontSize="10" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PositiveXText, Mode=TwoWay}" MinHeight="24" FontSize="10.5" />
+                                <TextBlock Grid.Row="2" Text="-Y" VerticalAlignment="Center" FontSize="10" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding NegativeYText, Mode=TwoWay}" MinHeight="24" FontSize="10.5" />
+                                <TextBlock Grid.Row="3" Text="+Y" VerticalAlignment="Center" FontSize="10" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding PositiveYText, Mode=TwoWay}" MinHeight="24" FontSize="10.5" />
+                              </Grid>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{Binding ValidationError}"
+                               IsVisible="{Binding HasValidationError}"
+                               Foreground="{StaticResource EditorDangerBrush}"
+                               FontSize="10.5"
+                               TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button Content="Save Input Map"
+                              HorizontalAlignment="Left"
+                              Padding="10,4"
+                              Command="{Binding SaveCommand}" />
+                      <Button Content="Reset Defaults"
+                              HorizontalAlignment="Left"
+                              Padding="10,4"
+                              Command="{Binding ResetToDefaultsCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+                </Grid>
+
+
+                <!-- sprite animation asset editor for the selected .spriteanim in the assets dock -->
+                <Grid IsVisible="{Binding HasSelectedSpriteAnimationEditor}">
+                <Border x:Name="SpriteAnimationAssetEditorCard"
+                        Background="{StaticResource EditorInputBrush}"
+                        BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="8"
+                        Margin="0,6,0,0"
+                        DataContext="{Binding SelectedSpriteAnimationEditor}">
+                  <StackPanel Spacing="7">
+                    <TextBlock Text="{Binding AssetName, StringFormat='Sprite Animation: {0}'}" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{Binding RelativePath}" FontSize="10" Foreground="{StaticResource EditorTextSecondaryBrush}" />
+                    <TextBlock Text="Frames are comma-separated atlas indices counted left-to-right, top-to-bottom. Paste a texture asset id from the Assets browser."
+                               FontSize="10"
+                               Foreground="{StaticResource EditorTextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+
+                    <Grid ColumnDefinitions="82,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="5">
+                      <TextBlock Text="Texture" FontSize="10.5" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Text="{Binding TextureAssetId, Mode=TwoWay}" MinHeight="25" FontSize="10.5" />
+                      <TextBlock Grid.Row="1" Text="Frame width" FontSize="10.5" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding FrameWidthText, Mode=TwoWay}" MinHeight="25" FontSize="10.5" />
+                      <TextBlock Grid.Row="2" Text="Frame height" FontSize="10.5" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding FrameHeightText, Mode=TwoWay}" MinHeight="25" FontSize="10.5" />
+                      <TextBlock Grid.Row="3" Text="Spacing" FontSize="10.5" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding SpacingText, Mode=TwoWay}" MinHeight="25" FontSize="10.5" />
+                      <TextBlock Grid.Row="4" Text="Margin" FontSize="10.5" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding MarginText, Mode=TwoWay}" MinHeight="25" FontSize="10.5" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                      <TextBlock Text="Clips" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Content="+ Clip" Padding="7,2" MinHeight="22" FontSize="10.5" Command="{Binding AddClipCommand}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Clips}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:SpriteAnimationClipRowViewModel}">
+                          <Border BorderBrush="{StaticResource EditorBorderSoftBrush}" BorderThickness="1" CornerRadius="4" Padding="5" Margin="0,0,0,5">
+                            <StackPanel Spacing="4">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Text="{Binding Name, Mode=TwoWay}" MinHeight="26" FontSize="11" />
+                                <Button Grid.Column="1" Content="×" Width="24" MinHeight="24" Padding="0" Margin="5,0,0,0" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove clip" />
+                              </Grid>
+                              <Grid ColumnDefinitions="68,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                                <TextBlock Text="Frames" FontSize="10" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" Text="{Binding FramesText, Mode=TwoWay}" MinHeight="24" FontSize="10.5" />
+                                <TextBlock Grid.Row="1" Text="FPS" FontSize="10" VerticalAlignment="Center" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding FramesPerSecondText, Mode=TwoWay}" MinHeight="24" FontSize="10.5" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" Content="Loop" IsChecked="{Binding Loop, Mode=TwoWay}" FontSize="10.5" />
+                              </Grid>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{Binding ValidationError}"
+                               IsVisible="{Binding HasValidationError}"
+                               Foreground="{StaticResource EditorDangerBrush}"
+                               FontSize="10.5"
+                               TextWrapping="Wrap" />
+                    <Button Content="Save Sprite Animation"
+                            HorizontalAlignment="Left"
+                            Padding="10,4"
+                            Command="{Binding SaveCommand}" />
+                  </StackPanel>
+                </Border>
+                </Grid>
+
                 <!-- Unity-style Add Component button and searchable picker -->
                 <Button x:Name="AddComponentButton"
                         HorizontalAlignment="Stretch"

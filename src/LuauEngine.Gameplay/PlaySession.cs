@@ -15,6 +15,7 @@ public sealed partial class PlaySession : IDisposable
 {
     private static readonly HudFrame EmptyHud = new();
 
+    private readonly AssetDatabase? assets;
     private readonly AudioSystem audio;
     private readonly GameLoop loop;
     private readonly ScriptGameSystem? scripts;
@@ -33,6 +34,7 @@ public sealed partial class PlaySession : IDisposable
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(scriptLog);
         World = world;
+        this.assets = assets;
         NetworkMode = network?.Mode ?? NetworkPlayMode.Offline;
 
         audio = new AudioSystem(new AudioSettings(Output: audioOutput));
@@ -54,6 +56,8 @@ public sealed partial class PlaySession : IDisposable
         {
             systems.Add(clientSystem);
         }
+
+        systems.Add(new SpriteAnimationSystem(assets));
 
         if (SceneScripting.HasScripts(world))
         {
@@ -77,6 +81,7 @@ public sealed partial class PlaySession : IDisposable
 
         if (physics2D is not null)
         {
+            systems.Add(new TilemapCollisionSystem());
             systems.Add(new PhysicsGameSystem2D(physics2D));
         }
 
@@ -92,7 +97,7 @@ public sealed partial class PlaySession : IDisposable
         clientSystem?.AttachScripts(scripts);
 
         Input = new InputState();
-        loop = new GameLoop(world, systems, Input, InputMap.Default);
+        loop = new GameLoop(world, systems, Input, InputMapResolver.Resolve(assets));
         loop.SystemFailed += OnSystemFailed;
     }
 
@@ -135,6 +140,12 @@ public sealed partial class PlaySession : IDisposable
     public HudFrame Hud => scripts?.Hud ?? EmptyHud;
 
     public ScriptGameSystem? Scripts => scripts;
+
+    // picks up a saved .inputmap while play mode is already running; invalid files leave the old map active
+    public void ReloadInputMap()
+    {
+        loop.SetInputMap(InputMapResolver.Resolve(assets));
+    }
 
     public GameContext Context => loop.Context;
 

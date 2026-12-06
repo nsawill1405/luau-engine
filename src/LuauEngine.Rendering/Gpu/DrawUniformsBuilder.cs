@@ -19,7 +19,8 @@ internal static class DrawUniformsBuilder
             Projection = camera.Projection * clipCorrection,
             CameraPosition = new Vector4(camera.Position, 1f),
             AmbientColor = new Vector4(lights.AmbientColor, 1f),
-            LightCounts = new Vector4(pointCount, 0f, 0f, 0f)
+            LightCounts = new Vector4(pointCount, 0f, 0f, 0f),
+            TextureRect = new Vector4(0f, 0f, 1f, 1f)
         };
 
         if (shadowCamera is not null)

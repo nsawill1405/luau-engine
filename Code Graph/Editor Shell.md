@@ -52,6 +52,9 @@ Outliner drag and drop carries the object id as the payload. `HierarchyPanel.Dro
 - **Scene gizmo wireframes.** `ViewportPanel.SceneGizmos.cs` and `ViewportPanel.SceneGizmos.Colliders.cs` draw 3D/2D collider wireframes for the selected object, camera frustums across the scene, and directional or point light guides.
 - **ScreenGui design tools.** The `UI` ribbon tab (`EditorMenuBar.axaml`) and `MainWindowViewModel.ScreenGui.cs` insert `ScreenGui`, `Frame`, `TextLabel`, `TextButton`, and `ProgressBar` objects, switch 9-point anchors, and toggle `ShowScreenGuiPreview`. `ViewportPanel.ScreenGui.cs` and `ViewportPanel.ScreenGuiDrag.cs` render a 2D selection frame, 8 resize handles, anchor line, and pixel readout on `GizmoOverlay`, supporting direct viewport click-to-select, drag-to-move, and handle resizing with undo/redo.
 
+
+Tilemap painting lives in `MainWindowViewModel.TilemapPainting.cs` and `ViewportPanel.CameraInput.cs`. Selecting a tilemap object shows the viewport tile palette; a Select-mode press hit-tests the tilemap plane through the inverse object world matrix, paints or erases the cell, and records one undo entry for the whole stroke. The tunnel only claims Select mode, so gizmo tools keep priority.
+
 ## Links
 
 - Edits nodes from the [[Scene Document Model]] through selection, hierarchy actions, and inspector bindings.

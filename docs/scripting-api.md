@@ -68,6 +68,10 @@ Supported types are `number`, `boolean` (alias `bool`), `string` and `vector3` (
 - Rotations are Euler angles in degrees applied in Z, then X, then Y order.
 - Vectors use native Luau `vector.create(x, y, z)` (with `.x`, `.y`, `.z` components).
 
+## Project input remapping
+
+The built-in bindings below are the default when a project has no `.inputmap` asset. Adding exactly one `.inputmap` replaces them for play mode and scripts; see [Input remapping](input-remapping.md).
+
 ## Default input map
 
 | Name | Kind | Default bindings |
@@ -162,6 +166,28 @@ Controls `ParticleEmitterComponent` emission on entities:
 - `particles.set_rate(entity, rate)` (particles per second, finite and `>= 0`)
 
 Both error cleanly when the entity has no particle emitter.
+
+### `tilemap`
+
+- `tilemap.get_tile(entity, x, y) -> number` (tile id, or `0` outside the grid)
+- `tilemap.set_tile(entity, x, y, tileId)` (`0` clears the cell)
+- `tilemap.width(entity) -> number`
+- `tilemap.height(entity) -> number`
+
+Tile changes rebuild generated static 2D collision on the next fixed step. See [Tilemaps and grid levels](tilemaps.md).
+
+### `animation`
+
+- `animation.play(entity, clipName)`
+- `animation.pause(entity)`
+- `animation.resume(entity)`
+- `animation.stop(entity)`
+- `animation.set_speed(entity, speed)`
+- `animation.current_clip(entity) -> string`
+- `animation.current_frame(entity) -> number`
+- `animation.is_playing(entity) -> boolean`
+
+Sprite animation playback advances on the fixed timestep. See [Sprite animation](sprite-animation.md).
 
 ### `ui`
 

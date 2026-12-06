@@ -19,6 +19,9 @@ OBJ files are right-handed and the world is left-handed, so like Unity the OBJ i
 
 The editor does not scan the whole filesystem. Opening or saving a scene asks `AssetDatabase.FindProjectRoot` for the nearest parent containing `assets/`, then the Assets panel shows that database. Scenes outside a project show the empty-state message instead of pretending there is a project. The MCP server treats its workspace root as the project root and exposes `list_assets` and `refresh_assets`.
 
+
+`.tileset` and `.spriteanim` are strict JSON assets. Tilesets describe atlas cell dimensions for tilemaps. Sprite animations add named clips with explicit frame orders, per-clip frame rates, and loop flags; the Inspector asset editor writes them through `SpriteAnimationSerializer` only after validation passes.
+
 ## Links
 
 - Fills the Assets panel in the [[Editor Shell]].

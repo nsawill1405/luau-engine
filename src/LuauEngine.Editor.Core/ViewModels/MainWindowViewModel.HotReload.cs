@@ -20,6 +20,14 @@ public partial class MainWindowViewModel
 
     public bool HasSelectedMaterialEditor => SelectedMaterialEditor is not null;
 
+    public InputMapAssetEditorViewModel? SelectedInputMapEditor { get; private set; }
+
+    public bool HasSelectedInputMapEditor => SelectedInputMapEditor is not null;
+
+    public SpriteAnimationAssetEditorViewModel? SelectedSpriteAnimationEditor { get; private set; }
+
+    public bool HasSelectedSpriteAnimationEditor => SelectedSpriteAnimationEditor is not null;
+
     public void HandleExternalAssetsChanged(IReadOnlyList<string> changedRelativePaths)
     {
         if (assetDatabase is null || changedRelativePaths.Count == 0)
@@ -43,6 +51,19 @@ public partial class MainWindowViewModel
             if (extension.Equals(".luau", StringComparison.OrdinalIgnoreCase) && playSession is not null)
             {
                 ReloadScriptAsset("assets/" + relativePath.Replace('\\', '/'));
+            }
+
+            if (extension.Equals(".inputmap", StringComparison.OrdinalIgnoreCase) && playSession is not null)
+            {
+                try
+                {
+                    playSession.ReloadInputMap();
+                    LogInfo("Reloaded input map.");
+                }
+                catch (Exception exception) when (exception is InvalidOperationException or IOException)
+                {
+                    LogWarning("Input map reload failed: " + exception.Message);
+                }
             }
         }
 
@@ -109,25 +130,42 @@ public partial class MainWindowViewModel
 
     private void UpdateSelectedMaterialEditor()
     {
-        MaterialAssetEditorViewModel? editor = null;
+        MaterialAssetEditorViewModel? materialEditor = null;
+        InputMapAssetEditorViewModel? inputMapEditor = null;
+        SpriteAnimationAssetEditorViewModel? spriteAnimationEditor = null;
         AssetBrowserEntry? entry = SelectedAssetEntry;
-        if (entry is not null &&
-            entry.Kind == AssetEntryKind.Material &&
-            assetProjectRoot is not null &&
-            File.Exists(entry.FullPath))
+        if (entry is not null && assetProjectRoot is not null && File.Exists(entry.FullPath))
         {
-            editor = MaterialAssetEditorViewModel.Load(
-                entry.FullPath,
-                entry.RelativePath,
-                onSaved: () =>
-                {
-                    RefreshAssetDatabase(logResults: false);
-                    RenderCacheGeneration++;
-                });
+            Action onSaved = () =>
+            {
+                RefreshAssetDatabase(logResults: false);
+                RenderCacheGeneration++;
+            };
+            if (entry.Kind == AssetEntryKind.Material)
+            {
+                materialEditor = MaterialAssetEditorViewModel.Load(entry.FullPath, entry.RelativePath, onSaved);
+            }
+            else if (entry.Kind == AssetEntryKind.InputMap)
+            {
+                inputMapEditor = InputMapAssetEditorViewModel.Load(entry.FullPath, entry.RelativePath, onSaved);
+            }
+            else if (entry.Kind == AssetEntryKind.SpriteAnimation)
+            {
+                spriteAnimationEditor = SpriteAnimationAssetEditorViewModel.Load(
+                    entry.FullPath,
+                    entry.RelativePath,
+                    onSaved);
+            }
         }
 
-        SelectedMaterialEditor = editor;
+        SelectedMaterialEditor = materialEditor;
+        SelectedInputMapEditor = inputMapEditor;
+        SelectedSpriteAnimationEditor = spriteAnimationEditor;
         OnPropertyChanged(nameof(SelectedMaterialEditor));
         OnPropertyChanged(nameof(HasSelectedMaterialEditor));
+        OnPropertyChanged(nameof(SelectedInputMapEditor));
+        OnPropertyChanged(nameof(HasSelectedInputMapEditor));
+        OnPropertyChanged(nameof(SelectedSpriteAnimationEditor));
+        OnPropertyChanged(nameof(HasSelectedSpriteAnimationEditor));
     }
 }

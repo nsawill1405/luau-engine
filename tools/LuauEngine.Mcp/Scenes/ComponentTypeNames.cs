@@ -10,7 +10,7 @@ public static class ComponentTypeNames
         "camera, light, mesh, sprite, script, network_replication, " +
         "rigidbody, box_collider, sphere_collider, capsule_collider, " +
         "rigidbody_2d, box_collider_2d, circle_collider_2d, audio_source, audio_listener, " +
-        "screen_gui, gui_element, particle_emitter";
+        "screen_gui, gui_element, particle_emitter, tilemap, sprite_animator";
 
     public static EngineComponent Create(string typeName)
     {
@@ -34,6 +34,8 @@ public static class ComponentTypeNames
             "screen_gui" => new ScreenGuiComponent(),
             "gui_element" => new GuiElementComponent(),
             "particle_emitter" => new ParticleEmitterComponent(),
+            "tilemap" => new TilemapComponent(),
+            "sprite_animator" => new SpriteAnimatorComponent(),
             _ => throw new McpException("Unknown component type '" + typeName + "'. Use one of: " + Allowed + ".")
         };
     }

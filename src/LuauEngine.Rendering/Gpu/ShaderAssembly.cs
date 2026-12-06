@@ -25,6 +25,7 @@ internal static class ShaderAssembly
     vec4 SpotPositions[4];
     vec4 SpotDirections[4];
     vec4 SpotColors[4];
+    vec4 TextureRect;
 };
 ";
 

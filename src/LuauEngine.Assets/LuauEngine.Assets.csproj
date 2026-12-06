@@ -4,5 +4,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\LuauEngine.Scene\LuauEngine.Scene.csproj" />
+    <ProjectReference Include="..\LuauEngine.Runtime\LuauEngine.Runtime.csproj" />
   </ItemGroup>
 </Project>

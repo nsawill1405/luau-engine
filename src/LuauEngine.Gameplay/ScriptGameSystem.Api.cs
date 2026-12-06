@@ -17,6 +17,8 @@ public sealed partial class ScriptGameSystem
         RegisterPhysics2DApi();
         RegisterAudioApi();
         RegisterParticleApi();
+        RegisterTilemapApi();
+        RegisterAnimationApi();
         RegisterSceneApi();
         RegisterStateApi();
         RegisterRenderApi();

@@ -77,6 +77,44 @@ public sealed class InputMapTests
         Assert.Contains("'look'", axis.Message);
     }
 
+
+    [Fact]
+    public void InputMapJsonRoundTripsCustomBindings()
+    {
+        InputAction jump = new("jump", new[]
+        {
+            InputBinding.FromKey(Key.Space),
+            InputBinding.FromMouseButton(MouseButton.Right)
+        });
+        InputAxis move = new(
+            "move",
+            new[] { InputBinding.FromKey(Key.H) },
+            new[] { InputBinding.FromKey(Key.K) },
+            new[] { InputBinding.FromKey(Key.J) },
+            new[] { InputBinding.FromKey(Key.U) });
+        InputMap map = new(new[] { jump }, new[] { move });
+
+        InputMap loaded = InputMapSerializer.Deserialize(InputMapSerializer.Serialize(map));
+
+        InputAction loadedJump = Assert.Single(loaded.Actions);
+        InputAxis loadedMove = Assert.Single(loaded.Axes);
+        Assert.Equal("jump", loadedJump.Name);
+        Assert.Equal("Space", loadedJump.Bindings[0].ToString());
+        Assert.Equal("MouseRight", loadedJump.Bindings[1].ToString());
+        Assert.Equal("H", loadedMove.NegativeX[0].ToString());
+        Assert.Equal("U", loadedMove.PositiveY[0].ToString());
+    }
+
+    [Fact]
+    public void InputMapJsonRejectsUnknownFieldsAndBindings()
+    {
+        string unknownField = InputMapSerializer.DefaultJson().Replace(
+            "\"formatVersion\": 1",
+            "\"formatVersion\": 1,\"oops\": true");
+        Assert.Throws<InvalidOperationException>(() => InputMapSerializer.Deserialize(unknownField));
+        Assert.Throws<InvalidOperationException>(() => InputMapSerializer.ParseBinding("NotAKey"));
+    }
+
     [Fact]
     public void DuplicateNamesAndEmptyActionsAreRejected()
     {

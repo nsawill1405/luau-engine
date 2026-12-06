@@ -47,11 +47,27 @@ public partial class ViewportPanel
             return;
         }
 
+        if (TryBeginTilemapPaint(e.GetPosition(this)))
+        {
+            dragMode = ViewportDragMode.TilemapPaint;
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
+
         if (TryBeginScreenGuiInteraction(e.GetPosition(this)))
         {
             e.Pointer.Capture(this);
             e.Handled = true;
         }
+    }
+
+    private bool TryBeginTilemapPaint(Point point)
+    {
+        return viewModel is not null
+            && viewModel.IsTilemapSelected
+            && viewModel.IsSelectTool
+            && viewModel.TryBeginTilemapPaint(point.X, point.Y, Bounds.Width, Bounds.Height);
     }
 
     protected override void OnLostFocus(RoutedEventArgs e)
@@ -158,6 +174,14 @@ public partial class ViewportPanel
             return;
         }
 
+        if (dragMode == ViewportDragMode.TilemapPaint)
+        {
+            viewModel.ContinueTilemapPaint(point.X, point.Y, Bounds.Width, Bounds.Height);
+            lastDragPoint = point;
+            e.Handled = true;
+            return;
+        }
+
         if (dragMode is ViewportDragMode.GuiMove or ViewportDragMode.GuiResize)
         {
             ApplyScreenGuiDrag(point);
@@ -222,6 +246,11 @@ public partial class ViewportPanel
         dragSnapshots = Array.Empty<TransformDragSnapshot>();
         guiDragNode = null;
         guiDragHandle = -1;
+        if (finishedMode == ViewportDragMode.TilemapPaint)
+        {
+            viewModel?.EndTilemapPaint();
+        }
+
         if (finishedMode == ViewportDragMode.MarqueeSelect)
         {
             FinishMarquee(e.GetPosition(this));
@@ -249,6 +278,7 @@ public partial class ViewportPanel
         guiDragNode = null;
         guiDragHandle = -1;
         HideMarqueeVisual();
+        viewModel?.EndTilemapPaint();
         viewModel?.ReleasePlayMouseButtons();
         UpdateSceneGizmos();
         UpdateGizmos();

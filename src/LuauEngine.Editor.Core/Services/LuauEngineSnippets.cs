@@ -85,6 +85,14 @@ public static class LuauEngineSnippets
               "end"
             ]
           },
+          "Luau Engine Sprite Animation": {
+            "scope": "luau,lua",
+            "prefix": "le-anim",
+            "description": "Play or switch a sprite animation clip",
+            "body": [
+              "animation.play(self.entity, \"${1:run}\")"
+            ]
+          },
           "Luau Engine Net Sync": {
             "scope": "luau,lua",
             "prefix": "le-sync",
