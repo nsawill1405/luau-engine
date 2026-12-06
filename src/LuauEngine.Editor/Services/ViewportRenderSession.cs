@@ -17,6 +17,11 @@ public sealed class ViewportRenderSession : IDisposable
 
     public string BackendName => renderer.BackendName;
 
+    public void InvalidateAssetCaches()
+    {
+        renderer.InvalidateAssetCaches();
+    }
+
     // overrideCamera null draws through the scene's first camera
     public ViewportFrame Render(
         SceneDocument document,

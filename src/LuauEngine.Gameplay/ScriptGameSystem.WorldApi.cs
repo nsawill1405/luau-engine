@@ -249,6 +249,58 @@ public sealed partial class ScriptGameSystem
 
             return 0;
         });
+
+        runtime.Register("scene", "spawn", call =>
+        {
+            if (assets is null)
+            {
+                return call.Error("scene.spawn: no asset project is loaded.");
+            }
+
+            string prefabArgument = call.GetString(1);
+            AssetId prefabId;
+            if (AssetId.TryParse(prefabArgument, out AssetId parsed))
+            {
+                prefabId = parsed;
+            }
+            else if (assets.TryGetId(prefabArgument, out AssetId pathId))
+            {
+                prefabId = pathId;
+            }
+            else
+            {
+                return call.Error("scene.spawn: asset '" + prefabArgument + "' was not found.");
+            }
+
+            if (!assets.TryGetRecord(prefabId, out AssetRecord record))
+            {
+                return call.Error("scene.spawn: asset '" + prefabArgument + "' was not found.");
+            }
+
+            if (record.Type != LuauEngine.Assets.AssetType.Prefab)
+            {
+                return call.Error("scene.spawn: asset '" + prefabArgument + "' is not a prefab.");
+            }
+
+            Vector3? position = null;
+            if (call.ArgCount >= 2 && call.GetType(2) != LuauType.Nil)
+            {
+                System.Numerics.Vector3 vector = call.GetVector(2);
+                position = new Vector3(vector.X, vector.Y, vector.Z);
+            }
+
+            Vector3? rotation = null;
+            if (call.ArgCount >= 3 && call.GetType(3) != LuauType.Nil)
+            {
+                System.Numerics.Vector3 vector = call.GetVector(3);
+                rotation = new Vector3(vector.X, vector.Y, vector.Z);
+            }
+
+            PrefabData prefab = assets.Load<PrefabData>(prefabId);
+            GameContext current = RequireContext();
+            Entity root = SceneWorldFactory.InstantiatePrefab(current.World, prefab.Document, position, rotation);
+            return call.Return((double)root.Id);
+        });
     }
 
     private void RegisterStateApi()

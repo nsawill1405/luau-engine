@@ -16,6 +16,9 @@ public partial class HierarchyPanel : UserControl
     public static readonly DataFormat<string> SceneObjectIdFormat =
         DataFormat.CreateStringApplicationFormat("LuauEngine.SceneObjectId");
 
+    public static readonly DataFormat<string> AssetEntryFormat =
+        DataFormat.CreateStringApplicationFormat("LuauEngine.AssetEntry");
+
     private const double DragStartDistance = 4.0;
 
     private SceneNode? pressedNode;
@@ -87,6 +90,13 @@ public partial class HierarchyPanel : UserControl
 
     private void OnTreeDragOver(object? sender, DragEventArgs e)
     {
+        if (e.DataTransfer.Contains(AssetEntryFormat))
+        {
+            e.DragEffects = FindNode(e.Source) is not null ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
         OutlinerDropTarget? target = FindDropTarget(e);
         if (target is null)
         {
@@ -112,6 +122,20 @@ public partial class HierarchyPanel : UserControl
         HideDropIndicator();
         if (DataContext is not MainWindowViewModel viewModel)
         {
+            return;
+        }
+
+        string? assetPath = e.DataTransfer.TryGetValue(AssetEntryFormat);
+        if (assetPath is not null)
+        {
+            SceneNode? targetNode = FindNode(e.Source) ?? viewModel.RootNodes.FirstOrDefault();
+            AssetBrowserEntry? entry = viewModel.FindAssetBrowserEntry(assetPath);
+            if (targetNode is not null && entry is not null)
+            {
+                viewModel.ApplyDroppedAssetToNode(targetNode, entry);
+            }
+
+            e.Handled = true;
             return;
         }
 

@@ -38,6 +38,7 @@ public partial class MainWindowViewModel
         if (assetDatabase is null || !string.Equals(assetProjectRoot, projectRoot, StringComparison.Ordinal))
         {
             assetProjectRoot = projectRoot;
+            StartHotReloader(projectRoot);
             assetDatabase = new AssetDatabase(projectRoot);
         }
 
@@ -142,6 +143,7 @@ public partial class MainWindowViewModel
             AssetType.Material => "Material",
             AssetType.Shader => "Shader",
             AssetType.PostEffect => "Post Effect",
+            AssetType.Prefab => "Prefab",
             _ => type.ToString()
         };
     }

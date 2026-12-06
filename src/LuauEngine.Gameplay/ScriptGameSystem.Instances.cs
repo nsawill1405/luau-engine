@@ -7,6 +7,46 @@ namespace LuauEngine.Gameplay;
 
 public sealed partial class ScriptGameSystem
 {
+    private static void ApplyScriptFields(
+        LuauRuntime runtime,
+        ScriptInstance instance,
+        ScriptComponent script,
+        string sourceText)
+    {
+        foreach (ScriptPropertyDefinition definition in ScriptPropertyParser.Parse(sourceText))
+        {
+            ApplyScriptFieldValue(runtime, instance.Handle, definition.Name, definition.DefaultValue);
+        }
+
+        foreach (KeyValuePair<string, ScriptFieldValue> entry in script.Properties)
+        {
+            ApplyScriptFieldValue(runtime, instance.Handle, entry.Key, entry.Value);
+        }
+    }
+
+    private static void ApplyScriptFieldValue(
+        LuauRuntime runtime,
+        LuauInstance handle,
+        string key,
+        ScriptFieldValue value)
+    {
+        switch (value.Kind)
+        {
+            case ScriptFieldKind.Number:
+                runtime.SetNumber(handle, key, value.NumberValue);
+                break;
+            case ScriptFieldKind.Boolean:
+                runtime.SetBoolean(handle, key, value.BooleanValue);
+                break;
+            case ScriptFieldKind.String:
+                runtime.SetString(handle, key, value.StringValue);
+                break;
+            case ScriptFieldKind.Vector3:
+                runtime.SetVector(handle, key, ScriptVector.ToNumerics(value.VectorValue));
+                break;
+        }
+    }
+
     private void StartNewInstances()
     {
         GameContext current = RequireContext();
@@ -75,6 +115,7 @@ public sealed partial class ScriptGameSystem
         }
 
         instances[entity] = instance;
+        ApplyScriptFields(runtime, instance, script, source.Text);
         CallLifecycle(instance, "start", null);
         RestoreSyncedState(instance);
     }
@@ -361,7 +402,7 @@ public sealed partial class ScriptGameSystem
 
         public HashSet<string> SyncedEntityFields { get; } = new(StringComparer.Ordinal);
 
-        public LuauInstance Handle { get; }
+        public LuauInstance Handle { get; set; }
 
         public string? AssetPath { get; }
 

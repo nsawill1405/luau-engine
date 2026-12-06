@@ -6,7 +6,11 @@ namespace LuauEngine.Editor.Core.ViewModels;
 // one inspector card: the component header plus its editable fields
 public sealed class ComponentEditorViewModel
 {
-    internal ComponentEditorViewModel(SceneNode node, SceneComponent component, IComponentFieldHost host)
+    internal ComponentEditorViewModel(
+        SceneNode node,
+        SceneComponent component,
+        IComponentFieldHost host,
+        IEnumerable<ComponentField>? additionalFields = null)
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(component);
@@ -17,6 +21,14 @@ public sealed class ComponentEditorViewModel
         foreach (ComponentField field in ComponentFieldCatalog.For(component.Component))
         {
             fields.Add(new ComponentFieldViewModel(node, component, field, host));
+        }
+
+        if (additionalFields is not null)
+        {
+            foreach (ComponentField field in additionalFields)
+            {
+                fields.Add(new ComponentFieldViewModel(node, component, field, host));
+            }
         }
 
         Fields = fields;

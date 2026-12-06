@@ -62,6 +62,8 @@ public static class LuauEngineDocs
         ("scene.name", "Returns the name of `entity`, or `nil` if unnamed or missing."),
         ("scene.exists", "Returns `true` if `entity` is still alive in the world."),
         ("scene.destroy", "Queues `entity` (and its children) to be destroyed at the end of `update()`."),
+        ("scene.spawn", "Instantiates the prefab asset into the world, optionally overriding the root position " +
+            "and rotation (euler degrees), and returns the root entity."),
 
         ("state", "Read and write shared key-value game state (automatically replicated in multiplayer)."),
         ("state.get", "Returns the value stored under `key` (`number | string | boolean | nil`)."),

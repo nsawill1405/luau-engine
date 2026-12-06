@@ -71,7 +71,8 @@ internal sealed class PostChain : IDisposable
         _uniformSets = new ResourceSet[UniformSlots];
         for (int index = 0; index < UniformSlots; index++)
         {
-            _uniformBuffers[index] = factory.CreateBuffer(new BufferDescription(UniformBytes, BufferUsage.UniformBuffer));
+            var description = new BufferDescription(UniformBytes, BufferUsage.UniformBuffer);
+            _uniformBuffers[index] = factory.CreateBuffer(description);
             _uniformSets[index] = factory.CreateResourceSet(
                 new ResourceSetDescription(_uniformLayout, _uniformBuffers[index]));
             _owned.Add(_uniformBuffers[index]);
@@ -99,7 +100,8 @@ internal sealed class PostChain : IDisposable
         }
 
         VertexLayoutDescription vertexLayout = new(
-            new VertexElementDescription("vsNdcPosition", VertexElementSemantic.TextureCoordinate, VertexElementFormat.Float2));
+            new VertexElementDescription(
+                "vsNdcPosition", VertexElementSemantic.TextureCoordinate, VertexElementFormat.Float2));
         ShaderSetDescription shaderSet = new(new[] { vertexLayout }, shaders);
         GraphicsPipelineDescription description = new(
             BlendStateDescription.SingleOverrideBlend,
@@ -118,7 +120,8 @@ internal sealed class PostChain : IDisposable
     // recreated by the render targets on resize too, so the key includes the instance
     public void EnsureSize(int width, int height, Texture mainColorTexture)
     {
-        if (_width == width && _height == height && _textureA is not null && ReferenceEquals(mainColorTexture, _boundMainTexture))
+        bool sizeMatches = _width == width && _height == height && _textureA is not null;
+        if (sizeMatches && ReferenceEquals(mainColorTexture, _boundMainTexture))
         {
             return;
         }
@@ -268,6 +271,17 @@ internal sealed class PostChain : IDisposable
 
         commands.SetVertexBuffer(0, fullscreenTriangle);
         commands.Draw(3);
+    }
+
+    // drops cached per-effect pipelines so edited .post shaders recompile on the next frame
+    public void InvalidatePipelines()
+    {
+        foreach (Pipeline? pipeline in _customPipelines.Values)
+        {
+            pipeline?.Dispose();
+        }
+
+        _customPipelines.Clear();
     }
 
     private void DisposeTargets()

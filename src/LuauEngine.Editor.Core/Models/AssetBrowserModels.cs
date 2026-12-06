@@ -14,6 +14,7 @@ public enum AssetEntryKind
     Material,
     Shader,
     PostEffect,
+    Prefab,
     File
 }
 

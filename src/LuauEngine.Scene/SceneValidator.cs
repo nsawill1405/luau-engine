@@ -91,6 +91,46 @@ public static class SceneValidator
 
         foreach (var sceneObject in scene.Objects)
         {
+            ScriptComponent? script = sceneObject.Components.OfType<ScriptComponent>().FirstOrDefault();
+            if (script is null)
+            {
+                continue;
+            }
+
+            foreach (KeyValuePair<string, ScriptFieldValue> entry in script.Properties)
+            {
+                if (string.IsNullOrWhiteSpace(entry.Key))
+                {
+                    throw new SceneSerializationException(
+                        $"Scene object '{sceneObject.Name}' has a script property with an empty name.");
+                }
+
+                ArgumentNullException.ThrowIfNull(entry.Value);
+                if (entry.Value.Kind == ScriptFieldKind.Number && !double.IsFinite(entry.Value.NumberValue))
+                {
+                    throw new SceneSerializationException(
+                        $"Scene object '{sceneObject.Name}' script property '{entry.Key}' is not finite.");
+                }
+
+                if (entry.Value.Kind == ScriptFieldKind.Vector3 &&
+                    (!double.IsFinite(entry.Value.VectorValue.X) ||
+                     !double.IsFinite(entry.Value.VectorValue.Y) ||
+                     !double.IsFinite(entry.Value.VectorValue.Z)))
+                {
+                    throw new SceneSerializationException(
+                        $"Scene object '{sceneObject.Name}' script property '{entry.Key}' is not finite.");
+                }
+
+                if (entry.Value.Kind == ScriptFieldKind.String && entry.Value.StringValue is null)
+                {
+                    throw new SceneSerializationException(
+                        $"Scene object '{sceneObject.Name}' script property '{entry.Key}' has a null string.");
+                }
+            }
+        }
+
+        foreach (var sceneObject in scene.Objects)
+        {
             if (sceneObject.ParentId != null && !ids.Contains(sceneObject.ParentId.Value))
             {
                 throw new SceneSerializationException(

@@ -209,6 +209,52 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
+                <!-- material asset editor for the selected .material in the assets dock -->
+                <Grid IsVisible="{Binding HasSelectedMaterialEditor}">
+                <Border x:Name="MaterialAssetEditorCard"
+                        Background="{StaticResource EditorInputBrush}"
+                        BorderBrush="{StaticResource EditorBorderSoftBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="8"
+                        Margin="0,6,0,0"
+                        DataContext="{Binding SelectedMaterialEditor}">
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="{Binding AssetName, StringFormat='Material: {0}'}" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{Binding RelativePath}" FontSize="10" Foreground="{StaticResource EditorTextSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="Base color" Width="80" VerticalAlignment="Center" FontSize="11" />
+                      <TextBox Text="{Binding BaseColor}" MinWidth="90" FontSize="11" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="Roughness" Width="80" VerticalAlignment="Center" FontSize="11" />
+                      <TextBox Text="{Binding RoughnessText}" MinWidth="60" FontSize="11" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="Metallic" Width="80" VerticalAlignment="Center" FontSize="11" />
+                      <TextBox Text="{Binding MetallicText}" MinWidth="60" FontSize="11" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="Texture" Width="80" VerticalAlignment="Center" FontSize="11" />
+                      <TextBox Text="{Binding BaseTextureAssetId}" MinWidth="140" FontSize="11" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="Shader" Width="80" VerticalAlignment="Center" FontSize="11" />
+                      <TextBox Text="{Binding ShaderAssetId}" MinWidth="140" FontSize="11" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding ValidationError}"
+                               IsVisible="{Binding HasValidationError}"
+                               Foreground="{StaticResource EditorDangerBrush}"
+                               FontSize="10.5"
+                               TextWrapping="Wrap" />
+                    <Button Content="Save Material"
+                            HorizontalAlignment="Left"
+                            Padding="10,4"
+                            Command="{Binding SaveCommand}" />
+                  </StackPanel>
+                </Border>
+                </Grid>
+
                 <!-- Unity-style Add Component button and searchable picker -->
                 <Button x:Name="AddComponentButton"
                         HorizontalAlignment="Stretch"

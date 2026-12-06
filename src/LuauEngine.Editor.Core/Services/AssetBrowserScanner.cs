@@ -218,6 +218,7 @@ internal static class AssetBrowserScanner
                 AssetType.Material => AssetEntryKind.Material,
                 AssetType.Shader => AssetEntryKind.Shader,
                 AssetType.PostEffect => AssetEntryKind.PostEffect,
+                AssetType.Prefab => AssetEntryKind.Prefab,
                 _ => AssetEntryKind.File
             };
         }
@@ -250,6 +251,7 @@ internal static class AssetBrowserScanner
             AssetEntryKind.Material => "Material",
             AssetEntryKind.Shader => "Shader",
             AssetEntryKind.PostEffect => "Post Effect",
+            AssetEntryKind.Prefab => "Prefab",
             _ => "File"
         };
     }
@@ -259,6 +261,11 @@ internal static class AssetBrowserScanner
         if (kind == AssetEntryKind.Folder)
         {
             return "DIR";
+        }
+
+        if (kind == AssetEntryKind.Prefab)
+        {
+            return "PREFAB";
         }
 
         string ext = Path.GetExtension(filePath).TrimStart('.');

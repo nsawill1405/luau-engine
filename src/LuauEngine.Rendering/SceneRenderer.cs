@@ -300,6 +300,21 @@ public sealed partial class SceneRenderer : IDisposable
         return new RenderedFrame(_targets.Width, _targets.Height, pixels);
     }
 
+    // drops cached gpu meshes, textures and shader pipelines so the next frame
+    // re-uploads from the current asset data after a hot reload
+    public void InvalidateAssetCaches()
+    {
+        _meshes.Clear();
+        _textures.Clear();
+        foreach (Pipeline? pipeline in _customPipelines.Values)
+        {
+            pipeline?.Dispose();
+        }
+
+        _customPipelines.Clear();
+        _postChain?.InvalidatePipelines();
+    }
+
     public void Dispose()
     {
         if (_disposed)

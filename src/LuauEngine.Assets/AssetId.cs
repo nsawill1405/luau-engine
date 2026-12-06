@@ -18,6 +18,20 @@ public readonly record struct AssetId(Guid Value)
         return new AssetId(guid);
     }
 
+    public static bool TryParse(string value, out AssetId assetId)
+    {
+        assetId = default;
+        if (string.IsNullOrWhiteSpace(value) ||
+            !Guid.TryParseExact(value, "D", out Guid guid) ||
+            guid == Guid.Empty)
+        {
+            return false;
+        }
+
+        assetId = new AssetId(guid);
+        return true;
+    }
+
     public override string ToString()
     {
         return Value.ToString("D");

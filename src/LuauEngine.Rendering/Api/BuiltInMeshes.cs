@@ -5,7 +5,7 @@ namespace LuauEngine.Rendering;
 
 // unit meshes centered on the origin. triangles follow the right-hand rule around their normal,
 // the same as OBJ files, so the renderer culls them the same way as imported meshes.
-public static class BuiltInMeshes
+public static partial class BuiltInMeshes
 {
     public static readonly object CubeKey = new BuiltInMeshKey("cube");
 

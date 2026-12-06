@@ -39,7 +39,17 @@ internal sealed class GpuTextureCache : IDisposable
         return uploaded;
     }
 
+    public void Clear()
+    {
+        DisposeEntries();
+    }
+
     public void Dispose()
+    {
+        DisposeEntries();
+    }
+
+    private void DisposeEntries()
     {
         foreach (GpuTexture texture in _textures.Values)
         {

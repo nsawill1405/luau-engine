@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using LuauEngine.Editor.Core.Models;
@@ -29,6 +30,103 @@ public partial class BottomDock : UserControl
         AssetDetailList.AddHandler(PointerPressedEvent, OnAssetListPointerPressed, RoutingStrategies.Tunnel);
         AssetGridList.AddHandler(KeyDownEvent, OnAssetListKeyDown, RoutingStrategies.Tunnel);
         AssetDetailList.AddHandler(KeyDownEvent, OnAssetListKeyDown, RoutingStrategies.Tunnel);
+        AssetGridList.AddHandler(PointerMovedEvent, OnAssetListPointerMoved, RoutingStrategies.Tunnel);
+        AssetDetailList.AddHandler(PointerMovedEvent, OnAssetListPointerMoved, RoutingStrategies.Tunnel);
+        ImportButton.Click += OnImportClicked;
+        AddHandler(DragDrop.DragOverEvent, OnFileDragOver);
+        AddHandler(DragDrop.DropEvent, OnFileDrop);
+    }
+
+    public static readonly DataFormat<string> AssetEntryFormat =
+        DataFormat.CreateStringApplicationFormat("LuauEngine.AssetEntry");
+
+    private AssetBrowserEntry? pressedEntry;
+    private Point pressedPoint;
+
+    private async void OnAssetListPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (pressedEntry is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        Point position = e.GetPosition(this);
+        Vector travel = position - pressedPoint;
+        if (Math.Abs(travel.X) < 4.0 && Math.Abs(travel.Y) < 4.0)
+        {
+            return;
+        }
+
+        AssetBrowserEntry entry = pressedEntry;
+        pressedEntry = null;
+        DataTransfer data = new();
+        data.Add(DataTransferItem.Create(AssetEntryFormat, entry.RelativePath));
+        await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Copy);
+    }
+
+    private async void OnImportClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel?.StorageProvider is null)
+        {
+            return;
+        }
+
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions
+            {
+                Title = "Import Assets",
+                AllowMultiple = true
+            });
+        var paths = new List<string>();
+        foreach (var file in files)
+        {
+            if (file.TryGetLocalPath() is string localPath)
+            {
+                paths.Add(localPath);
+            }
+        }
+
+        if (paths.Count > 0)
+        {
+            viewModel.ImportAssetFiles(paths);
+        }
+    }
+
+    private void OnFileDragOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void OnFileDrop(object? sender, DragEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        var paths = new List<string>();
+        foreach (DataTransferItem item in e.DataTransfer.Items)
+        {
+            if (item.TryGetRaw(DataFormat.File) is IStorageItem storageItem &&
+                storageItem.TryGetLocalPath() is string localPath)
+            {
+                paths.Add(localPath);
+            }
+        }
+
+        if (paths.Count > 0)
+        {
+            viewModel.ImportAssetFiles(paths);
+        }
+
+        e.Handled = true;
     }
 
     private void OnAssetListPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -47,8 +145,12 @@ public partial class BottomDock : UserControl
         if (entry is null)
         {
             lastClickedPath = null;
+            pressedEntry = null;
             return;
         }
+
+        pressedEntry = entry;
+        pressedPoint = e.GetPosition(this);
 
         double now = clickTimer.Elapsed.TotalMilliseconds;
         bool isNativeDoubleClick = e.ClickCount >= 2;

@@ -35,6 +35,9 @@ public sealed class AssetEntryGeometryConverter : IValueConverter
     private static readonly Geometry PostEffectGeometry = Geometry.Parse(
         "M9,2.5 A6.5,6.5 0 1 0 9,15.5 A6.5,6.5 0 1 0 9,2.5 M9,6 A3,3 0 1 0 9,12 A3,3 0 1 0 9,6");
 
+    private static readonly Geometry PrefabGeometry = Geometry.Parse(
+        "M9,2.5 L15,5.8 L9,9.1 L3,5.8 Z M3,5.8 V12.4 L9,15.7 V9.1 M15,5.8 V12.4 L9,15.7 M3,5.8 L9,9.1 L15,5.8");
+
     private static readonly Geometry FileGeometry = Geometry.Parse(
         "M4,2.5 H11 L14,5.5 V15.5 H4 Z M10.5,2.5 V6 H14");
 
@@ -56,6 +59,7 @@ public sealed class AssetEntryGeometryConverter : IValueConverter
             AssetEntryKind.Material => MaterialGeometry,
             AssetEntryKind.Shader => ShaderGeometry,
             AssetEntryKind.PostEffect => PostEffectGeometry,
+            AssetEntryKind.Prefab => PrefabGeometry,
             _ => FileGeometry
         };
     }

@@ -23,6 +23,7 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsGuiElementSelected))]
     [NotifyCanExecuteChangedFor(nameof(DeleteSelectionCommand))]
     [NotifyCanExecuteChangedFor(nameof(DuplicateSelectionCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveSelectedAsPrefabCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddScriptComponentCommand))]
     [NotifyCanExecuteChangedFor(nameof(SetSelectedGuiAnchorCommand))]
     private SceneNode? selectedNode;
