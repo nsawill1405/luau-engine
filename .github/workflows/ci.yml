@@ -18,6 +18,23 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache AEL CLI
+        id: cache-ael
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/ael
+          key: ael-cli-8b81312479515916dca7e3b89e3728da44bef9e1
+
+      - name: Install AEL CLI
+        if: steps.cache-ael.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/nsawill1405/ael --rev 8b81312479515916dca7e3b89e3728da44bef9e1 ael-cli
+
+      - name: Check architecture
+        run: ael --no-daemon check
+
       - name: Restore
         run: dotnet restore LuauEngine.sln
 
