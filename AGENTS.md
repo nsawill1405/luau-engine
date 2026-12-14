@@ -2,13 +2,14 @@
 
 This repository is a macOS-first 2D and 3D game engine with a C# runtime, Avalonia editor, embedded Luau scripting, ECS scene model, physics, audio, and small-session co-op networking.
 
-Before editing, read `Code Graph/Luau Engine.md` and the nodes for every system you touch. Update those nodes in the same change when behavior or architecture moves. If the vault is checked out beside this repo, read `../agent-vault/William/William North.md` and follow it.
+Before editing, run `ael --no-daemon map` for the architecture boundaries, read `Code Graph/Luau Engine.md` and the nodes for every system you touch, then run `ael --no-daemon contract <file>` for each source file before changing it. AEL is mandatory: if the `ael` CLI is unavailable, build it from `https://github.com/nsawill1405/ael` before substantive work. Run `ael --no-daemon check` before finishing. Do not edit `.ael/` or bound tests to silence a failure; treat spec changes as deliberate architecture changes. Update Code Graph nodes in the same change when behavior or architecture moves. If the vault is checked out beside this repo, read `../agent-vault/William/William North.md` and follow it.
 
 ## Checks
 
 Run the checks that match the change before finishing:
 
 ```bash
+ael --no-daemon check
 dotnet format LuauEngine.sln --verify-no-changes
 dotnet build LuauEngine.sln --configuration Release
 dotnet test LuauEngine.sln --configuration Release --no-build
